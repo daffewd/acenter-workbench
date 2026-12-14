@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".42" y2="1">
+<stop offset="0" stop-color="#a98cf7"/><stop offset="1" stop-color="#5aa9f0"/>
+</linearGradient>
+<radialGradient id="hi" cx=".28" cy=".04" r=".95">
+<stop offset="0" stop-color="#fff" stop-opacity=".26"/>
+<stop offset=".55" stop-color="#fff" stop-opacity=".04"/>
+<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity=".16"/>
+</linearGradient>
+</defs>
+<rect width="128" height="128" rx="29" fill="url(#bg)"/>
+<rect width="128" height="128" rx="29" fill="url(#hi)"/>
+<path d="M38,32 h34 a12,12 0 0 1 12,12 v20 a12,12 0 0 1 -12,12 h-13 l-11,11 v-11 h-10
+ a12,12 0 0 1 -12,-12 v-20 a12,12 0 0 1 12,-12 z" fill="#fff" opacity=".5"/>
+<path d="M58,50 h32 a11,11 0 0 1 11,11 v15 a11,11 0 0 1 -11,11 h-6 v10 l-10,-10 h-16
+ a11,11 0 0 1 -11,-11 v-15 a11,11 0 0 1 11,-11 z" fill="#fff"/>
+<circle cx="76" cy="68" r="3.6" fill="#8b9bf3"/>
+<circle cx="87" cy="68" r="3.6" fill="#8b9bf3"/>
+<rect width="128" height="128" rx="29" fill="url(#sh)"/>
+</svg>

@@ -1,0 +1,89 @@
+/* 手机端个人智能体 · 与 /m/ 同一套浅色插画风语义令牌 */
+:root {
+  --bg:     var(--sem-bg, #fff);
+  --card:   var(--sem-card, #fff);
+  --text:   var(--sem-label, #101a14);
+  --muted:  var(--sem-label2, #6b7a71);
+  --line:   var(--sem-sep, #eaf1eb);
+  --accent: var(--app-mint-ink, #126c46);
+  --red:    var(--ios-red, #e0402f);
+}
+
+.agent-body {
+  margin: 0; height: 100vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.a-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background: var(--card); border-bottom: 1px solid var(--line); flex: none;
+}
+.a-bar button {
+  border: none; background: transparent; font-size: 19px;
+  color: var(--text); padding: 6px 10px; border-radius: 10px;
+}
+.a-bar button:active { background: var(--sem-fill); }
+.a-title { font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+.a-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+.a-approvals { padding: 12px 16px 0; }
+.a-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 18px; padding: 14px; margin-bottom: 10px;
+}
+.a-card .t { font-size: 14.5px; font-weight: 700; }
+.a-card .m { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.a-card .btns { display: flex; gap: 8px; margin-top: 10px; }
+.a-card .btns button {
+  flex: 1; border: 1px solid var(--line); background: var(--card);
+  border-radius: 12px; padding: 9px; font-size: 13px; font-weight: 600;
+}
+.a-card .btns .ok { color: var(--accent); border-color: var(--app-mint-2, #a9e8c6); }
+.a-card .btns .no { color: var(--red); border-color: var(--app-pastel-rose, #ffe9ec); }
+.a-msgs { padding: 14px 16px; }
+.a-hint { color: var(--muted); font-size: 13px; padding: 8px 2px; }
+.a-msg { margin-bottom: 12px; display: flex; }
+.a-msg.user { justify-content: flex-end; }
+.a-bubble {
+  max-width: 86%; padding: 11px 14px; border-radius: 18px; white-space: pre-wrap;
+  word-break: break-word; font-size: 14.5px;
+}
+.a-msg.user .a-bubble { background: var(--app-mint, #d9f6e6); color: var(--text); border-bottom-right-radius: 6px; }
+.a-msg.bot .a-bubble {
+  background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px;
+}
+.a-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.a-chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; flex: none;
+  border-top: 1px solid var(--line); background: var(--bg);
+}
+.a-chips button {
+  flex: none; border: 1px solid var(--line); background: var(--card);
+  border-radius: 999px; padding: 7px 14px; font-size: 12px; color: var(--muted);
+}
+/* 快捷指令：比下面的提问 chips 更显眼，横滑 */
+.a-quick {
+  display: flex; gap: 8px; overflow-x: auto; flex: none;
+  padding: 10px 16px 6px; background: var(--bg);
+}
+.a-quick button {
+  flex: none; border: none; border-radius: 999px; padding: 8px 15px;
+  font-size: 12.5px; font-weight: 700;
+  background: var(--app-mint, #d9f6e6); color: var(--accent);
+}
+.a-quick button:active { filter: brightness(.96); }
+.a-composer {
+  display: flex; gap: 8px; padding: 10px 14px; background: var(--card);
+  border-top: 1px solid var(--line); flex: none;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+.a-composer input {
+  flex: 1; min-width: 0; border: 1px solid var(--sem-field-br, #e4ece6); border-radius: 16px;
+  padding: 11px 14px; font-size: 16px; outline: none;
+  background: var(--sem-field, #f6f9f7); color: var(--text);
+}
+.a-composer button {
+  border: none; background: var(--app-solid, #101a14); color: var(--app-solid-ink, #fff);
+  border-radius: 16px; padding: 0 18px; font-size: 14px; font-weight: 700;
+}

@@ -1,0 +1,45 @@
+# ---- 运行时数据与密钥（绝不入库）----
+data/
+*.db
+*.sqlite
+*.sqlite3
+**/data/setting/llm.json
+**/llm.json
+.env
+.credentials*
+*.secret
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+site-packages/
+_verify_venv/
+
+# ---- Node ----
+node_modules/
+dist/
+build/
+
+# ---- 日志 / 截图 / 二进制 ----
+*.log
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.obj
+*.bin
+*.exe
+*.dll
+*.pyd
+*.so
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

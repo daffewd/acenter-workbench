@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羊毛看板</title>
+<link rel="stylesheet" href="macos.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app" class="wool-shell">
+  <aside class="wool-nav">
+    <div class="nav-brand"><span class="brand-dot"></span>羊毛看板</div>
+    <nav>
+      <button v-for="p in pages" :key="p.id" class="nav-item" :class="{active: page===p.id}"
+              @click="switchPage(p.id)">
+        <span class="nav-icon">{{ p.icon }}</span><span>{{ p.label }}</span>
+        <span v-if="p.id==='drafts' && draftCount" class="nav-badge">{{ draftCount }}</span>
+      </button>
+    </nav>
+    <div class="nav-foot">
+      <div class="muted small">本月已到账</div>
+      <div class="nav-money">¥{{ summary.earned ?? '—' }}</div>
+      <div class="muted small" style="margin-top:10px">{{ summary.as_of ? fmtTime(summary.as_of) : '' }}</div>
+    </div>
+  </aside>
+
+  <main class="wool-main">
+    <header class="wool-top">
+      <div>
+        <h1>{{ currentPage.label }}</h1>
+        <p class="muted">{{ currentPage.desc }}</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" @click="runCollect" :disabled="collecting">
+          {{ collecting ? '采集中…' : '采集邮件' }}
+        </button>
+        <button class="btn" @click="loadAll">刷新</button>
+      </div>
+    </header>
+
+    <div v-if="toast" class="wool-toast" :class="toast.kind">{{ toast.text }}</div>
+
+    <!-- ══ 概览 ══ -->
+    <section v-show="page==='dash'" class="page">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-k">本月已到账</div>
+          <div class="kpi-v">¥{{ summary.earned ?? '—' }}</div>
+          <div class="kpi-sub" v-if="summary.has_prev">上月 ¥{{ summary.prev_earned }}</div>
+          <div class="kpi-sub" v-else>上月无记录</div>
+        </div>
+        <div class="kpi"><div class="kpi-k">可参与</div>
+          <div class="kpi-v">{{ summary.open_count ?? '—' }}</div>
+          <div class="kpi-sub">已核实未参与</div>
+        </div>
+        <div class="kpi warn"><div class="kpi-k">3 日内截止</div>
+          <div class="kpi-v">{{ (summary.expiring||[]).length }}</div>
+          <div class="kpi-sub">别错过</div>
+        </div>
+        <div class="kpi"><div class="kpi-k">待核实</div>
+          <div class="kpi-v">{{ summary.pending_verify ?? '—' }}</div>
+          <div class="kpi-sub">未确认不进收益</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-h"><span>即将截止</span><span class="muted small">3 天内</span></div>
+          <div v-if="!(summary.expiring||[]).length" class="empty">暂无临近截止的羊毛</div>
+          <ul v-else class="list">
+            <li v-for="d in summary.expiring" :key="d.id" class="row" @click="openDeal(d.id)">
+              <span class="dot" :class="dotOf(d.deadline_in_days)"></span>
+              <span class="row-main">
+                <span class="row-title">{{ d.title }}</span>
+                <span class="row-sub">{{ (d.channel&&d.channel.name) || '未分类' }} ·
+                  {{ d.reward_label || '—' }}</span>
+              </span>
+              <span class="row-right" :class="d.deadline_in_days<=1?'danger':''">{{ d.deadline_label }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><span>收益构成</span><span class="muted small">本月</span></div>
+          <div v-if="!(summary.by_kind||[]).length" class="empty">本月还没有到账记录</div>
+          <div v-else>
+            <div v-for="k in summary.by_kind" :key="k.kind" class="bar-row">
+              <span class="bar-label">{{ kindLabel(k.kind) }}</span>
+              <span class="bar-track"><span class="bar-fill" :style="{width: pctOf(k.total)}"></span></span>
+              <span class="bar-val">¥{{ k.total }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span>优先处理</span><span class="muted small">按可行动性排序</span></div>
+        <div v-if="!(summary.top||[]).length" class="empty">还没有已核实的条目</div>
+        <ul v-else class="list">
+          <li v-for="d in summary.top" :key="d.id" class="row" @click="openDeal(d.id)">
+            <span class="row-main">
+              <span class="row-title">{{ d.title }}</span>
+              <span class="row-sub">{{ (d.channel&&d.channel.name)||'未分类' }} · 优先级 {{ d.priority }}</span>
+            </span>
+            <span class="row-right">{{ d.deadline_label }}</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ 羊毛库 ══ -->
+    <section v-show="page==='deals'" class="page">
+      <div class="toolbar">
+        <input class="input" v-model="filters.q" placeholder="搜索标题 / 收益 / 备注" @keyup.enter="loadDeals">
+        <select class="input sm" v-model="filters.status" @change="loadDeals">
+          <option value="">全部状态</option>
+          <option value="draft">草稿</option>
+          <option value="verified">已确认</option>
+          <option value="claimed">已参与</option>
+          <option value="done">已到账</option>
+          <option value="expired">已过期</option>
+          <option value="rejected">已失效</option>
+        </select>
+        <select class="input sm" v-model="filters.channel_kind" @change="loadDeals">
+          <option value="">全部渠道类型</option>
+          <option value="bank">银行</option>
+          <option value="telecom">运营商</option>
+          <option value="ecom">电商</option>
+          <option value="ai">AI 订阅</option>
+          <option value="local">线下</option>
+          <option value="other">其他</option>
+        </select>
+        <select class="input sm" v-model="filters.sort" @change="loadDeals">
+          <option value="priority">按可行动性</option>
+          <option value="end_at">按截止时间</option>
+          <option value="amount">按收益</option>
+          <option value="updated">按更新时间</option>
+        </select>
+        <button class="btn" @click="loadDeals">筛选</button>
+        <button class="btn" @click="newDeal">+ 新建条目</button>
+      </div>
+
+      <div class="panel">
+        <div v-if="!deals.length" class="empty">还没有条目。点右上「采集邮件」从邮箱自动收，或手动新建。</div>
+        <table v-else class="table">
+          <thead><tr>
+            <th>标题</th><th>渠道</th><th>收益</th><th>截止</th><th>核实</th><th>状态</th><th>优先级</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="d in deals" :key="d.id" @click="openDeal(d.id)">
+              <td class="t-title">{{ d.title }}</td>
+              <td>{{ (d.channel&&d.channel.name)||'—' }}</td>
+              <td>{{ d.reward_label || '—' }}</td>
+              <td :class="d.expired?'muted':(d.deadline_in_days!==null&&d.deadline_in_days<=1?'danger':'')">
+                {{ d.deadline_label || '—' }}
+              </td>
+              <td><span class="tag" :class="d.verify_state">{{ verifyLabel(d.verify_state) }}</span></td>
+              <td><span class="tag st" :class="d.status">{{ statusLabel(d.status) }}</span></td>
+              <td class="num">{{ d.priority }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ 草稿箱 ══ -->
+    <section v-show="page==='drafts'" class="page">
+      <div class="panel">
+        <div class="panel-h">
+          <span>待确认草稿</span>
+          <span class="muted small">抽取结果不自动入库，确认后才成条目</span>
+          <span class="spacer"></span>
+          <button class="btn" @click="openPaste">＋ 粘贴解析</button>
+        </div>
+        <div v-if="!drafts.length" class="empty">没有待确认的草稿。点「采集邮件」拉一轮。</div>
+        <div v-for="dr in drafts" :key="dr.id" class="draft">
+          <div class="draft-h">
+            <span class="draft-title">{{ dr.payload.title }}</span>
+            <span class="tag" :class="'v-'+(dr.payload.reward_type||'cash')">{{ rewardLabel(dr.payload.reward_type) }}</span>
+            <span class="muted small">{{ dr.payload.reward_label || '' }}</span>
+            <span class="muted small">{{ dr.mail_subject || '' }}</span>
+            <span class="spacer"></span>
+            <span class="muted small">置信度 {{ (dr.confidence*100).toFixed(0) }}%</span>
+          </div>
+          <div class="draft-body">
+            <div class="draft-kv"><b>能领</b><span>{{ dr.payload.reward_desc || '—' }}</span></div>
+            <div class="draft-kv"><b>条件</b><span>{{ dr.payload.eligibility || '—' }}</span></div>
+            <div class="draft-kv"><b>截止</b><span>{{ dr.payload.deadline_text || dr.payload.end_at || '未注明' }}</span></div>
+            <div class="draft-kv"><b>链接</b>
+              <a v-if="dr.payload.claim_url" :href="dr.payload.claim_url" target="_blank" rel="noopener"
+                 @click.stop>{{ dr.payload.claim_url }}</a>
+              <span v-else>—</span>
+            </div>
+          </div>
+          <div class="draft-actions">
+            <button class="btn primary" @click="promote(dr)">确认入库</button>
+            <button class="btn" @click="reject(dr)">忽略</button>
+            <a v-if="dr.mail_link" class="btn ghost" :href="dr.mail_link" target="_blank" rel="noopener"
+               @click.stop>看原邮件</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ 流水 ══ -->
+    <section v-show="page==='ledger'" class="page">
+      <div class="panel">
+        <div class="panel-h"><span>参与与收益流水</span>
+          <span class="muted small">共 {{ actions.length }} 条</span></div>
+        <div v-if="!actions.length" class="empty">还没有流水</div>
+        <table v-else class="table">
+          <thead><tr><th>时间</th><th>条目</th><th>渠道</th><th>类型</th><th>金额</th><th>备注</th></tr></thead>
+          <tbody>
+            <tr v-for="a in actions" :key="a.id">
+              <td class="muted">{{ (a.happened_at||'').slice(0,16).replace('T',' ') }}</td>
+              <td class="t-title" @click="openDeal(a.deal_id)">{{ a.title }}</td>
+              <td>{{ a.channel_name || '—' }}</td>
+              <td><span class="tag st">{{ actionLabel(a.kind) }}</span></td>
+              <td class="num">{{ a.kind==='ledger' ? ('¥'+a.amount) : '—' }}</td>
+              <td class="muted">{{ a.note }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ 渠道 ══ -->
+    <section v-show="page==='channels'" class="page">
+      <div class="panel">
+        <div class="panel-h"><span>渠道</span><span class="muted small">银行 / 运营商 / 电商 / AI 订阅</span></div>
+        <table class="table">
+          <thead><tr><th>名称</th><th>类型</th><th>条目数</th><th>别名</th></tr></thead>
+          <tbody>
+            <tr v-for="c in channels" :key="c.id">
+              <td class="t-title">{{ c.name }}</td>
+              <td><span class="tag k" :class="'k-'+c.kind">{{ kindLabel(c.kind) }}</span></td>
+              <td class="num">{{ c.deal_count }}</td>
+              <td class="muted">{{ c.alias || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ 设置 ══ -->
+    <section v-show="page==='settings'" class="page">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-h"><span>邮件采集</span></div>
+          <div class="field"><label>邮件源</label>
+            <select class="input" v-model="config.source">
+              <option value="imap">IMAP（应用专用密码）</option>
+              <option value="gmail_api">Gmail API（OAuth）</option>
+            </select>
+          </div>
+          <div class="field"><label>回看天数</label>
+            <input class="input" type="number" v-model.number="config.days" min="1" max="365"></div>
+          <div class="field"><label>单次最多取几封</label>
+            <input class="input" type="number" v-model.number="config.limit" min="1" max="200"></div>
+          <div class="field"><label>发件人白名单（逗号分隔）</label>
+            <input class="input" v-model="sendersText"></div>
+          <div class="field"><label>关键词（逗号分隔）</label>
+            <input class="input" v-model="keywordsText"></div>
+          <div class="field"><label class="chk"><input type="checkbox" v-model="config.prefer_llm">
+            强制走 LLM 抽取（慢、可能更全）</label></div>
+          <div class="top-actions" style="margin-top:14px">
+            <button class="btn primary" @click="saveConfig">保存</button>
+            <button class="btn" @click="scanNow">扫一次到期</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span>通道状态</span></div>
+          <ul class="list">
+            <li v-for="s in mailSources" :key="s.name" class="row">
+              <span class="dot" :class="s.available?'ok':'off'"></span>
+              <span class="row-main"><span class="row-title">{{ s.label }}</span>
+                <span class="row-sub">{{ s.reason }}</span></span>
+            </li>
+          </ul>
+          <div class="panel-h" style="margin-top:18px"><span>模型</span></div>
+          <div class="muted small">{{ llm.provider || '未配置' }} · {{ llm.model || '—' }}</div>
+          <div class="muted small" v-if="llm.error" style="color:var(--danger)">{{ llm.error }}</div>
+          <div class="muted small" style="margin-top:10px">
+            采集只读邮箱：不标记已读、不建标签、不移动邮件。凭据存在工作台账号库（加密），看板库不存密码。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ 详情抽屉 ══ -->
+    <div v-if="detail" class="drawer-mask" @click.self="detail=null">
+      <div class="drawer">
+        <div class="drawer-h">
+          <input class="input title" v-model="detail.title">
+          <button class="btn ghost" @click="detail=null">关闭</button>
+        </div>
+        <div class="drawer-body">
+          <div class="grid-2 tight">
+            <div class="field"><label>渠道</label>
+              <select class="input" v-model.number="detail.channel_id">
+                <option :value="null">未分类</option>
+                <option v-for="c in channels" :key="c.id" :value="c.id">{{ c.name }}</option>
+              </select>
+            </div>
+            <div class="field"><label>收益形式</label>
+              <select class="input" v-model="detail.reward_type">
+                <option v-for="t in rewardTypes" :key="t" :value="t">{{ rewardLabel(t) }}</option>
+              </select>
+            </div>
+            <div class="field"><label>金额（原币数值，不折算汇率）</label>
+              <input class="input" type="number" v-model.number="detail.reward_amount" step="0.01"></div>
+            <div class="field"><label>单位（元 / USD / HKD / token / % …）</label>
+              <input class="input" v-model="detail.reward_unit"></div>
+            <div class="field"><label>截止时间</label>
+              <input class="input" v-model="detail.end_at" placeholder="2026-12-16T00:00:00+08:00"></div>
+            <div class="field"><label>标签</label>
+              <input class="input" v-model="detail.tags"></div>
+          </div>
+          <div class="field"><label>能领什么</label>
+            <textarea class="input" rows="3" v-model="detail.reward_desc"></textarea></div>
+          <div class="field"><label>参与条件</label>
+            <textarea class="input" rows="2" v-model="detail.eligibility"></textarea></div>
+          <div class="field"><label>活动链接</label>
+            <input class="input" v-model="detail.claim_url"></div>
+          <div class="field"><label>备注 / 步骤</label>
+            <textarea class="input" rows="4" v-model="detail.note"></textarea></div>
+
+          <div class="drawer-sec">
+            <div class="drawer-sec-h">核实</div>
+            <div class="field"><label>核实依据（官方链接）</label>
+              <input class="input" v-model="detail.evidence_url"></div>
+            <div class="field"><label>核实说明</label>
+              <input class="input" v-model="detail.verify_note"></div>
+            <div class="top-actions">
+              <button class="btn primary" @click="saveDetail">保存</button>
+              <button class="btn" @click="verify('ok')">核实通过</button>
+              <button class="btn" @click="verify('unverified')">退回待核实</button>
+              <button class="btn" @click="verify('rejected')">标记失效</button>
+            </div>
+          </div>
+
+          <div class="drawer-sec">
+            <div class="drawer-sec-h">参与与到账</div>
+            <div class="top-actions">
+              <button class="btn" @click="claim">标记已参与</button>
+              <input class="input inline-num" type="number" step="0.01" v-model.number="confirmAmount" placeholder="到账金额">
+              <button class="btn primary" @click="confirm">确认到账</button>
+              <button class="btn danger" @click="removeDeal">删除</button>
+            </div>
+            <ul class="list" style="margin-top:12px">
+              <li v-for="a in detail.actions" :key="a.id" class="row">
+                <span class="row-main">
+                  <span class="row-sub">{{ (a.happened_at||'').slice(0,16).replace('T',' ') }} ·
+                    {{ actionLabel(a.kind) }}</span>
+                </span>
+                <span class="row-right" v-if="a.kind==='ledger'">¥{{ a.amount }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ 粘贴解析 ══ -->
+  <div v-if="pasteOpen" class="paste-mask" @click.self="pasteOpen=false">
+    <div class="paste-box">
+      <div class="paste-h">
+        <b>粘贴活动文本</b>
+        <span class="muted small">银行 App / 微信群 / 短信里复制来的活动描述</span>
+        <span class="spacer"></span>
+        <button class="btn ghost" @click="pasteOpen=false">关闭</button>
+      </div>
+      <div class="paste-body">
+        <textarea class="input" rows="10" v-model="pasteText"
+          placeholder="例：&#10;招商银行掌上生活&#10;您有一张招商银行信用卡专属券&#10;满500元减50元&#10;2026年12月31日到期&#10;点击 https://cmbchina.com/xxx 领取"></textarea>
+        <div class="muted small" style="margin-top:8px">
+          解析结果只是草稿，要点「确认入库」才成为正式条目；金额记原币不折算，截止认不出就留空。
+        </div>
+      </div>
+      <div class="paste-foot">
+        <button class="btn primary" @click="parsePaste('rule')" :disabled="pasteBusy">
+          {{ pasteBusy ? '解析中…' : '规则解析' }}
+        </button>
+        <button class="btn" @click="parsePaste('llm')" :disabled="pasteBusy">用模型解析</button>
+        <span class="spacer"></span>
+        <button class="btn" @click="pasteOpen=false">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/vue.global.prod.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

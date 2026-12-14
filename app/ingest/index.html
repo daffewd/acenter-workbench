@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>情报采集 · 工作台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>情报采集</h1>
+      <p>抓取 → 归一化 → 去重聚类 → 主题相关度 → 全文索引</p>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="muted" id="last-run">尚未采集</span>
+    <button class="btn" id="btn-refresh">刷新</button>
+    <button class="btn primary" id="btn-run">立即采集</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards">
+    <div class="card"><div class="label">今日入库</div><div class="value" id="kpi-today">–</div><div class="sub" id="kpi-total">累计 –</div></div>
+    <div class="card"><div class="label">事件簇</div><div class="value" id="kpi-clusters">–</div><div class="sub">72 小时内活跃</div></div>
+    <div class="card"><div class="label">来源</div><div class="value" id="kpi-sources">–</div><div class="sub" id="kpi-sources-sub">连接器 –</div></div>
+    <div class="card"><div class="label">最近一轮</div><div class="value" id="kpi-ms">–</div><div class="sub" id="kpi-run-sub">–</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>情报摘要</h2>
+      <span class="muted">按事件簇聚合，每簇只出一条</span>
+      <div class="spacer"></div>
+      <select id="f-hours" class="select">
+        <option value="24">近 24 小时</option>
+        <option value="72" selected>近 72 小时</option>
+        <option value="168">近 7 天</option>
+      </select>
+      <select id="f-topic" class="select">
+        <option value="">全部主题</option>
+      </select>
+    </div>
+    <div id="digest" class="list"><div class="empty">载入中…</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head tabs-head">
+      <button class="tab on" data-tab="clusters">事件簇</button>
+      <button class="tab" data-tab="items">全部条目</button>
+      <button class="tab" data-tab="search">搜索</button>
+      <button class="tab" data-tab="sources">来源与订阅</button>
+    </div>
+
+    <div class="tab-body" id="tab-clusters">
+      <div id="clusters" class="list compact"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="tab-body" id="tab-items" hidden>
+      <div class="toolbar">
+        <select id="i-source" class="select"><option value="">全部来源</option></select>
+        <select id="i-limit" class="select">
+          <option value="30">30 条</option>
+          <option value="60">60 条</option>
+          <option value="100">100 条</option>
+        </select>
+      </div>
+      <div id="items" class="list compact"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="tab-body" id="tab-search" hidden>
+      <div class="toolbar">
+        <input id="q" class="input" placeholder="搜索标题 / 摘要 / 正文（中文按两字切词）" enterkeyhint="search">
+        <button class="btn primary" id="btn-search">搜索</button>
+      </div>
+      <div id="search" class="list compact"><div class="empty">输入关键词后回车</div></div>
+    </div>
+
+    <div class="tab-body" id="tab-sources" hidden>
+      <div class="sub-head">连接器状态</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>来源</th><th>类型</th><th>状态</th><th>最近成功</th><th>最近新增</th><th>最近错误</th></tr></thead>
+          <tbody id="sources"></tbody>
+        </table>
+      </div>
+      <div class="sub-head">主题订阅</div>
+      <form id="sub-form" class="toolbar wrap">
+        <input id="sub-name" class="input short" placeholder="订阅名，如：香港配置">
+        <div id="sub-topics" class="chips"></div>
+        <input id="sub-keys" class="input short" placeholder="关键词（逗号分隔，可空）">
+        <input id="sub-score" class="input tiny" type="number" step="0.05" min="0" max="1" value="0.6" title="最低分">
+        <button class="btn primary" type="submit">添加订阅</button>
+      </form>
+      <div id="subs" class="list compact"><div class="empty">暂无订阅</div></div>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络监控</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20128%20128'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='.4'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2334c759'/%3E%3Cstop%20offset='1'%20stop-color='%230a84ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='128'%20height='128'%20rx='28'%20fill='url(%23g)'/%3E%3Cg%20fill='none'%20stroke='%23fff'%20stroke-width='10'%20stroke-linecap='round'%3E%3Cpath%20d='M48.4%2073.4A22%2022%200%200%201%2079.6%2073.4'/%3E%3Cpath%20d='M38.5%2063.5A36%2036%200%200%201%2089.5%2063.5'%20opacity='.8'/%3E%3Cpath%20d='M28.6%2054A50%2050%200%200%201%2099.4%2054'%20opacity='.55'/%3E%3C/g%3E%3Ccircle%20cx='64'%20cy='89'%20r='8'%20fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <div class="head-left">
+      <div class="head-icon" title="网络监控">
+        <svg viewBox="0 0 128 128" fill="none" stroke="#fff" stroke-width="10"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M48.4 73.4A22 22 0 0 1 79.6 73.4"/>
+          <path d="M38.5 63.5A36 36 0 0 1 89.5 63.5" opacity=".8"/>
+          <path d="M28.6 54A50 50 0 0 1 99.4 54" opacity=".55"/>
+          <circle cx="64" cy="89" r="8" fill="#fff" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>网络监控</h1>
+        <div class="head-sub" id="head-sub">正在采集…</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="pill" id="pill-link"><i class="dot"></i><span>连接中</span></span>
+      <span class="pill" id="pill-proxy"><i class="dot"></i><span>代理</span></span>
+      <span class="stamp" id="stamp">--:--:--</span>
+    </div>
+  </header>
+
+  <section class="grid metrics">
+    <div class="card metric">
+      <div class="metric-label">内网延迟</div>
+      <div class="metric-value"><span id="gw-val">--</span><em>ms</em></div>
+      <div class="metric-sub" id="gw-sub"><LAN_IP></div>
+      <canvas class="spark" id="gw-spark"></canvas>
+    </div>
+
+    <div class="card metric">
+      <div class="metric-label">国内延迟</div>
+      <div class="metric-value"><span id="wan-val">--</span><em>ms</em></div>
+      <div class="metric-sub" id="wan-sub">多目标取最优</div>
+      <canvas class="spark" id="wan-spark"></canvas>
+    </div>
+
+    <div class="card metric">
+      <div class="metric-label">外网延迟</div>
+      <div class="metric-value"><span id="ovs-val">--</span><em>ms</em></div>
+      <div class="metric-sub" id="ovs-sub">Google / YouTube / GitHub</div>
+      <canvas class="spark" id="ovs-spark"></canvas>
+    </div>
+
+    <div class="card metric">
+      <div class="metric-label">抖动</div>
+      <div class="metric-value"><span id="jitter-val">--</span><em>ms</em></div>
+      <div class="metric-sub">近 60 秒平均偏差</div>
+      <canvas class="spark" id="jitter-spark"></canvas>
+    </div>
+
+    <div class="card metric">
+      <div class="metric-label">丢包率</div>
+      <div class="metric-value"><span id="loss-val">--</span><em>%</em></div>
+      <div class="metric-sub" id="loss-sub">近 60 秒</div>
+      <canvas class="spark" id="loss-spark"></canvas>
+    </div>
+  </section>
+
+  <section class="grid main">
+    <div class="card chart-card">
+      <div class="card-head">
+        <div class="card-title">实时延迟</div>
+        <div class="legend">
+          <span><i class="line-dot gw"></i>内网</span>
+          <span><i class="line-dot wan"></i>国内</span>
+          <span><i class="line-dot ovs"></i>外网</span>
+        </div>
+      </div>
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="card exit-card">
+      <div class="card-head">
+        <div class="card-title">出口 IP</div>
+        <span class="card-tag" id="exit-tag">直连</span>
+      </div>
+      <div class="exit-block">
+        <div class="exit-label">直连出口</div>
+        <div class="exit-ip" id="direct-ip">--</div>
+        <div class="exit-meta" id="direct-meta">查询中…</div>
+      </div>
+      <div class="exit-block">
+        <div class="exit-label">代理出口 <small>via :7890</small></div>
+        <div class="exit-ip" id="proxy-ip">--</div>
+        <div class="exit-meta" id="proxy-meta">查询中…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid bottom">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">无线连接</div>
+        <span class="card-tag" id="wifi-tag">--</span>
+      </div>
+      <div class="kv-list">
+        <div class="kv"><span>SSID</span><b id="wifi-ssid">--</b></div>
+        <div class="kv"><span>信号强度</span><b id="wifi-signal">--</b></div>
+        <div class="kv"><span>协商速率</span><b id="wifi-rate">--</b></div>
+        <div class="kv"><span>信道 / 频段</span><b id="wifi-ch">--</b></div>
+        <div class="kv"><span>协议</span><b id="wifi-radio">--</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">代理与探测目标</div>
+        <span class="card-tag" id="proxy-tag">--</span>
+      </div>
+      <div class="chip-row" id="proxy-chips"></div>
+      <div class="target-list" id="targets"></div>
+    </div>
+  </section>
+
+  <div class="offline" id="offline">后端连接失败，正在重试…</div>
+</div>
+<script src="app.js?v=2"></script>
+</body>
+</html>

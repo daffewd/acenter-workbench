@@ -1,0 +1,18 @@
+LIBRARY JiJianPinyin
+
+EXPORTS
+    ImeInquire
+    ImeConfigure
+    ImeConversionList
+    ImeDestroy
+    ImeEnumRegisterWord
+    ImeEscape
+    ImeGetRegisterWordStyle
+    ImeProcessKey
+    ImeRegisterWord
+    ImeSelect
+    ImeSetActiveContext
+    ImeSetCompositionString
+    ImeToAsciiEx
+    ImeUnregisterWord
+    NotifyIME

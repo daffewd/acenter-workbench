@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食品安全助手</title>
+<link rel="stylesheet" href="macos.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app" class="fs-shell">
+  <aside class="fs-nav">
+    <div class="nav-brand"><span class="brand-dot"></span>食品安全助手</div>
+    <nav>
+      <button v-for="p in pages" :key="p.id" class="nav-item" :class="{active: page===p.id}"
+              @click="switchPage(p.id)">
+        <span class="nav-icon">{{ p.icon }}</span><span>{{ p.label }}</span>
+      </button>
+    </nav>
+    <div class="nav-foot">
+      <div class="muted small">识别次数</div>
+      <div class="nav-money">{{ health.scans || 0 }}</div>
+      <div class="muted small" style="margin-top:8px">视觉模型</div>
+      <div class="nav-model">{{ health.vision && health.vision.model || '未配置' }}</div>
+      <div v-if="health.vision && health.vision.error" class="nav-warn small">{{ health.vision.error }}</div>
+    </div>
+  </aside>
+
+  <main class="fs-main">
+    <header class="fs-top">
+      <div>
+        <h1>{{ currentPage.label }}</h1>
+        <p class="muted">{{ currentPage.desc }}</p>
+      </div>
+      <div class="top-actions" v-if="page==='news'">
+        <input class="input sm" v-model="newsQuery" placeholder="关键词筛选" @keyup.enter="loadNews">
+        <button class="btn" @click="loadNews">搜索</button>
+        <button class="btn" @click="refreshNews" :disabled="newsLoading">刷新</button>
+      </div>
+    </header>
+
+    <div v-if="toast" class="fs-toast" :class="toast.kind">{{ toast.text }}</div>
+
+    <!-- ══════════ 识别 ══════════ -->
+    <section v-show="page==='scan'" class="page">
+      <div class="scan-grid">
+        <!-- 上传区 -->
+        <div class="panel dropzone" :class="{over: dragOver, busy: scanning}"
+             @dragover.prevent="dragOver=true" @dragleave.prevent="dragOver=false"
+             @drop.prevent="onDrop" @click="pickFile">
+          <input ref="fileInput" type="file" accept="image/*" class="file-input-hidden"
+                 @click.stop @change="onFile">
+          <template v-if="!preview">
+            <div class="drop-icon">🍽️</div>
+            <div class="drop-title">拖入食物照片，或点击选择</div>
+            <div class="muted small">也可以直接 Ctrl+V 粘贴截图 · 支持 JPG / PNG / WebP</div>
+          </template>
+          <template v-else>
+            <img :src="preview" class="drop-preview" alt="待识别的食物">
+            <div class="drop-hint muted small">
+              <span v-if="scanning">识别中…</span>
+              <span v-else>点击换一张</span>
+            </div>
+          </template>
+        </div>
+
+        <!-- 结论区 -->
+        <div class="panel result">
+          <div v-if="scanning" class="empty">
+            <div class="spin"></div>
+            <div style="margin-top:10px">正在识别并计算营养…</div>
+            <div class="muted small">视觉模型首次调用可能要十几秒</div>
+          </div>
+
+          <div v-else-if="!result" class="empty">
+            <div style="font-size:34px">🥗</div>
+            <div style="margin-top:8px">上传一张食物照片，开始识别与营养分析</div>
+            <div class="muted small">识别结果只作参考，不能替代食品标签与专业检测</div>
+          </div>
+
+          <template v-else-if="result.ok && result.is_food===false">
+            <div class="panel-h"><span>识别结果</span></div>
+            <div class="empty">这张图里没认出食物：{{ result.message || '试试更清晰的食物特写' }}</div>
+          </template>
+
+          <template v-else-if="result">
+            <div class="panel-h">
+              <span class="dish-name">{{ result.dish.name || '未命名菜品' }}</span>
+              <span class="muted small">{{ result.dish.cuisine }}</span>
+            </div>
+            <div class="muted small dish-desc">
+              {{ result.dish.description }}
+              <template v-if="result.dish.confidence !== null">
+                · 置信度 {{ Math.round(result.dish.confidence * 100) }}%
+              </template>
+            </div>
+
+            <div v-if="result.visible_issues && result.visible_issues.length" class="alert-box">
+              <b>肉眼可见的食品安全疑点</b>
+              <div v-for="(x,i) in result.visible_issues" :key="i">· {{ x }}</div>
+            </div>
+
+            <!-- 总量 KPI -->
+            <div class="kpi-row mini">
+              <div class="kpi"><div class="kpi-k">能量</div>
+                <div class="kpi-v">{{ fmt(result.totals.kcal) }}<span class="unit">kcal</span></div>
+                <div class="kpi-sub">占全天 {{ pctText(result.dri.kcal) }}</div></div>
+              <div class="kpi"><div class="kpi-k">蛋白质</div>
+                <div class="kpi-v">{{ fmt(result.totals.protein_g) }}<span class="unit">g</span></div>
+                <div class="kpi-sub">占全天 {{ pctText(result.dri.protein_g) }}</div></div>
+              <div class="kpi"><div class="kpi-k">脂肪</div>
+                <div class="kpi-v">{{ fmt(result.totals.fat_g) }}<span class="unit">g</span></div>
+                <div class="kpi-sub">占全天 {{ pctText(result.dri.fat_g) }}</div></div>
+              <div class="kpi"><div class="kpi-k">钠</div>
+                <div class="kpi-v">{{ fmt(result.totals.sodium_mg) }}<span class="unit">mg</span></div>
+                <div class="kpi-sub">占全天 {{ pctText(result.dri.sodium_mg) }}</div></div>
+            </div>
+
+            <!-- 配料明细 -->
+            <div class="panel-h" style="margin-top:16px"><span>配料与营养</span>
+              <span class="muted small">数据完整度 {{ Math.round((result.completeness||0)*100) }}%</span></div>
+            <table class="table">
+              <thead><tr>
+                <th>配料</th><th class="num">克重</th><th class="num">能量</th>
+                <th class="num">蛋白</th><th class="num">脂肪</th><th class="num">碳水</th>
+                <th class="num">钠</th><th>来源</th>
+              </tr></thead>
+              <tbody>
+                <tr v-for="it in result.items" :key="it.name">
+                  <td class="t-title">{{ it.name }}
+                    <span v-if="it.matched && it.matched!==it.name" class="muted small">（{{ it.matched }}）</span></td>
+                  <td class="num">{{ it.grams }}</td>
+                  <td class="num">{{ fmt(it.totals.kcal) }}</td>
+                  <td class="num">{{ fmt(it.totals.protein_g) }}</td>
+                  <td class="num">{{ fmt(it.totals.fat_g) }}</td>
+                  <td class="num">{{ fmt(it.totals.carb_g) }}</td>
+                  <td class="num">{{ fmt(it.totals.sodium_mg) }}</td>
+                  <td><span class="tag" :class="it.source==='db'?'st.db':'st.llm'">{{ sourceLabel(it.source) }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- 风险 -->
+            <div class="panel-h" style="margin-top:16px"><span>风险研判</span>
+              <span class="muted small">{{ (result.risks||[]).length }} 条</span></div>
+            <div v-if="!(result.risks||[]).length" class="empty ok-empty">未发现明显风险项</div>
+            <div v-for="(r,i) in result.risks" :key="i" class="risk" :class="r.level">
+              <div class="risk-h"><span class="risk-dot"></span>{{ r.title }}
+                <span class="muted small basis">{{ r.basis }}</span></div>
+              <div class="risk-d">{{ r.detail }}</div>
+            </div>
+
+            <!-- 过敏原 + 建议 -->
+            <div v-if="(result.allergens||[]).length" class="alert-box allergy">
+              <b>过敏原</b>：{{ result.allergens.join('、') }}
+            </div>
+            <ul v-if="(result.advice||[]).length" class="advice">
+              <li v-for="(a,i) in result.advice" :key="i">{{ a }}</li>
+            </ul>
+
+            <div class="muted small" style="margin-top:12px">
+              模型 {{ result.model.provider }}/{{ result.model.model }} · 耗时 {{ result.elapsed_ms }}ms ·
+              <a v-if="result.image_url" :href="result.image_url" target="_blank">查看原图</a>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- 补充说明 -->
+      <div class="panel" v-if="result">
+        <div class="panel-h"><span>补充说明（可选）</span>
+          <span class="muted small">补充后重新识别可提高准确度</span></div>
+        <div class="toolbar">
+          <input class="input" v-model="hint" placeholder="例如：一碗米饭、两个鸡蛋、少油少盐">
+          <button class="btn primary" @click="analyze(preview)" :disabled="scanning">重新识别</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 营养查询 ══════════ -->
+    <section v-show="page==='nutrition'" class="page">
+      <div class="panel">
+        <div class="panel-h"><span>按名称查营养成分</span>
+          <span class="muted small">数据来源：本地成分库（每 100 克可食部）</span></div>
+        <div class="toolbar">
+          <input class="input" v-model="nutriQuery" placeholder="食物名，如 番茄炒蛋 / 米饭 / 牛奶"
+                 @keyup.enter="lookupNutrition">
+          <input class="input inline-num" v-model="nutriGrams" type="number" min="1" step="10">
+          <span class="muted small">克</span>
+          <button class="btn primary" @click="lookupNutrition">查询</button>
+        </div>
+        <div v-if="nutriSuggest.length" class="suggest">
+          <span v-for="(m,i) in nutriSuggest" :key="i" class="tag suggest-item"
+                @click="pickSuggestion(m.name)">{{ m.name }}<span class="muted small"> · {{ m.category }}</span></span>
+        </div>
+      </div>
+
+      <div v-if="nutriResult && nutriResult.ok" class="panel">
+        <div class="panel-h"><span>{{ nutriResult.food.name }}</span>
+          <span class="muted small">{{ nutriResult.food.category }} ·
+            {{ nutriResult.grams }} 克 · {{ nutriResult.food.cooking || '做法不限' }}</span></div>
+        <div class="kpi-row mini">
+          <div class="kpi"><div class="kpi-k">能量</div>
+            <div class="kpi-v">{{ fmt(nutriResult.totals.kcal) }}<span class="unit">kcal</span></div>
+            <div class="kpi-sub">占全天 {{ pctText(nutriResult.dri.kcal) }}</div></div>
+          <div class="kpi"><div class="kpi-k">蛋白质</div>
+            <div class="kpi-v">{{ fmt(nutriResult.totals.protein_g) }}<span class="unit">g</span></div>
+            <div class="kpi-sub">占全天 {{ pctText(nutriResult.dri.protein_g) }}</div></div>
+          <div class="kpi"><div class="kpi-k">脂肪</div>
+            <div class="kpi-v">{{ fmt(nutriResult.totals.fat_g) }}<span class="unit">g</span></div>
+            <div class="kpi-sub">占全天 {{ pctText(nutriResult.dri.fat_g) }}</div></div>
+          <div class="kpi"><div class="kpi-k">钠</div>
+            <div class="kpi-v">{{ fmt(nutriResult.totals.sodium_mg) }}<span class="unit">mg</span></div>
+            <div class="kpi-sub">占全天 {{ pctText(nutriResult.dri.sodium_mg) }}</div></div>
+        </div>
+
+        <div class="panel-h" style="margin-top:16px"><span>每 100 克</span></div>
+        <table class="table">
+          <thead><tr>
+            <th>能量 kcal</th><th class="num">蛋白质 g</th><th class="num">脂肪 g</th>
+            <th class="num">碳水 g</th><th class="num">纤维 g</th><th class="num">糖 g</th><th class="num">钠 mg</th>
+          </tr></thead>
+          <tbody><tr>
+            <td class="t-title">{{ fmt(nutriResult.food.per100.kcal) }}</td>
+            <td class="num">{{ fmt(nutriResult.food.per100.protein_g) }}</td>
+            <td class="num">{{ fmt(nutriResult.food.per100.fat_g) }}</td>
+            <td class="num">{{ fmt(nutriResult.food.per100.carb_g) }}</td>
+            <td class="num">{{ fmt(nutriResult.food.per100.fiber_g) }}</td>
+            <td class="num">{{ fmt(nutriResult.food.per100.sugar_g) }}</td>
+            <td class="num">{{ fmt(nutriResult.food.per100.sodium_mg) }}</td>
+          </tr></tbody>
+        </table>
+
+        <div v-if="(nutriResult.advice||[]).length" class="panel-h" style="margin-top:16px"><span>建议</span></div>
+        <ul class="advice" v-if="(nutriResult.advice||[]).length">
+          <li v-for="(a,i) in nutriResult.advice" :key="i">{{ a }}</li>
+        </ul>
+      </div>
+
+      <div class="panel" v-if="nutriResult && !nutriResult.ok" class="empty">
+        <div class="empty">成分库里没有「{{ nutriResult.query }}」</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span>每日参考摄入量基准</span>
+          <span class="muted small">{{ dri.basis }}</span></div>
+        <table class="table">
+          <thead><tr><th>营养素</th><th class="num">每日建议</th></tr></thead>
+          <tbody>
+            <tr><td>能量</td><td class="num">{{ dri.energy_kcal }} kcal</td></tr>
+            <tr><td>蛋白质</td><td class="num">{{ dri.protein_g }} g</td></tr>
+            <tr><td>脂肪</td><td class="num">{{ dri.fat_g }} g</td></tr>
+            <tr><td>碳水化合物</td><td class="num">{{ dri.carb_g }} g</td></tr>
+            <tr><td>膳食纤维</td><td class="num">{{ dri.fiber_g }} g</td></tr>
+            <tr><td>糖（添加糖上限）</td><td class="num">{{ dri.sugar_g }} g</td></tr>
+            <tr><td>钠</td><td class="num">{{ dri.sodium_mg }} mg</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ 资讯 ══════════ -->
+    <section v-show="page==='news'" class="page">
+      <div class="panel">
+        <div class="panel-h"><span>食品安全资讯</span>
+          <span class="muted small">多源聚合 · 按相关性排序</span></div>
+        <div class="toolbar">
+          <input class="input" v-model="watchInput" placeholder="添加关注词，如 乳制品 / 添加剂">
+          <button class="btn" @click="addWatch">关注</button>
+          <span v-for="w in watchlist" :key="w.id" class="tag watch-tag" @click="removeWatch(w)">
+            {{ w.keyword }}<span class="watch-x">×</span></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span>最新动态</span>
+          <span class="muted small" v-if="newsFetched">更新于 {{ fmtTime(newsFetched) }}</span></div>
+        <div v-if="newsLoading" class="empty"><div class="spin"></div></div>
+        <div v-else-if="!newsItems.length" class="empty">没有匹配的新闻</div>
+        <ul class="list" v-else>
+          <li v-for="n in newsItems" :key="n.id" class="news-row" @click="openNews(n)">
+            <div class="news-main">
+              <div class="news-title">
+                <span class="tag cat" :class="'cat-' + catClass(n.category)">{{ n.category }}</span>
+                {{ n.title }}
+              </div>
+              <div class="news-sub">{{ n.source_name }} · {{ fmtTime(n.published_at) }}
+                <span v-if="n.hits && n.hits.length"> · 命中 {{ n.hits.slice(0,3).join('、') }}</span>
+              </div>
+              <div class="news-sum muted small">{{ n.summary }}</div>
+            </div>
+            <div class="news-score" :title="'相关性得分 ' + n.score">{{ n.score }}</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span>数据源状态</span></div>
+        <table class="table">
+          <thead><tr><th>来源</th><th class="num">条数</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr v-for="s in newsSources" :key="s.id">
+              <td>{{ s.name }}</td>
+              <td class="num">{{ s.count }}</td>
+              <td><span class="tag" :class="s.ok?'ok':'st.rejected'">{{ s.ok ? '正常' : (s.error || '失败') }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ 记录 ══════════ -->
+    <section v-show="page==='records'" class="page">
+      <div class="panel">
+        <div class="panel-h"><span>每日摄入统计</span>
+          <span class="muted small">按识别记录累计，对照每日参考摄入量</span></div>
+        <div v-if="!stats.days || !stats.days.length" class="empty">还没有识别记录</div>
+        <table class="table" v-else>
+          <thead><tr>
+            <th>日期</th><th class="num">能量 kcal</th><th class="num">蛋白 g</th>
+            <th class="num">脂肪 g</th><th class="num">碳水 g</th><th class="num">钠 mg</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="d in stats.days" :key="d.day">
+              <td class="t-title">{{ d.day }}</td>
+              <td class="num">{{ fmt(d.totals.kcal) }}
+                <span class="muted small">({{ pctText(d.dri.kcal) }})</span></td>
+              <td class="num">{{ fmt(d.totals.protein_g) }}</td>
+              <td class="num">{{ fmt(d.totals.fat_g) }}</td>
+              <td class="num">{{ fmt(d.totals.carb_g) }}</td>
+              <td class="num">{{ fmt(d.totals.sodium_mg) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span>识别历史</span>
+          <span class="muted small">{{ history.length }} 条</span></div>
+        <div v-if="!history.length" class="empty">还没有记录，去「识别」页上传一张照片试试</div>
+        <ul class="list" v-else>
+          <li v-for="h in history" :key="h.id" class="row">
+            <img v-if="h.image_url" :src="h.image_url" class="hist-img" @click="openScan(h)">
+            <span class="row-main" @click="openScan(h)">
+              <span class="row-title">{{ h.dish_name || '未命名菜品' }}</span>
+              <span class="row-sub">{{ h.created_at }} · {{ fmt(h.totals.kcal) }} kcal ·
+                钠 {{ fmt(h.totals.sodium_mg) }} mg
+                <span v-if="(h.risks||[]).length"> · {{ (h.risks||[]).length }} 条风险</span></span>
+            </span>
+            <span class="row-right">
+              <span class="tag" :class="riskLevelClass(h.risks)">{{ riskLabel(h.risks) }}</span>
+              <button class="btn danger sm" @click.stop="removeScan(h)">删除</button>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/vue.global.prod.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

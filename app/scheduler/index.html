@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scheduler · 调度中心</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <h1>调度中心 · 审批 · 审计</h1>
+      <p>cron / interval / event / manual · L0-L5 审批闸门 · 链式审计 · 127.0.0.1:58024</p>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="muted" id="updated">—</span>
+    <button class="btn" id="btn-refresh">刷新</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="cards"></section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="jobs">任务</button>
+    <button class="tab" data-tab="approvals">审批 <span class="pill" id="pill-pending">0</span></button>
+    <button class="tab" data-tab="audit">审计</button>
+    <button class="tab" data-tab="events">事件</button>
+  </nav>
+
+  <section class="panel" data-panel="jobs">
+    <div class="panel-head">
+      <h2>任务列表</h2>
+      <div class="inline-form">
+        <input id="j-name" placeholder="名称">
+        <input id="j-sched" placeholder="cron 或秒数">
+        <input id="j-url" placeholder="target_url">
+        <button class="btn primary" id="btn-add-job">新增</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>名称</th><th>类型/周期</th><th>下次</th><th>上次</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="jobs"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel hidden" data-panel="approvals">
+    <div class="panel-head"><h2>审批</h2><p class="muted">未批准不执行；执行后可撤销；过期自动关闭</p></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>动作</th><th>风险</th><th>状态</th><th>到期</th><th>操作</th></tr></thead>
+      <tbody id="approvals"></tbody>
+    </table></div>
+    <pre id="approval-detail">选择一条审批查看 dry-run 与 payload</pre>
+  </section>
+
+  <section class="panel hidden" data-panel="audit">
+    <div class="panel-head"><h2>审计链</h2>
+      <p class="muted" id="audit-verify">—</p>
+      <button class="btn ghost" id="btn-verify">校验链</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>时间</th><th>actor</th><th>动作</th><th>对象</th><th>审批</th><th>hash</th></tr></thead>
+      <tbody id="audit"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel hidden" data-panel="events">
+    <div class="panel-head"><h2>事件</h2>
+      <div class="inline-form">
+        <input id="e-type" placeholder="type 如 health.record_added">
+        <input id="e-key" placeholder="key（去重用，可空）">
+        <button class="btn primary" id="btn-publish">发布</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>类型</th><th>key</th><th>来源</th><th>时间</th><th>分发</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table></div>
+    <div class="panel-head"><h2>死信</h2></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>任务</th><th>原因</th><th>时间</th></tr></thead>
+      <tbody id="dead"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

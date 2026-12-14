@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>收藏夹整理</title>
+<link rel="stylesheet" href="style.css?v=6">
+<script src="vendor/vue.global.prod.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="tb-title">
+      <h1>收藏夹整理</h1>
+      <div class="tb-sub">
+        <template v-if="data && data.source">
+          {{ data.source.profile }} · {{ data.source.path }}
+        </template>
+        <template v-else-if="busy">正在读取 Chrome 收藏夹…</template>
+        <template v-else>还没扫描。点右侧「扫描并整理」读取 Chrome 现有收藏。</template>
+      </div>
+    </div>
+
+    <div class="stat-group" v-if="data">
+      <div class="stat"><b>{{ data.stats.total }}</b><span>书签</span></div>
+      <div class="stat"><b>{{ data.stats.folders }}</b><span>文件夹</span></div>
+      <div class="stat"><b>{{ movedCount }}</b><span>待上线</span></div>
+      <div class="stat"><b>{{ frozenKept }}</b><span>原位不动</span></div>
+    </div>
+
+    <div class="tb-spacer"></div>
+
+    <button class="btn ghost" v-if="data" @click="setAllOpen(true)">展开</button>
+    <button class="btn ghost" v-if="data" @click="setAllOpen(false)">收起</button>
+    <button class="btn ghost" v-if="data && data.override_count" @click="resetOverrides">
+      重置手动（{{ data.override_count }}）
+    </button>
+    <button class="btn" v-if="data" @click="exportPlan">导出方案</button>
+    <button class="btn danger" v-if="data" @click="showApply = true">写回 Chrome</button>
+    <button class="btn primary" @click="scanAndAnalyze" :disabled="busy">
+      <span class="spin" v-if="busy"></span>
+      {{ busy ? '处理中' : (data ? '重新扫描整理' : '扫描并整理') }}
+    </button>
+  </header>
+
+  <!-- 源文件变了 -->
+  <div class="stale-bar" v-if="state.stale">
+    <b>提示</b>
+    <span>Chrome 的收藏夹文件在上次扫描后又有变化（{{ state.chrome_mtime }}），建议重新扫描。</span>
+  </div>
+
+  <!-- ================= 搜索 ================= -->
+  <div class="searchbar" v-if="data">
+    <div class="search-wrap">
+      <input v-model="q" placeholder="搜索标题或网址…（左右两栏同时过滤）" spellcheck="false">
+      <span class="clr" v-if="q" @click="q = ''">×</span>
+    </div>
+    <span class="hint" v-if="q">命中 <b>{{ matchCount }}</b> 条</span>
+    <span class="hint" v-else>
+      鼠标悬停任意书签 → 另一栏自动定位并高亮；右栏可拖拽改分类，或点选后用右侧按钮直接归位
+    </span>
+  </div>
+
+  <!-- ================= 双栏 ================= -->
+  <div class="columns" v-if="data" @mouseleave="onLeaveCol">
+
+    <section class="col left">
+      <div class="col-head">
+        <span class="dot"></span>
+        <h2>原位置</h2>
+        <span class="cap">Chrome 里的现状 · 只读</span>
+      </div>
+      <div class="col-body">
+        <cat-rail side="left"></cat-rail>
+        <div class="tree">
+          <folder-node v-for="n in data.tree" :key="n.path" :node="n" side="left" :depth="0"
+                       @folder-drop="onDropped"></folder-node>
+        </div>
+      </div>
+    </section>
+
+    <section class="col right">
+      <div class="col-head">
+        <span class="dot"></span>
+        <h2>整理后</h2>
+        <span class="cap">{{ data.summary.tops.length }} 个分类 · 拖拽或点分类按钮调整</span>
+      </div>
+      <div class="col-body">
+        <cat-rail side="right"></cat-rail>
+
+        <div class="tree">
+          <folder-node v-for="n in data.plan_tree" :key="n.path" :node="n" side="right" :depth="0"
+                       @folder-drop="onDropped"></folder-node>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 首屏空态 -->
+  <div class="empty" v-else-if="!loading" style="flex:1">
+    <div class="big">🗂</div>
+    <div>还没有分析结果</div>
+    <div class="sub">
+      点右上角「扫描并整理」，会读取<br>
+      <code style="font-size:11px">{{ state.chrome_path || 'Chrome/User Data/Default/Bookmarks' }}</code><br>
+      然后按规则给出整理方案。不会改动你的浏览器。
+    </div>
+    <div style="margin-top:18px">
+      <button class="btn primary" @click="scanAndAnalyze" :disabled="busy">
+        <span class="spin" v-if="busy"></span> 扫描并整理
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 悬浮提示 ================= -->
+  <div class="tip" v-if="tip.show && tipInfo"
+       :style="{left: tipX + 'px', top: tipY + 'px'}">
+    <div class="tip-row">
+      <span class="tip-k">新类别</span>
+      <b>{{ tipInfo.plan_path }}</b>
+    </div>
+    <div class="tip-row">
+      <span class="tip-k">原位置</span>
+      <span class="tip-v">{{ tipInfo.old_path }}</span>
+    </div>
+    <div class="tip-row">
+      <span class="tip-k">处理</span>
+      <span class="tip-st" :class="'st-' + tipInfo.origin">{{ originLabel(tipInfo.origin) }}</span>
+    </div>
+    <div class="tip-url">{{ tipInfo.url }}</div>
+  </div>
+
+  <!-- ================= 写回确认 ================= -->
+  <div class="mask" v-if="showApply" @click.self="showApply = false">
+    <div class="modal">
+      <h3>写回 Chrome</h3>
+      <div class="m-sub">按 guid 逐条搬迁，不会丢失标题、网址、添加时间。</div>
+
+      <div class="kv"><span class="k">目标文件</span><span class="v">{{ data && data.source ? data.source.path : '-' }}</span></div>
+      <div class="kv"><span class="k">条目总数</span><span class="v">{{ data ? data.stats.total : 0 }} 条</span></div>
+      <div class="kv"><span class="k">将移动</span><span class="v">{{ movedCount }} 条</span></div>
+      <div class="kv"><span class="k">原位不动</span><span class="v">{{ frozenKept }} 条（8 个冻结文件夹内）</span></div>
+      <div class="kv"><span class="k">Chrome 状态</span>
+        <span class="v" :style="{color: state.chrome_running ? 'var(--c-danger)' : 'var(--c-new)'}">
+          {{ state.chrome_running ? '正在运行（必须先完全退出）' : '已退出 ✓' }}
+        </span>
+      </div>
+
+      <div class="warnbox">
+        <b>写入前请完全退出 Chrome</b>（包括后台进程 —— 托盘图标也要退）。
+        浏览器退出时会用内存里的书签覆盖磁盘文件，没退干净等于白改。<br>
+        写入前会自动备份到 <code>data/bookmarks/backups/</code>，出问题可以直接覆盖回去。
+      </div>
+
+      <div class="m-sub" v-if="applyResult && !applyResult.ok" style="color:var(--c-danger)">
+        {{ applyResult.error }}
+      </div>
+      <div class="m-sub" v-if="applyResult && applyResult.ok" style="color:var(--c-new)">
+        已移动 {{ applyResult.moved }} 条，备份：{{ applyResult.backup }}
+      </div>
+
+      <div class="acts">
+        <button class="btn" @click="showApply = false">取消</button>
+        <button class="btn primary" @click="applyToChrome"
+                :disabled="busy || state.chrome_running">
+          <span class="spin" v-if="busy"></span> 确认写回
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Toast ================= -->
+  <div class="toasts">
+    <div v-for="t in toasts" :key="t.id" class="toast" :class="t.kind">{{ t.msg }}</div>
+  </div>
+
+</div>
+
+<script src="app.js?v=6"></script>
+</body>
+</html>

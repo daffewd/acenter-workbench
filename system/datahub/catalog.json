@@ -1,0 +1,378 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-11-05",
+  "metrics": [
+    {
+      "name": "health.daily",
+      "title": "健康日报",
+      "unit": "mixed",
+      "source": "health",
+      "endpoint": "http://127.0.0.1:58002/api/dashboard",
+      "ttl": 300,
+      "stale_seconds": 259200,
+      "risk": "L3",
+      "fields": [
+        "cards",
+        "weight",
+        "bmi",
+        "exercise",
+        "alerts",
+        "profile"
+      ],
+      "desc": "近 30 天指标卡、体重趋势、BMI、运动与提醒"
+    },
+    {
+      "name": "health.records",
+      "title": "健康原始记录",
+      "unit": "mixed",
+      "source": "health",
+      "endpoint": "http://127.0.0.1:58002/api/records",
+      "ttl": 300,
+      "stale_seconds": 259200,
+      "risk": "L3",
+      "fields": [
+        "date",
+        "type",
+        "value",
+        "note"
+      ],
+      "desc": "最近 N 天逐条记录（最多 200 条）"
+    },
+    {
+      "name": "wealth.net_worth",
+      "title": "净资产",
+      "unit": "CNY",
+      "source": "assets",
+      "endpoint": "http://127.0.0.1:58001/api/summary",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L3",
+      "fields": [
+        "total_asset",
+        "total_debt",
+        "net_worth",
+        "breakdown"
+      ],
+      "desc": "资产盘点汇总（现金/存款/投资/房产/负债）"
+    },
+    {
+      "name": "wealth.portfolio",
+      "title": "资产明细",
+      "unit": "mixed",
+      "source": "assets",
+      "endpoint": "http://127.0.0.1:58001/api/assets",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L3",
+      "fields": [
+        "name",
+        "category",
+        "amount",
+        "fund_accounts"
+      ],
+      "desc": "逐条资产与资金账户清单"
+    },
+    {
+      "name": "wealth.risk_state",
+      "title": "资产风险状态",
+      "unit": "ratio",
+      "source": "datahub:derived",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L3",
+      "fields": [
+        "level",
+        "flags",
+        "debt_ratio",
+        "cash_ratio",
+        "max_group_ratio"
+      ],
+      "desc": "由资产快照派生的负债率/现金占比/集中度提示（不构成投资建议）"
+    },
+    {
+      "name": "career.stats",
+      "title": "职业信息统计",
+      "unit": "count",
+      "source": "career",
+      "endpoint": "http://127.0.0.1:58017/api/stats",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L2",
+      "fields": [
+        "items",
+        "sources"
+      ],
+      "desc": "已抓取的职位与资讯条数"
+    },
+    {
+      "name": "career.items",
+      "title": "职业信息条目",
+      "unit": "mixed",
+      "source": "career",
+      "endpoint": "http://127.0.0.1:58017/api/items",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L2",
+      "fields": [
+        "title",
+        "company",
+        "city",
+        "salary",
+        "created_at"
+      ],
+      "desc": "最近抓取的职位/资讯条目"
+    },
+    {
+      "name": "todo.today",
+      "title": "今日待办",
+      "unit": "mixed",
+      "source": "todo",
+      "endpoint": "http://127.0.0.1:58004/bootstrap",
+      "ttl": 120,
+      "stale_seconds": 86400,
+      "risk": "L2",
+      "fields": [
+        "today",
+        "stats",
+        "due_today",
+        "overdue",
+        "high_open",
+        "dailies_done"
+      ],
+      "desc": "今日到期、逾期、高优先级任务与打卡进度"
+    },
+    {
+      "name": "info.digest",
+      "title": "信息摘要",
+      "unit": "mixed",
+      "source": "events",
+      "endpoint": "http://127.0.0.1:58019/api/dashboard",
+      "ttl": 900,
+      "stale_seconds": 172800,
+      "risk": "L1",
+      "fields": [
+        "date",
+        "title",
+        "items"
+      ],
+      "desc": "新闻联播要点（宏观信息摘要）"
+    },
+    {
+      "name": "info.hotlist",
+      "title": "热榜摘录",
+      "unit": "mixed",
+      "source": "hotlist",
+      "endpoint": "http://127.0.0.1:58011/api/newsnow/hot",
+      "ttl": 600,
+      "stale_seconds": 86400,
+      "risk": "L1",
+      "fields": [
+        "title",
+        "url",
+        "rank"
+      ],
+      "desc": "微博热榜前 10 条；本地 NewsNow 未启动时返回 error"
+    },
+    {
+      "name": "info.pipeline",
+      "title": "情报管线摘要",
+      "unit": "mixed",
+      "source": "ingest",
+      "endpoint": "http://127.0.0.1:58025/api/ingest/digest",
+      "ttl": 300,
+      "stale_seconds": 86400,
+      "risk": "L1",
+      "fields": [
+        "cluster_id",
+        "title",
+        "score",
+        "item_count",
+        "sources",
+        "topics",
+        "why"
+      ],
+      "desc": "去重聚类后的高分事件（含可解释 why：来源/主题/建议动作）"
+    },
+    {
+      "name": "apps.status",
+      "title": "应用运行状态",
+      "unit": "mixed",
+      "source": "workbench",
+      "endpoint": "app/apps.json + 端口探测",
+      "ttl": 30,
+      "stale_seconds": 60,
+      "risk": "L1",
+      "fields": [
+        "id",
+        "name",
+        "port",
+        "listening",
+        "enabled"
+      ],
+      "desc": "各子应用是否在监听（TCP 连接判定，不请求重接口）"
+    },
+    {
+      "name": "crossborder.cases",
+      "title": "跨境案件概览",
+      "unit": "mixed",
+      "source": "crossborder",
+      "endpoint": "http://127.0.0.1:58026/api/cb/overview",
+      "ttl": 300,
+      "stale_seconds": 604800,
+      "risk": "L3",
+      "fields": [
+        "cases",
+        "status_counts",
+        "docs_attention",
+        "appointments",
+        "policy"
+      ],
+      "desc": "身份/银行卡案件阶段、材料与预约（只读，不含材料原件）"
+    },
+    {
+      "name": "crossborder.network",
+      "title": "网络资产到期",
+      "unit": "mixed",
+      "source": "crossborder",
+      "endpoint": "http://127.0.0.1:58026/api/cb/network/renewals",
+      "ttl": 300,
+      "stale_seconds": 604800,
+      "risk": "L2",
+      "fields": [
+        "renewals"
+      ],
+      "desc": "SIM/eSIM/固定出口等即将到期资产"
+    },
+    {
+      "name": "ops.status",
+      "title": "运维运行状态",
+      "unit": "mixed",
+      "source": "ops",
+      "endpoint": "http://127.0.0.1:58027/api/ops/overview",
+      "ttl": 60,
+      "stale_seconds": 300,
+      "risk": "L1",
+      "fields": [
+        "apps",
+        "services",
+        "backup",
+        "disk",
+        "warnings"
+      ],
+      "desc": "应用在线数、基础服务、最近备份、磁盘占用与待处理告警"
+    },
+    {
+      "name": "scheduler.jobs",
+      "title": "调度任务状态",
+      "unit": "mixed",
+      "source": "scheduler",
+      "endpoint": "http://127.0.0.1:58024/api/jobs",
+      "ttl": 120,
+      "stale_seconds": 3600,
+      "risk": "L2",
+      "fields": [
+        "count",
+        "enabled",
+        "failing",
+        "dead_letters",
+        "jobs"
+      ],
+      "desc": "任务清单、失败任务、死信条数与下次执行时间"
+    },
+    {
+      "name": "calendar.upcoming",
+      "title": "近期日程",
+      "unit": "mixed",
+      "source": "calendar",
+      "endpoint": "data/imports/*.ics（本地导入）",
+      "ttl": 300,
+      "stale_seconds": 86400,
+      "risk": "L2",
+      "fields": [
+        "start",
+        "end",
+        "title",
+        "location",
+        "all_day"
+      ],
+      "desc": "本地 ICS 日历未来 N 天日程（无导入文件时返回 missing）"
+    },
+    {
+      "name": "health.imports",
+      "title": "健康 CSV 导入",
+      "unit": "mixed",
+      "source": "imports",
+      "endpoint": "data/imports/health/*.csv（本地导入）",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L3",
+      "fields": [
+        "types",
+        "daily",
+        "latest_date",
+        "count",
+        "files",
+        "skipped"
+      ],
+      "desc": "Apple 健康/华为/小米/通用 CSV：体重、步数、睡眠、心率等按日聚合（只读，不回写健康应用）"
+    },
+    {
+      "name": "wealth.bank_flows",
+      "title": "银行流水",
+      "unit": "CNY",
+      "source": "imports",
+      "endpoint": "data/imports/bank/*.csv（本地导入）",
+      "ttl": 600,
+      "stale_seconds": 604800,
+      "risk": "L3",
+      "fields": [
+        "income",
+        "expense",
+        "net",
+        "by_category",
+        "daily",
+        "top_expenses",
+        "top_income"
+      ],
+      "desc": "银行/支付宝/微信导出的账单 CSV：近 N 天收支、净现金流、分类与大额交易（卡号已丢弃，对方/摘要脱敏）"
+    },
+    {
+      "name": "wool.summary",
+      "title": "羊毛看板概览",
+      "unit": "mixed",
+      "source": "wool",
+      "endpoint": "http://127.0.0.1:58029/api/summary",
+      "ttl": 300,
+      "stale_seconds": 3600,
+      "risk": "L2",
+      "fields": [
+        "earned",
+        "earned_count",
+        "open_count",
+        "pending_verify",
+        "expiring",
+        "by_kind",
+        "top"
+      ],
+      "desc": "本月羊毛已到账收益、可参与数、待核实数、临近截止清单"
+    },
+    {
+      "name": "foodsafe.summary",
+      "title": "食品安全助手概览",
+      "unit": "mixed",
+      "source": "foodsafe",
+      "endpoint": "http://127.0.0.1:58030/api/summary",
+      "ttl": 300,
+      "stale_seconds": 3600,
+      "risk": "L2",
+      "fields": [
+        "today",
+        "dri_pct",
+        "high_risk_recent",
+        "recent",
+        "news_latest"
+      ],
+      "desc": "今日识别次数与能量/钠摄入占全天比例、近期高风险记录、最新安全资讯"
+    }
+  ]
+}

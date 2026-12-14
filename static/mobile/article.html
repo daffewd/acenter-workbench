@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>看全文 · 工作台</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#fff; --card:#fff; --fg:#101a14; --fg2:#6b7a71; --fg3:#98a69d;
+    --line:#eaf1eb; --mint:#eefaf3; --mint-ink:#126c46;
+    --gold:#fff8e0; --gold-line:#f1e2b4; --gold-ink:#8a6d1c;
+    --ink:#101a14;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--bg); color:var(--fg);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .bar{position:sticky; top:0; z-index:9; display:flex; align-items:center; gap:10px;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(180%) blur(16px); border-bottom:1px solid var(--line)}
+  .bar button{border:0; background:none; color:var(--ink); font:inherit; font-size:15px;
+    font-weight:600; padding:4px 2px; cursor:pointer}
+  .bar .t{flex:1; text-align:center; font-size:15px; font-weight:700;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bar .ghost{visibility:hidden}
+  main{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 44px); max-width:720px; margin:0 auto}
+  .sheet{background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px 18px 24px}
+  h1{font-size:23px; line-height:1.4; font-weight:800; letter-spacing:-.02em; margin:0 0 12px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--fg2); margin-bottom:18px}
+  .tag{background:#f4f8f5; border-radius:999px; padding:4px 11px; font-weight:600}
+  .tag.warn{background:var(--gold); color:var(--gold-ink)}
+  hr{border:0; border-top:1px solid var(--line); margin:0 0 18px}
+  .content p{margin:0 0 14px; text-align:justify; word-break:break-word}
+  .summary{background:var(--mint); color:var(--mint-ink);
+    border-radius:16px; padding:14px 16px; margin-bottom:18px; font-size:14px; line-height:1.65}
+  .tip{margin-top:24px; font-size:13px; color:var(--fg3); line-height:1.7}
+  .msg{padding:60px 20px; text-align:center; color:var(--fg2); font-size:14px}
+  .msg b{display:block; color:var(--fg); font-size:16px; margin-bottom:8px}
+  .retry{margin-top:16px; border:0; border-radius:999px; background:var(--ink); color:#fff;
+    font:inherit; font-size:14px; font-weight:600; padding:11px 22px}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <button id="back">‹ 返回</button>
+  <div class="t" id="bar-title">看全文</div>
+  <button class="ghost">·</button>
+</header>
+
+<main id="view"><div class="msg">加载中…</div></main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function idOf() {
+  const q = new URLSearchParams(location.search);
+  return parseInt(q.get('id') || '0', 10) || 0;
+}
+
+/* 正文按空行/单换行切段 —— AI 成稿常是「段落之间一个 \n」，整块塞进一个 <p> 会糊成一片 */
+function paragraphs(text) {
+  return String(text || '')
+    .split(/\n\s*\n|\n/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+function render(a) {
+  const statusText = { draft: '待发稿', published: '已发布', discarded: '已丢弃', failed: '发布失败' }[a.status] || a.status || '';
+  const plats = a.platform_names || (Array.isArray(a.platforms) ? a.platforms : []);
+  const tags = [];
+  if (statusText) tags.push(`<span class="tag${a.status === 'draft' ? ' warn' : ''}">${esc(statusText)}</span>`);
+  plats.forEach(p => tags.push(`<span class="tag">${esc(typeof p === 'string' ? p : (p && p.name) || '')}</span>`));
+  if (a.created_at) tags.push(`<span class="tag">${esc(String(a.created_at).slice(0, 16))}</span>`);
+
+  const paras = paragraphs(a.content) || paragraphs(a.summary);
+  document.title = (a.title || '看全文') + ' · 工作台';
+  $('#bar-title').textContent = a.title || '看全文';
+
+  $('#view').innerHTML = `
+    <div class="sheet">
+      <h1>${esc(a.title || '(无标题)')}</h1>
+      <div class="meta">${tags.join('')}</div>
+      ${a.summary ? `<div class="summary">${esc(a.summary)}</div>` : ''}
+      <hr>
+      <div class="content">${paras.length
+        ? paras.map(p => `<p>${esc(p)}</p>`).join('')
+        : '<p style="color:var(--fg2)">（正文为空）</p>'}</div>
+      <div class="tip">这是只读预览。要「立即发布 / 换一篇 / 全部丢弃」，请回到飞书里那张卡片上点按钮。</div>
+    </div>`;
+}
+
+function fail(title, detail) {
+  $('#view').innerHTML = `
+    <div class="msg"><b>${esc(title)}</b>${esc(detail || '')}
+      <br><button class="retry" onclick="load()">重试</button></div>`;
+}
+
+async function load() {
+  const id = idOf();
+  if (!id) return fail('缺少文章 id', '链接不完整，回到飞书卡片重新点「看全文」。');
+  $('#view').innerHTML = '<div class="msg">加载中…</div>';
+  try {
+    const r = await fetch('/api/m/media_article?id=' + id, { cache: 'no-store' });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.ok === false) {
+      return fail('读不到这篇稿子', (j && (j.msg || j.error)) || ('HTTP ' + r.status));
+    }
+    render(j.article || j);
+  } catch (e) {
+    fail('网络不通', '手机要和工作台电脑在同一个 WiFi 下。' + (e.message || ''));
+  }
+}
+
+$('#back').addEventListener('click', () => {
+  if (history.length > 1) history.back();
+  else location.href = '/m';
+});
+load();
+</script>
+</body>
+</html>

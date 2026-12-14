@@ -1,0 +1,88 @@
+{
+  "steps": [
+    "import ok",
+    "download 1m ret=None",
+    "download 5m ret=None",
+    "download 15m ret=None"
+  ],
+  "1m_type": "<class 'dict'>",
+  "1m_keys": [
+    "600519.SH"
+  ],
+  "1m_len": 241,
+  "1m_idx_type": "<class 'pandas.core.indexes.numeric.Int64Index'>",
+  "1m_idx_sample": [
+    "20260715093000",
+    "20260715093100",
+    "20260715093200"
+  ],
+  "1m_idx_last": [
+    "20260715145800",
+    "20260715145900",
+    "20260715150000"
+  ],
+  "1m_cols": [
+    "amount",
+    "close",
+    "high",
+    "low",
+    "open",
+    "openInterest",
+    "preClose",
+    "settelementPrice",
+    "suspendFlag",
+    "volume"
+  ],
+  "1m_row0": {
+    "amount": "61988490.00000001",
+    "close": "1203.66",
+    "high": "1203.66",
+    "low": "1203.66",
+    "open": "1203.66",
+    "openInterest": "13.0",
+    "preClose": "1214.88",
+    "settelementPrice": "0.0",
+    "suspendFlag": "0.0",
+    "volume": "515.0"
+  },
+  "5m_type": "<class 'dict'>",
+  "5m_keys": [
+    "600519.SH"
+  ],
+  "5m_len": 48,
+  "5m_idx_type": "<class 'pandas.core.indexes.numeric.Int64Index'>",
+  "5m_idx_sample": [
+    "20260715093500",
+    "20260715094000",
+    "20260715094500"
+  ],
+  "5m_idx_last": [
+    "20260715145000",
+    "20260715145500",
+    "20260715150000"
+  ],
+  "5m_cols": [
+    "amount",
+    "close",
+    "high",
+    "low",
+    "open",
+    "openInterest",
+    "preClose",
+    "settelementPrice",
+    "suspendFlag",
+    "volume"
+  ],
+  "5m_row0": {
+    "amount": "397884317.0",
+    "close": "1211.0",
+    "high": "1211.88",
+    "low": "1198.66",
+    "open": "1203.66",
+    "openInterest": "13.0",
+    "preClose": "1214.88",
+    "settelementPrice": "0.0",
+    "suspendFlag": "0.0",
+    "volume": "3303.0"
+  }
+}

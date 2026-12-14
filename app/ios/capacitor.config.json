@@ -1,0 +1,12 @@
+{
+  "appId": "com.acenter.workbench",
+  "appName": "工作台",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "server": {
+    "allowNavigation": ["*"]
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

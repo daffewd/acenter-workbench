@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>AI 对话</title>
+<link rel="stylesheet" href="/m/theme.css?v=20261113b">
+<link rel="stylesheet" href="/m/m.css?v=20261121a">
+<link rel="stylesheet" href="/m/ai.css?v=20261123b">
+</head>
+<body class="ai-page">
+
+<header class="pagehead has-back">
+  <button class="round-btn back" id="btn-back" aria-label="返回">‹</button>
+  <div class="grow">
+    <div class="kick">电脑端 AI · 中继</div>
+    <h1>AI 对话</h1>
+  </div>
+  <button class="round-btn" id="btn-refresh" aria-label="刷新">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.4v4.2h-4.2"/></svg>
+  </button>
+</header>
+
+<div class="seg ai-seg" id="seg"></div>
+<div class="ai-status" id="status">连接中…</div>
+
+<main class="ai-log" id="log">
+  <div class="ai-empty">加载中…</div>
+</main>
+
+<form class="ai-composer" id="form">
+  <textarea id="text" rows="1" placeholder="输入消息，回车发送 · Shift+回车换行"></textarea>
+  <button id="send" type="submit">发送</button>
+</form>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/m/ai.js?v=20261125a"></script>
+</body>
+</html>

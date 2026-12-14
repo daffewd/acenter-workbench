@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨境中心</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <h1>跨境中心</h1>
+      <p>身份 · 银行 · 政策 · 网络</p>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-tab="overview" class="on">总览</button>
+      <button data-tab="cases">案件</button>
+      <button data-tab="policy">政策</button>
+      <button data-tab="network">网络</button>
+    </nav>
+    <div class="tip">
+      只做跟踪与提醒：不代填、不代签、不代交，不自动开户 / 换汇 / 汇款。
+      政策结论必须能点回 T0/T1 官方来源；社媒只做线索。
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <div>
+        <h2 id="title">总览</h2>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <div class="row" id="head-actions"></div>
+    </div>
+    <div id="view"><div class="empty">加载中…</div></div>
+  </main>
+</div>
+
+<div class="drawer" id="drawer">
+  <button class="btn sm close" id="drawer-close">关闭</button>
+  <div id="drawer-body"></div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

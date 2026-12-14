@@ -1,0 +1,48 @@
+{
+  "steps": [
+    "import xtdata ok",
+    "download_history_data start",
+    "download ret=None",
+    "slept 2s"
+  ],
+  "download_ret": null,
+  "k_type": "<class 'dict'>",
+  "k_keys": [
+    "600519.SH"
+  ],
+  "df_type": "<class 'pandas.core.frame.DataFrame'>",
+  "df_len": 31,
+  "df_columns": [
+    "amount",
+    "close",
+    "high",
+    "low",
+    "open",
+    "openInterest",
+    "preClose",
+    "settelementPrice",
+    "suspendFlag",
+    "volume"
+  ],
+  "index_type": "<class 'pandas.core.indexes.numeric.Int64Index'>",
+  "index_sample": [
+    "20250603",
+    "20250604",
+    "20250605",
+    "20250606",
+    "20250609"
+  ],
+  "index_name": "None",
+  "row0": {
+    "amount": "4377892799.0",
+    "close": "1429.34577",
+    "high": "1439.34577",
+    "low": "1425.3657699999999",
+    "open": "1428.35577",
+    "openInterest": "15.0",
+    "preClose": "1442.34577",
+    "settelementPrice": "0.0",
+    "suspendFlag": "0.0",
+    "volume": "28979.0"
+  }
+}

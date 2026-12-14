@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".42" y2="1">
+<stop offset="0" stop-color="#4a4a56"/><stop offset="1" stop-color="#101018"/>
+</linearGradient>
+<radialGradient id="hi" cx=".28" cy=".04" r=".95">
+<stop offset="0" stop-color="#fff" stop-opacity=".26"/>
+<stop offset=".55" stop-color="#fff" stop-opacity=".04"/>
+<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity=".16"/>
+</linearGradient>
+</defs>
+<rect width="128" height="128" rx="29" fill="url(#bg)"/>
+<rect width="128" height="128" rx="29" fill="url(#hi)"/>
+<defs>
+<mask id="moon">
+<rect width="128" height="128" fill="#fff"/>
+<circle cx="84" cy="52" r="31" fill="#000"/>
+</mask>
+</defs>
+<circle cx="64" cy="64" r="35" fill="#fff" opacity=".94" mask="url(#moon)"/>
+<circle cx="86" cy="46" r="3.6" fill="#fff" opacity=".8"/>
+<circle cx="96" cy="64" r="2.6" fill="#fff" opacity=".55"/>
+<rect width="128" height="128" rx="29" fill="url(#sh)"/>
+</svg>

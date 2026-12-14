@@ -1,0 +1,62 @@
+{
+  "600519.SH": {
+    "raw_keys": [
+      "time",
+      "timetag",
+      "lastPrice",
+      "open",
+      "high",
+      "low",
+      "lastClose",
+      "amount",
+      "volume",
+      "pvolume",
+      "stockStatus",
+      "openInt",
+      "settlementPrice",
+      "lastSettlementPrice",
+      "askPrice",
+      "bidPrice",
+      "askVol",
+      "bidVol"
+    ],
+    "lastPrice": 1251.06,
+    "lastClose": 1214.88,
+    "open": 1203.66,
+    "high": 1256.6,
+    "low": 1198.66,
+    "volume": 71944,
+    "amount": 8922861400,
+    "stockName": null
+  },
+  "000001.SZ": {
+    "raw_keys": [
+      "time",
+      "timetag",
+      "lastPrice",
+      "open",
+      "high",
+      "low",
+      "lastClose",
+      "amount",
+      "volume",
+      "pvolume",
+      "stockStatus",
+      "openInt",
+      "settlementPrice",
+      "lastSettlementPrice",
+      "askPrice",
+      "bidPrice",
+      "askVol",
+      "bidVol"
+    ],
+    "lastPrice": 10.84,
+    "lastClose": 10.69,
+    "open": 10.65,
+    "high": 10.87,
+    "low": 10.63,
+    "volume": 981422,
+    "amount": 1059209100,
+    "stockName": null
+  }
+}

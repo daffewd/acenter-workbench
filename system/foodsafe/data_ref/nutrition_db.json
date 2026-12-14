@@ -1,0 +1,5539 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-14",
+  "source": "中国食物成分表（第6版）公开数值；西式/乳制品/坚果参考 USDA FoodData Central",
+  "note": "per100 为每 100 克可食部数值；null 表示该来源未公布、属未知（不要用 0 冒充未知）",
+  "fields": [
+    "kcal",
+    "protein_g",
+    "fat_g",
+    "carb_g",
+    "fiber_g",
+    "sugar_g",
+    "sodium_mg"
+  ],
+  "foods": [
+    {
+      "id": "rice-cooked",
+      "name": "米饭",
+      "alias": [
+        "白米饭",
+        "大米饭",
+        "蒸米饭",
+        "白饭"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 116,
+        "protein_g": 2.6,
+        "fat_g": 0.3,
+        "carb_g": 25.9,
+        "fiber_g": 0.3,
+        "sugar_g": null,
+        "sodium_mg": 1.5
+      },
+      "allergens": [],
+      "cooking": "蒸",
+      "tags": [
+        "中式",
+        "常见"
+      ]
+    },
+    {
+      "id": "brown-rice-cooked",
+      "name": "糙米饭",
+      "alias": [
+        "糙米",
+        "糙米饭(蒸)",
+        "粗粮饭"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 112,
+        "protein_g": 2.8,
+        "fat_g": 0.9,
+        "carb_g": 23.0,
+        "fiber_g": 1.6,
+        "sugar_g": null,
+        "sodium_mg": 3.8
+      },
+      "allergens": [],
+      "cooking": "蒸",
+      "tags": [
+        "中式",
+        "粗粮"
+      ]
+    },
+    {
+      "id": "mantou",
+      "name": "馒头",
+      "alias": [
+        "白馒头",
+        "馍",
+        "蒸馒头"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 223,
+        "protein_g": 7.0,
+        "fat_g": 1.1,
+        "carb_g": 47.0,
+        "fiber_g": 1.3,
+        "sugar_g": null,
+        "sodium_mg": 165
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "中式",
+        "常见",
+        "早餐"
+      ]
+    },
+    {
+      "id": "huajuan",
+      "name": "花卷",
+      "alias": [
+        "花卷(蒸)",
+        "油花卷"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 217,
+        "protein_g": 6.4,
+        "fat_g": 1.0,
+        "carb_g": 45.6,
+        "fiber_g": 1.0,
+        "sugar_g": null,
+        "sodium_mg": 175
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "中式",
+        "早餐"
+      ]
+    },
+    {
+      "id": "pork-baozi",
+      "name": "猪肉包子",
+      "alias": [
+        "肉包",
+        "肉包子",
+        "猪肉包",
+        "酱肉包"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 227,
+        "protein_g": 8.0,
+        "fat_g": 8.3,
+        "carb_g": 30.9,
+        "fiber_g": 1.5,
+        "sugar_g": null,
+        "sodium_mg": 350
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "中式",
+        "常见",
+        "早餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "veggie-baozi",
+      "name": "素包子",
+      "alias": [
+        "菜包",
+        "素菜包",
+        "蔬菜包子"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 190,
+        "protein_g": 6.0,
+        "fat_g": 5.0,
+        "carb_g": 30.0,
+        "fiber_g": 2.0,
+        "sugar_g": null,
+        "sodium_mg": 320
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "中式",
+        "早餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "dumpling-boiled",
+      "name": "饺子",
+      "alias": [
+        "水饺",
+        "猪肉白菜饺子",
+        "煮饺子",
+        "蒸饺"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 240,
+        "protein_g": 9.0,
+        "fat_g": 8.5,
+        "carb_g": 31.0,
+        "fiber_g": 1.5,
+        "sugar_g": null,
+        "sodium_mg": 420
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "常见"
+      ]
+    },
+    {
+      "id": "noodles-boiled",
+      "name": "面条(煮)",
+      "alias": [
+        "煮面",
+        "清汤面",
+        "水煮面",
+        "汤面"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 110,
+        "protein_g": 2.7,
+        "fat_g": 0.2,
+        "carb_g": 24.3,
+        "fiber_g": 0.4,
+        "sugar_g": null,
+        "sodium_mg": 60
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "常见"
+      ]
+    },
+    {
+      "id": "chow-fried-noodles",
+      "name": "炒面",
+      "alias": [
+        "炒面条",
+        "炒粉",
+        "蛋炒面"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 200,
+        "protein_g": 5.0,
+        "fat_g": 7.5,
+        "carb_g": 30.0,
+        "fiber_g": 1.0,
+        "sugar_g": null,
+        "sodium_mg": 600
+      },
+      "allergens": [
+        "小麦",
+        "大豆",
+        "芝麻"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "常见",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "fried-rice",
+      "name": "炒饭",
+      "alias": [
+        "蛋炒饭",
+        "扬州炒饭",
+        "剩饭炒饭"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 180,
+        "protein_g": 4.5,
+        "fat_g": 6.5,
+        "carb_g": 26.0,
+        "fiber_g": 0.8,
+        "sugar_g": null,
+        "sodium_mg": 620
+      },
+      "allergens": [
+        "大豆",
+        "蛋"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "常见",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "rice-noodles",
+      "name": "米粉",
+      "alias": [
+        "米粉(煮)",
+        "米线",
+        "桂林米粉",
+        "泡粉"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 110,
+        "protein_g": 2.0,
+        "fat_g": 0.2,
+        "carb_g": 26.0,
+        "fiber_g": 0.3,
+        "sugar_g": null,
+        "sodium_mg": 25
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "常见"
+      ]
+    },
+    {
+      "id": "he-fen",
+      "name": "河粉",
+      "alias": [
+        "沙河粉",
+        "河粉(煮)",
+        "粉"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 130,
+        "protein_g": 2.0,
+        "fat_g": 0.3,
+        "carb_g": 30.0,
+        "fiber_g": 0.4,
+        "sugar_g": null,
+        "sodium_mg": 60
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "常见"
+      ]
+    },
+    {
+      "id": "rice-congee",
+      "name": "白粥",
+      "alias": [
+        "稀饭",
+        "大米粥",
+        "白米粥"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 46,
+        "protein_g": 1.1,
+        "fat_g": 0.2,
+        "carb_g": 9.9,
+        "fiber_g": 0.1,
+        "sugar_g": null,
+        "sodium_mg": 3
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "常见",
+        "早餐"
+      ]
+    },
+    {
+      "id": "century-egg-congee",
+      "name": "皮蛋瘦肉粥",
+      "alias": [
+        "瘦肉粥",
+        "皮蛋粥"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 65,
+        "protein_g": 4.5,
+        "fat_g": 2.3,
+        "carb_g": 6.0,
+        "fiber_g": 0.2,
+        "sugar_g": null,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "蛋",
+        "大豆"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "早餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "youtiao",
+      "name": "油条",
+      "alias": [
+        "炸油条",
+        "油条(炸)"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 388,
+        "protein_g": 6.9,
+        "fat_g": 17.6,
+        "carb_g": 51.0,
+        "fiber_g": 0.9,
+        "sugar_g": null,
+        "sodium_mg": 585
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "中式",
+        "早餐",
+        "高油"
+      ]
+    },
+    {
+      "id": "shaobing",
+      "name": "烧饼",
+      "alias": [
+        "火烧",
+        "芝麻烧饼",
+        "油酥烧饼"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 326,
+        "protein_g": 8.0,
+        "fat_g": 10.5,
+        "carb_g": 50.0,
+        "fiber_g": 1.5,
+        "sugar_g": null,
+        "sodium_mg": 600
+      },
+      "allergens": [
+        "小麦",
+        "芝麻"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "中式",
+        "早餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "instant-noodles",
+      "name": "方便面",
+      "alias": [
+        "泡面",
+        "速食面",
+        "桶面",
+        "干脆面"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 470,
+        "protein_g": 9.5,
+        "fat_g": 20.0,
+        "carb_g": 62.0,
+        "fiber_g": 1.5,
+        "sugar_g": 3.0,
+        "sodium_mg": 1200
+      },
+      "allergens": [
+        "小麦",
+        "大豆"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "快餐",
+        "速食",
+        "高盐",
+        "高油"
+      ]
+    },
+    {
+      "id": "dried-noodles",
+      "name": "挂面",
+      "alias": [
+        "干面条",
+        "挂面(干)",
+        "龙须面"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 348,
+        "protein_g": 11.0,
+        "fat_g": 0.9,
+        "carb_g": 71.0,
+        "fiber_g": 0.8,
+        "sugar_g": null,
+        "sodium_mg": 400
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "",
+      "tags": [
+        "中式",
+        "主食"
+      ]
+    },
+    {
+      "id": "fresh-noodles",
+      "name": "鲜面条",
+      "alias": [
+        "湿面条",
+        "生面条",
+        "碱水面"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 275,
+        "protein_g": 9.5,
+        "fat_g": 0.7,
+        "carb_g": 56.0,
+        "fiber_g": 1.0,
+        "sugar_g": null,
+        "sodium_mg": 350
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "生",
+      "tags": [
+        "中式",
+        "主食"
+      ]
+    },
+    {
+      "id": "oats-dry",
+      "name": "燕麦片(干)",
+      "alias": [
+        "燕麦片",
+        "生燕麦",
+        "燕麦",
+        "即食燕麦"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 377,
+        "protein_g": 15.0,
+        "fat_g": 6.7,
+        "carb_g": 61.0,
+        "fiber_g": 5.3,
+        "sugar_g": null,
+        "sodium_mg": 3
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "粗粮",
+        "常见"
+      ]
+    },
+    {
+      "id": "corn-fresh",
+      "name": "玉米",
+      "alias": [
+        "玉米(鲜)",
+        "甜玉米",
+        "煮玉米",
+        "玉米棒"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 112,
+        "protein_g": 4.0,
+        "fat_g": 1.2,
+        "carb_g": 22.8,
+        "fiber_g": 2.9,
+        "sugar_g": 6.0,
+        "sodium_mg": 15
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "粗粮",
+        "常见"
+      ]
+    },
+    {
+      "id": "sweet-potato",
+      "name": "红薯",
+      "alias": [
+        "地瓜",
+        "番薯",
+        "蒸红薯",
+        "烤红薯"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 90,
+        "protein_g": 1.1,
+        "fat_g": 0.2,
+        "carb_g": 20.7,
+        "fiber_g": 3.0,
+        "sugar_g": 4.2,
+        "sodium_mg": 28
+      },
+      "allergens": [],
+      "cooking": "蒸",
+      "tags": [
+        "粗粮",
+        "常见"
+      ]
+    },
+    {
+      "id": "potato",
+      "name": "土豆",
+      "alias": [
+        "马铃薯",
+        "蒸土豆",
+        "土豆丝",
+        "洋芋"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 81,
+        "protein_g": 2.0,
+        "fat_g": 0.2,
+        "carb_g": 17.8,
+        "fiber_g": 0.7,
+        "sugar_g": 0.8,
+        "sodium_mg": 3
+      },
+      "allergens": [],
+      "cooking": "蒸",
+      "tags": [
+        "常见",
+        "主食"
+      ]
+    },
+    {
+      "id": "sushi",
+      "name": "寿司",
+      "alias": [
+        "寿司卷",
+        "三文鱼寿司",
+        "手卷寿司"
+      ],
+      "category": "主食",
+      "per100": {
+        "kcal": 150,
+        "protein_g": 6.0,
+        "fat_g": 2.0,
+        "carb_g": 28.0,
+        "fiber_g": 1.0,
+        "sugar_g": 3.0,
+        "sodium_mg": 400
+      },
+      "allergens": [
+        "鱼",
+        "大豆"
+      ],
+      "cooking": "生",
+      "tags": [
+        "日式",
+        "西式"
+      ]
+    },
+    {
+      "id": "toast",
+      "name": "吐司",
+      "alias": [
+        "吐司面包",
+        "土司",
+        "白吐司",
+        "吐司片"
+      ],
+      "category": "烘焙",
+      "per100": {
+        "kcal": 280,
+        "protein_g": 8.5,
+        "fat_g": 4.5,
+        "carb_g": 48.0,
+        "fiber_g": 3.0,
+        "sugar_g": 5.0,
+        "sodium_mg": 400
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "早餐",
+        "西式"
+      ]
+    },
+    {
+      "id": "white-bread",
+      "name": "白面包",
+      "alias": [
+        "面包",
+        "普通面包",
+        "软面包"
+      ],
+      "category": "烘焙",
+      "per100": {
+        "kcal": 313,
+        "protein_g": 8.3,
+        "fat_g": 5.1,
+        "carb_g": 58.1,
+        "fiber_g": 2.4,
+        "sugar_g": 6.0,
+        "sodium_mg": 490
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "早餐",
+        "西式"
+      ]
+    },
+    {
+      "id": "wholewheat-bread",
+      "name": "全麦面包",
+      "alias": [
+        "全麦吐司",
+        "全麦切片面包"
+      ],
+      "category": "烘焙",
+      "per100": {
+        "kcal": 246,
+        "protein_g": 9.0,
+        "fat_g": 3.4,
+        "carb_g": 43.0,
+        "fiber_g": 6.5,
+        "sugar_g": 4.0,
+        "sodium_mg": 430
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "早餐",
+        "西式",
+        "粗粮"
+      ]
+    },
+    {
+      "id": "cake",
+      "name": "蛋糕",
+      "alias": [
+        "奶油蛋糕",
+        "裱花蛋糕",
+        "生日蛋糕",
+        "芝士蛋糕"
+      ],
+      "category": "烘焙",
+      "per100": {
+        "kcal": 350,
+        "protein_g": 5.0,
+        "fat_g": 22.0,
+        "carb_g": 36.0,
+        "fiber_g": 0.5,
+        "sugar_g": 33.0,
+        "sodium_mg": 200
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "甜点",
+        "高糖",
+        "高油"
+      ]
+    },
+    {
+      "id": "egg-tart",
+      "name": "蛋挞",
+      "alias": [
+        "葡式蛋挞",
+        "酥皮蛋挞"
+      ],
+      "category": "烘焙",
+      "per100": {
+        "kcal": 250,
+        "protein_g": 6.0,
+        "fat_g": 14.0,
+        "carb_g": 26.0,
+        "fiber_g": 0.5,
+        "sugar_g": 18.0,
+        "sodium_mg": 220
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "甜点",
+        "高糖"
+      ]
+    },
+    {
+      "id": "doughnut",
+      "name": "甜甜圈",
+      "alias": [
+        "多拿滋",
+        "炸甜甜圈",
+        "甜甜圈(炸)"
+      ],
+      "category": "烘焙",
+      "per100": {
+        "kcal": 421,
+        "protein_g": 5.5,
+        "fat_g": 22.0,
+        "carb_g": 51.0,
+        "fiber_g": 1.8,
+        "sugar_g": 24.0,
+        "sodium_mg": 350
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "甜点",
+        "高糖",
+        "高油"
+      ]
+    },
+    {
+      "id": "tomato-egg",
+      "name": "番茄炒蛋",
+      "alias": [
+        "西红柿炒鸡蛋",
+        "番茄炒鸡蛋",
+        "西红柿炒蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 105,
+        "protein_g": 6.0,
+        "fat_g": 6.5,
+        "carb_g": 4.0,
+        "fiber_g": 0.5,
+        "sugar_g": 2.5,
+        "sodium_mg": 350
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "常见",
+        "家常菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "green-pepper-pork",
+      "name": "青椒炒肉",
+      "alias": [
+        "尖椒肉丝",
+        "青椒炒肉丝",
+        "青椒炒肉片"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 155,
+        "protein_g": 12.0,
+        "fat_g": 10.0,
+        "carb_g": 3.5,
+        "fiber_g": 1.0,
+        "sugar_g": 1.5,
+        "sodium_mg": 450
+      },
+      "allergens": [
+        "大豆",
+        "芝麻"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "家常菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "braised-pork",
+      "name": "红烧肉",
+      "alias": [
+        "东坡肉",
+        "红烧五花肉",
+        "红烧肉(熟)"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 460,
+        "protein_g": 13.0,
+        "fat_g": 43.0,
+        "carb_g": 5.5,
+        "fiber_g": 0.3,
+        "sugar_g": 2.0,
+        "sodium_mg": 620
+      },
+      "allergens": [
+        "芝麻"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "家常菜",
+        "高油",
+        "高盐"
+      ]
+    },
+    {
+      "id": "sweet-sour-pork",
+      "name": "糖醋里脊",
+      "alias": [
+        "糖醋肉",
+        "糖醋排骨",
+        "咕咾肉"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 280,
+        "protein_g": 13.0,
+        "fat_g": 16.0,
+        "carb_g": 22.0,
+        "fiber_g": 0.3,
+        "sugar_g": 12.0,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "芝麻"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "中式",
+        "家常菜",
+        "高糖",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "kung-pao-chicken",
+      "name": "宫保鸡丁",
+      "alias": [
+        "宫爆鸡丁",
+        "花生鸡丁",
+        "宫保鸡块"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 190,
+        "protein_g": 16.0,
+        "fat_g": 11.0,
+        "carb_g": 7.0,
+        "fiber_g": 0.8,
+        "sugar_g": 4.0,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "大豆",
+        "花生",
+        "芝麻",
+        "小麦"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "家常菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "mapo-tofu",
+      "name": "麻婆豆腐",
+      "alias": [
+        "麻辣豆腐",
+        "麻婆豆腐(川菜)"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 130,
+        "protein_g": 8.0,
+        "fat_g": 8.5,
+        "carb_g": 3.0,
+        "fiber_g": 0.6,
+        "sugar_g": 1.2,
+        "sodium_mg": 620
+      },
+      "allergens": [
+        "大豆",
+        "芝麻"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "家常菜",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "yuxiang-rousi",
+      "name": "鱼香肉丝",
+      "alias": [
+        "鱼香肉丝(川菜)",
+        "鱼香炒肉"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 205,
+        "protein_g": 12.0,
+        "fat_g": 14.0,
+        "carb_g": 8.0,
+        "fiber_g": 1.0,
+        "sugar_g": 5.0,
+        "sodium_mg": 520
+      },
+      "allergens": [
+        "大豆",
+        "小麦",
+        "芝麻"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "中式",
+        "家常菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "garlic-broccoli",
+      "name": "蒜蓉西兰花",
+      "alias": [
+        "蒜蓉西蓝花",
+        "炒西兰花",
+        "蒜香西兰花"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 65,
+        "protein_g": 3.5,
+        "fat_g": 3.5,
+        "carb_g": 6.0,
+        "fiber_g": 2.5,
+        "sugar_g": 1.8,
+        "sodium_mg": 260
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "家常菜",
+        "素菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "garlic-spinach",
+      "name": "蒜蓉菠菜",
+      "alias": [
+        "炒菠菜",
+        "蒜香菠菜",
+        "蒜蓉炒菠菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 55,
+        "protein_g": 3.0,
+        "fat_g": 2.5,
+        "carb_g": 4.0,
+        "fiber_g": 2.0,
+        "sugar_g": 0.6,
+        "sodium_mg": 230
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "家常菜",
+        "素菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "hand-torn-cabbage",
+      "name": "手撕包菜",
+      "alias": [
+        "炝炒圆白菜",
+        "炒包菜",
+        "手撕包心菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 65,
+        "protein_g": 1.8,
+        "fat_g": 4.5,
+        "carb_g": 5.5,
+        "fiber_g": 1.2,
+        "sugar_g": 2.5,
+        "sodium_mg": 280
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "家常菜",
+        "素菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "stir-fried-rape",
+      "name": "清炒油菜",
+      "alias": [
+        "炒油菜",
+        "清炒菜心",
+        "炒青菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 40,
+        "protein_g": 1.8,
+        "fat_g": 3.0,
+        "carb_g": 2.0,
+        "fiber_g": 1.1,
+        "sugar_g": 0.9,
+        "sodium_mg": 160
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "家常菜",
+        "素菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "winter-melon-pork-soup",
+      "name": "冬瓜排骨汤",
+      "alias": [
+        "排骨汤",
+        "冬瓜汤",
+        "冬瓜排骨"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 45,
+        "protein_g": 3.0,
+        "fat_g": 2.5,
+        "carb_g": 2.0,
+        "fiber_g": 0.3,
+        "sugar_g": 0.8,
+        "sodium_mg": 380
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "家常菜",
+        "汤",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "tomato-beef",
+      "name": "番茄牛腩",
+      "alias": [
+        "番茄炖牛腩",
+        "番茄牛肉",
+        "炖牛腩"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 145,
+        "protein_g": 12.5,
+        "fat_g": 8.0,
+        "carb_g": 5.0,
+        "fiber_g": 0.6,
+        "sugar_g": 2.5,
+        "sodium_mg": 450
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "家常菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "cola-chicken-wings",
+      "name": "可乐鸡翅",
+      "alias": [
+        "可乐鸡翅煲",
+        "焖可乐鸡翅"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 235,
+        "protein_g": 16.0,
+        "fat_g": 15.0,
+        "carb_g": 8.0,
+        "fiber_g": 0.1,
+        "sugar_g": 7.5,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "大豆",
+        "小麦"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "家常菜",
+        "高糖",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "roasted-chicken-leg",
+      "name": "烤鸡腿",
+      "alias": [
+        "烤鸡腿(熟)",
+        "烧鸡腿",
+        "烤琵琶腿"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 180,
+        "protein_g": 20.0,
+        "fat_g": 10.5,
+        "carb_g": 1.0,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 400
+      },
+      "allergens": [],
+      "cooking": "烤",
+      "tags": [
+        "常见",
+        "西式"
+      ]
+    },
+    {
+      "id": "fried-chicken-leg",
+      "name": "炸鸡腿",
+      "alias": [
+        "炸鸡腿(熟)",
+        "香炸鸡腿",
+        "炸鸡琵琶腿"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 250,
+        "protein_g": 17.0,
+        "fat_g": 16.0,
+        "carb_g": 11.0,
+        "fiber_g": 0.5,
+        "sugar_g": 0.6,
+        "sodium_mg": 600
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "快餐",
+        "高油",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "fried-chicken-nugget",
+      "name": "炸鸡块",
+      "alias": [
+        "鸡块",
+        "麦辣鸡块",
+        "炸鸡柳",
+        "鸡米花"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 260,
+        "protein_g": 15.0,
+        "fat_g": 17.0,
+        "carb_g": 12.0,
+        "fiber_g": 0.5,
+        "sugar_g": 0.8,
+        "sodium_mg": 650
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "快餐",
+        "高油",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "french-fries",
+      "name": "薯条",
+      "alias": [
+        "炸薯条",
+        "土豆条",
+        "薯条(炸)"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 298,
+        "protein_g": 3.4,
+        "fat_g": 15.0,
+        "carb_g": 40.0,
+        "fiber_g": 3.8,
+        "sugar_g": 0.3,
+        "sodium_mg": 320
+      },
+      "allergens": [],
+      "cooking": "炸",
+      "tags": [
+        "快餐",
+        "高油",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "pizza",
+      "name": "披萨",
+      "alias": [
+        "比萨",
+        "匹萨",
+        "披萨饼",
+        "芝士披萨"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 270,
+        "protein_g": 11.0,
+        "fat_g": 10.0,
+        "carb_g": 32.0,
+        "fiber_g": 2.3,
+        "sugar_g": 3.0,
+        "sodium_mg": 640
+      },
+      "allergens": [
+        "小麦",
+        "奶",
+        "蛋"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "快餐",
+        "西式",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "hamburger",
+      "name": "汉堡",
+      "alias": [
+        "牛肉汉堡",
+        "鸡腿汉堡",
+        "汉堡包"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 250,
+        "protein_g": 12.0,
+        "fat_g": 11.0,
+        "carb_g": 25.0,
+        "fiber_g": 1.5,
+        "sugar_g": 4.5,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶",
+        "芝麻"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "快餐",
+        "西式",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "fried-egg",
+      "name": "煎蛋",
+      "alias": [
+        "荷包蛋",
+        "煎鸡蛋",
+        "太阳蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 200,
+        "protein_g": 13.0,
+        "fat_g": 15.0,
+        "carb_g": 1.0,
+        "fiber_g": 0,
+        "sugar_g": 0.4,
+        "sodium_mg": 210
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "常见",
+        "早餐"
+      ]
+    },
+    {
+      "id": "scrambled-egg",
+      "name": "炒蛋",
+      "alias": [
+        "炒鸡蛋",
+        "滑蛋",
+        "葱花炒蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 185,
+        "protein_g": 13.5,
+        "fat_g": 13.5,
+        "carb_g": 2.5,
+        "fiber_g": 0,
+        "sugar_g": 0.6,
+        "sodium_mg": 300
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "炒",
+      "tags": [
+        "常见",
+        "早餐"
+      ]
+    },
+    {
+      "id": "boiled-egg",
+      "name": "水煮蛋",
+      "alias": [
+        "白水蛋",
+        "煮鸡蛋",
+        "水煮鸡蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 147,
+        "protein_g": 13.3,
+        "fat_g": 9.5,
+        "carb_g": 2.8,
+        "fiber_g": 0,
+        "sugar_g": 1.0,
+        "sodium_mg": 160
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "常见",
+        "早餐",
+        "健身"
+      ]
+    },
+    {
+      "id": "steamed-egg-custard",
+      "name": "蒸蛋羹",
+      "alias": [
+        "鸡蛋羹",
+        "蒸蛋",
+        "水蒸蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 85,
+        "protein_g": 7.5,
+        "fat_g": 5.5,
+        "carb_g": 1.5,
+        "fiber_g": 0,
+        "sugar_g": 0.8,
+        "sodium_mg": 200
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "常见",
+        "家常菜"
+      ]
+    },
+    {
+      "id": "fried-pork-chop",
+      "name": "炸猪排",
+      "alias": [
+        "猪扒",
+        "炸猪扒",
+        "猪排"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 270,
+        "protein_g": 20.0,
+        "fat_g": 17.0,
+        "carb_g": 8.0,
+        "fiber_g": 0.5,
+        "sugar_g": 0.5,
+        "sodium_mg": 600
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "快餐",
+        "高油",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "braised-beef",
+      "name": "红烧牛肉",
+      "alias": [
+        "红烧牛腩",
+        "炖牛肉",
+        "五香牛肉(熟)"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 200,
+        "protein_g": 18.0,
+        "fat_g": 12.0,
+        "carb_g": 4.0,
+        "fiber_g": 0.2,
+        "sugar_g": 1.5,
+        "sodium_mg": 500
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "中式",
+        "家常菜",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "soy-marinated-beef",
+      "name": "酱牛肉",
+      "alias": [
+        "酱牛肉(熟)",
+        "五香酱牛肉",
+        "牛肉干"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 190,
+        "protein_g": 20.0,
+        "fat_g": 10.0,
+        "carb_g": 3.0,
+        "fiber_g": 0.2,
+        "sugar_g": 1.2,
+        "sodium_mg": 570
+      },
+      "allergens": [
+        "大豆",
+        "芝麻"
+      ],
+      "cooking": "腌制",
+      "tags": [
+        "中式",
+        "熟食",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "lamb-skewer",
+      "name": "羊肉串",
+      "alias": [
+        "烤羊肉串",
+        "羊肉串(烤)",
+        "新疆羊肉串"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 220,
+        "protein_g": 18.0,
+        "fat_g": 16.5,
+        "carb_g": 0.5,
+        "fiber_g": 0,
+        "sugar_g": 0.3,
+        "sodium_mg": 500
+      },
+      "allergens": [
+        "小麦",
+        "芝麻"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "快餐",
+        "烧烤",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "malatang",
+      "name": "麻辣烫",
+      "alias": [
+        "串串香",
+        "冒菜",
+        "麻辣烫(汤)"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 120,
+        "protein_g": 7.0,
+        "fat_g": 7.0,
+        "carb_g": 6.0,
+        "fiber_g": 1.5,
+        "sugar_g": 1.5,
+        "sodium_mg": 1100
+      },
+      "allergens": [
+        "大豆",
+        "小麦",
+        "芝麻"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "快餐",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "hotpot-clear",
+      "name": "火锅(清汤)",
+      "alias": [
+        "清汤火锅",
+        "涮羊肉(清汤)",
+        "菌汤火锅"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 150,
+        "protein_g": 9.0,
+        "fat_g": 9.5,
+        "carb_g": 6.0,
+        "fiber_g": 1.2,
+        "sugar_g": 1.0,
+        "sodium_mg": 900
+      },
+      "allergens": [
+        "大豆",
+        "小麦",
+        "芝麻"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "快餐",
+        "聚餐",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "hotpot-spicy",
+      "name": "火锅(麻辣)",
+      "alias": [
+        "麻辣火锅",
+        "四川火锅",
+        "重庆火锅"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 220,
+        "protein_g": 11.0,
+        "fat_g": 16.0,
+        "carb_g": 7.0,
+        "fiber_g": 1.2,
+        "sugar_g": 1.5,
+        "sodium_mg": 1300
+      },
+      "allergens": [
+        "大豆",
+        "小麦",
+        "芝麻"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "快餐",
+        "聚餐",
+        "高油",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "sandwich",
+      "name": "三明治",
+      "alias": [
+        "火腿三明治",
+        "总汇三明治",
+        "夹心面包"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 230,
+        "protein_g": 10.0,
+        "fat_g": 9.0,
+        "carb_g": 28.0,
+        "fiber_g": 1.8,
+        "sugar_g": 3.5,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶",
+        "芝麻"
+      ],
+      "cooking": "",
+      "tags": [
+        "西式",
+        "快餐",
+        "早餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "egg-sandwich",
+      "name": "鸡蛋三明治",
+      "alias": [
+        "蛋三明治",
+        "鸡蛋夹面包"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 250,
+        "protein_g": 12.0,
+        "fat_g": 12.0,
+        "carb_g": 23.0,
+        "fiber_g": 1.5,
+        "sugar_g": 3.0,
+        "sodium_mg": 480
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "奶"
+      ],
+      "cooking": "",
+      "tags": [
+        "西式",
+        "快餐",
+        "早餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "tuna-sandwich",
+      "name": "金枪鱼三明治",
+      "alias": [
+        "吞拿鱼三明治",
+        "金枪鱼夹面包"
+      ],
+      "category": "快餐",
+      "per100": {
+        "kcal": 200,
+        "protein_g": 13.0,
+        "fat_g": 6.0,
+        "carb_g": 24.0,
+        "fiber_g": 1.5,
+        "sugar_g": 3.0,
+        "sodium_mg": 460
+      },
+      "allergens": [
+        "小麦",
+        "蛋",
+        "鱼"
+      ],
+      "cooking": "",
+      "tags": [
+        "西式",
+        "快餐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "vegetable-salad",
+      "name": "蔬菜沙拉",
+      "alias": [
+        "沙拉",
+        "蔬菜色拉",
+        "蔬菜沙拉(无酱)",
+        "沙拉碗"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 60,
+        "protein_g": 1.5,
+        "fat_g": 3.5,
+        "carb_g": 6.0,
+        "fiber_g": 2.0,
+        "sugar_g": 2.5,
+        "sodium_mg": 180
+      },
+      "allergens": [],
+      "cooking": "凉拌",
+      "tags": [
+        "素菜",
+        "西式",
+        "低卡"
+      ]
+    },
+    {
+      "id": "caesar-salad",
+      "name": "凯撒沙拉",
+      "alias": [
+        "凯撒色拉",
+        "鸡肉凯撒沙拉",
+        "凯撒鸡肉沙拉"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 190,
+        "protein_g": 7.0,
+        "fat_g": 14.0,
+        "carb_g": 9.0,
+        "fiber_g": 2.0,
+        "sugar_g": 2.0,
+        "sodium_mg": 550
+      },
+      "allergens": [
+        "蛋",
+        "奶",
+        "鱼"
+      ],
+      "cooking": "凉拌",
+      "tags": [
+        "西式",
+        "快餐",
+        "高油"
+      ]
+    },
+    {
+      "id": "thousand-island",
+      "name": "千岛酱",
+      "alias": [
+        "千岛沙拉酱",
+        "岛酱"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 680,
+        "protein_g": 1.0,
+        "fat_g": 73.0,
+        "carb_g": 4.0,
+        "fiber_g": 0,
+        "sugar_g": 3.0,
+        "sodium_mg": 600
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "",
+      "tags": [
+        "西式",
+        "高油"
+      ]
+    },
+    {
+      "id": "caesar-dressing",
+      "name": "凯撒酱",
+      "alias": [
+        "凯撒沙拉酱",
+        "凯撒调味汁"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 680,
+        "protein_g": 3.0,
+        "fat_g": 72.0,
+        "carb_g": 5.0,
+        "fiber_g": 0,
+        "sugar_g": 1.5,
+        "sodium_mg": 850
+      },
+      "allergens": [
+        "蛋",
+        "奶",
+        "鱼"
+      ],
+      "cooking": "",
+      "tags": [
+        "西式",
+        "高油",
+        "高盐"
+      ]
+    },
+    {
+      "id": "chicken-breast-cooked",
+      "name": "鸡胸肉(熟)",
+      "alias": [
+        "鸡胸肉",
+        "水煮鸡胸",
+        "煎鸡胸肉",
+        "鸡胸脯肉"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 133,
+        "protein_g": 24.6,
+        "fat_g": 3.6,
+        "carb_g": 0.6,
+        "fiber_g": 0,
+        "sugar_g": 0.2,
+        "sodium_mg": 44
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "常见",
+        "健身",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "chicken-thigh-skinless",
+      "name": "鸡腿(去皮)",
+      "alias": [
+        "鸡腿肉",
+        "去皮鸡腿",
+        "鸡腿(熟)"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 180,
+        "protein_g": 26.0,
+        "fat_g": 8.0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 90
+      },
+      "allergens": [],
+      "cooking": "烤",
+      "tags": [
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "chicken-wing",
+      "name": "鸡翅",
+      "alias": [
+        "鸡翅膀",
+        "炸鸡翅",
+        "鸡中翅"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 194,
+        "protein_g": 17.4,
+        "fat_g": 11.8,
+        "carb_g": 4.6,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 51
+      },
+      "allergens": [],
+      "cooking": "炸",
+      "tags": [
+        "常见",
+        "聚餐",
+        "高油"
+      ]
+    },
+    {
+      "id": "beef-lean",
+      "name": "牛肉(瘦)",
+      "alias": [
+        "瘦牛肉",
+        "牛里脊",
+        "牛肉(生)"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 106,
+        "protein_g": 20.2,
+        "fat_g": 2.3,
+        "carb_g": 1.2,
+        "fiber_g": 0,
+        "sugar_g": 0.4,
+        "sodium_mg": 53
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "健身",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "beef-fat",
+      "name": "牛肉(肥)",
+      "alias": [
+        "肥牛肉",
+        "带肥牛肉",
+        "肥牛"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 190,
+        "protein_g": 15.9,
+        "fat_g": 13.9,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 40
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "高脂"
+      ]
+    },
+    {
+      "id": "pork-lean",
+      "name": "猪肉(瘦)",
+      "alias": [
+        "瘦猪肉",
+        "猪里脊",
+        "猪肉(生)"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 143,
+        "protein_g": 20.3,
+        "fat_g": 6.2,
+        "carb_g": 1.5,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 58
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "pork-fat",
+      "name": "猪肉(肥)",
+      "alias": [
+        "肥猪肉",
+        "猪肥膘"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 395,
+        "protein_g": 13.6,
+        "fat_g": 37.0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 39
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "高脂"
+      ]
+    },
+    {
+      "id": "pork-belly",
+      "name": "五花肉",
+      "alias": [
+        "带皮五花肉",
+        "猪五花肉",
+        "三层肉"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 508,
+        "protein_g": 7.7,
+        "fat_g": 53.0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 40
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "高脂",
+        "高油"
+      ]
+    },
+    {
+      "id": "pork-ribs",
+      "name": "猪排骨",
+      "alias": [
+        "排骨",
+        "排骨肉",
+        "猪肋排"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 278,
+        "protein_g": 16.7,
+        "fat_g": 23.1,
+        "carb_g": 0.7,
+        "fiber_g": 0,
+        "sugar_g": 0.3,
+        "sodium_mg": 50
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "pork-trotter",
+      "name": "猪蹄",
+      "alias": [
+        "猪脚",
+        "卤猪蹄",
+        "猪手"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 260,
+        "protein_g": 18.3,
+        "fat_g": 20.3,
+        "carb_g": 3.5,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 45
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "高蛋白",
+        "高脂"
+      ]
+    },
+    {
+      "id": "egg",
+      "name": "鸡蛋",
+      "alias": [
+        "全蛋",
+        "鲜鸡蛋",
+        "土鸡蛋",
+        "洋鸡蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 144,
+        "protein_g": 13.3,
+        "fat_g": 8.8,
+        "carb_g": 2.8,
+        "fiber_g": 0,
+        "sugar_g": 1.1,
+        "sodium_mg": 132
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "早餐",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "duck-egg",
+      "name": "鸭蛋",
+      "alias": [
+        "鲜鸭蛋",
+        "青鸭蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 180,
+        "protein_g": 12.6,
+        "fat_g": 12.9,
+        "carb_g": 4.0,
+        "fiber_g": 0,
+        "sugar_g": 0.3,
+        "sodium_mg": 113
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "生",
+      "tags": [
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "preserved-egg",
+      "name": "皮蛋",
+      "alias": [
+        "松花蛋",
+        "变蛋",
+        "鸭皮蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 171,
+        "protein_g": 14.2,
+        "fat_g": 10.7,
+        "carb_g": 7.2,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 663
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "腌制",
+      "tags": [
+        "腌制",
+        "高盐"
+      ]
+    },
+    {
+      "id": "salted-duck-egg",
+      "name": "咸鸭蛋",
+      "alias": [
+        "腌鸭蛋"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 190,
+        "protein_g": 12.7,
+        "fat_g": 12.7,
+        "carb_g": 6.3,
+        "fiber_g": 0,
+        "sugar_g": 0.3,
+        "sodium_mg": 1400
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "腌制",
+      "tags": [
+        "腌制",
+        "高盐"
+      ]
+    },
+    {
+      "id": "bacon",
+      "name": "培根",
+      "alias": [
+        "烟肉",
+        "咸肉",
+        " Bacon"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 181,
+        "protein_g": 22.3,
+        "fat_g": 9.0,
+        "carb_g": 2.6,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 1200
+      },
+      "allergens": [],
+      "cooking": "腌制",
+      "tags": [
+        "加工肉",
+        "腌制",
+        "高盐"
+      ]
+    },
+    {
+      "id": "ham-sausage",
+      "name": "火腿肠",
+      "alias": [
+        "香肠",
+        "火腿",
+        "烤肠"
+      ],
+      "category": "蛋白",
+      "per100": {
+        "kcal": 330,
+        "protein_g": 14.0,
+        "fat_g": 27.0,
+        "carb_g": 4.0,
+        "fiber_g": 0,
+        "sugar_g": 2.0,
+        "sodium_mg": 1400
+      },
+      "allergens": [
+        "大豆",
+        "小麦"
+      ],
+      "cooking": "腌制",
+      "tags": [
+        "加工肉",
+        "高盐",
+        "高油"
+      ]
+    },
+    {
+      "id": "tofu-north",
+      "name": "豆腐(北)",
+      "alias": [
+        "老豆腐",
+        "北豆腐",
+        "卤水豆腐",
+        "豆腐"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 116,
+        "protein_g": 12.2,
+        "fat_g": 4.8,
+        "carb_g": 4.2,
+        "fiber_g": 0.5,
+        "sugar_g": 0.4,
+        "sodium_mg": 8
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆制品",
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "tofu-south",
+      "name": "豆腐(南)",
+      "alias": [
+        "南豆腐",
+        "嫩豆腐",
+        "内酯豆腐",
+        "水豆腐"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 75,
+        "protein_g": 6.2,
+        "fat_g": 3.7,
+        "carb_g": 4.2,
+        "fiber_g": 0.4,
+        "sugar_g": 0.3,
+        "sodium_mg": 7
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆制品",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "soy-milk",
+      "name": "豆浆",
+      "alias": [
+        "无糖豆浆",
+        "黄豆浆",
+        "现磨豆浆"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 31,
+        "protein_g": 3.0,
+        "fat_g": 1.6,
+        "carb_g": 1.2,
+        "fiber_g": 0.3,
+        "sugar_g": 0.4,
+        "sodium_mg": 3
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆制品",
+        "早餐",
+        "低糖"
+      ]
+    },
+    {
+      "id": "fuzhu",
+      "name": "腐竹",
+      "alias": [
+        "豆腐皮(干)",
+        "油皮",
+        "腐竹(干)"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 459,
+        "protein_g": 44.6,
+        "fat_g": 21.7,
+        "carb_g": 22.3,
+        "fiber_g": 1.0,
+        "sugar_g": 1.0,
+        "sodium_mg": 1069
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆制品",
+        "高蛋白",
+        "高盐"
+      ]
+    },
+    {
+      "id": "tofu-skin",
+      "name": "豆腐皮",
+      "alias": [
+        "千张",
+        "豆腐干皮",
+        "百叶"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 409,
+        "protein_g": 44.6,
+        "fat_g": 17.4,
+        "carb_g": 18.8,
+        "fiber_g": 0.8,
+        "sugar_g": 0.5,
+        "sodium_mg": 659
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆制品",
+        "高蛋白",
+        "高盐"
+      ]
+    },
+    {
+      "id": "dried-tofu",
+      "name": "豆干",
+      "alias": [
+        "豆腐干",
+        "白豆干",
+        "香干",
+        "小香干"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 140,
+        "protein_g": 16.2,
+        "fat_g": 3.6,
+        "carb_g": 11.5,
+        "fiber_g": 0.8,
+        "sugar_g": 1.2,
+        "sodium_mg": 330
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆制品",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "fried-tofu",
+      "name": "油豆腐",
+      "alias": [
+        "油豆泡",
+        "炸豆腐",
+        "豆腐泡"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 244,
+        "protein_g": 17.0,
+        "fat_g": 17.6,
+        "carb_g": 4.9,
+        "fiber_g": 0.3,
+        "sugar_g": 0.5,
+        "sodium_mg": 179
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "炸",
+      "tags": [
+        "豆制品",
+        "高油"
+      ]
+    },
+    {
+      "id": "soybean",
+      "name": "黄豆",
+      "alias": [
+        "大豆",
+        "黄大豆(干)",
+        "毛豆(干)"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 390,
+        "protein_g": 35.0,
+        "fat_g": 16.0,
+        "carb_g": 34.2,
+        "fiber_g": 15.5,
+        "sugar_g": 3.5,
+        "sodium_mg": 2
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "豆类",
+        "高蛋白",
+        "粗粮"
+      ]
+    },
+    {
+      "id": "red-bean",
+      "name": "红豆",
+      "alias": [
+        "赤小豆",
+        "红豆(干)",
+        "红小豆"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 324,
+        "protein_g": 20.2,
+        "fat_g": 0.6,
+        "carb_g": 63.4,
+        "fiber_g": 7.7,
+        "sugar_g": 0.6,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "豆类",
+        "粗粮",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "mung-bean",
+      "name": "绿豆",
+      "alias": [
+        "绿豆(干)",
+        "青豆"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 329,
+        "protein_g": 21.6,
+        "fat_g": 0.8,
+        "carb_g": 62.0,
+        "fiber_g": 6.4,
+        "sugar_g": 0.7,
+        "sodium_mg": 7
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "豆类",
+        "粗粮",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "black-bean",
+      "name": "黑豆",
+      "alias": [
+        "黑大豆(干)",
+        "乌豆"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 341,
+        "protein_g": 20.0,
+        "fat_g": 1.5,
+        "carb_g": 62.0,
+        "fiber_g": 15.0,
+        "sugar_g": 1.0,
+        "sodium_mg": 3
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "豆类",
+        "粗粮",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "chickpea",
+      "name": "鹰嘴豆",
+      "alias": [
+        "桃豆",
+        "鹰咀豆"
+      ],
+      "category": "豆类",
+      "per100": {
+        "kcal": 364,
+        "protein_g": 19.3,
+        "fat_g": 6.0,
+        "carb_g": 60.7,
+        "fiber_g": 17.4,
+        "sugar_g": 4.8,
+        "sodium_mg": 7
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "豆类",
+        "粗粮",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "walnut",
+      "name": "核桃",
+      "alias": [
+        "核桃仁",
+        "胡桃"
+      ],
+      "category": "坚果",
+      "per100": {
+        "kcal": 646,
+        "protein_g": 14.9,
+        "fat_g": 58.8,
+        "carb_g": 19.1,
+        "fiber_g": 9.5,
+        "sugar_g": 2.6,
+        "sodium_mg": 2
+      },
+      "allergens": [
+        "坚果"
+      ],
+      "cooking": "生",
+      "tags": [
+        "坚果",
+        "高能量"
+      ]
+    },
+    {
+      "id": "peanut",
+      "name": "花生",
+      "alias": [
+        "花生米",
+        "落花生"
+      ],
+      "category": "坚果",
+      "per100": {
+        "kcal": 574,
+        "protein_g": 24.8,
+        "fat_g": 44.3,
+        "carb_g": 21.7,
+        "fiber_g": 5.5,
+        "sugar_g": 4.7,
+        "sodium_mg": 34
+      },
+      "allergens": [
+        "花生"
+      ],
+      "cooking": "生",
+      "tags": [
+        "坚果",
+        "高能量"
+      ]
+    },
+    {
+      "id": "almond",
+      "name": "杏仁",
+      "alias": [
+        "杏仁(大杏仁)",
+        "巴旦木"
+      ],
+      "category": "坚果",
+      "per100": {
+        "kcal": 578,
+        "protein_g": 21.2,
+        "fat_g": 49.9,
+        "carb_g": 21.6,
+        "fiber_g": 12.5,
+        "sugar_g": 4.4,
+        "sodium_mg": 1
+      },
+      "allergens": [
+        "坚果"
+      ],
+      "cooking": "生",
+      "tags": [
+        "坚果",
+        "高能量"
+      ]
+    },
+    {
+      "id": "cashew",
+      "name": "腰果",
+      "alias": [
+        "腰果仁",
+        "介寿果"
+      ],
+      "category": "坚果",
+      "per100": {
+        "kcal": 553,
+        "protein_g": 18.2,
+        "fat_g": 43.9,
+        "carb_g": 30.2,
+        "fiber_g": 3.3,
+        "sugar_g": 5.9,
+        "sodium_mg": 12
+      },
+      "allergens": [
+        "坚果"
+      ],
+      "cooking": "生",
+      "tags": [
+        "坚果",
+        "高能量"
+      ]
+    },
+    {
+      "id": "sunflower-seed",
+      "name": "葵花籽",
+      "alias": [
+        "葵花子(炒)",
+        "瓜子"
+      ],
+      "category": "坚果",
+      "per100": {
+        "kcal": 606,
+        "protein_g": 19.1,
+        "fat_g": 53.4,
+        "carb_g": 20.0,
+        "fiber_g": 8.6,
+        "sugar_g": 4.5,
+        "sodium_mg": 16
+      },
+      "allergens": [
+        "坚果"
+      ],
+      "cooking": "生",
+      "tags": [
+        "坚果",
+        "高能量"
+      ]
+    },
+    {
+      "id": "pistachio",
+      "name": "开心果",
+      "alias": [
+        "阿月浑子",
+        "无名子"
+      ],
+      "category": "坚果",
+      "per100": {
+        "kcal": 614,
+        "protein_g": 20.6,
+        "fat_g": 53.6,
+        "carb_g": 25.0,
+        "fiber_g": 8.3,
+        "sugar_g": 8.3,
+        "sodium_mg": 10
+      },
+      "allergens": [
+        "坚果"
+      ],
+      "cooking": "生",
+      "tags": [
+        "坚果",
+        "高能量"
+      ]
+    },
+    {
+      "id": "peanut-oil",
+      "name": "花生油",
+      "alias": [
+        "压榨花生油"
+      ],
+      "category": "油脂",
+      "per100": {
+        "kcal": 899,
+        "protein_g": 0,
+        "fat_g": 99.9,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 1.5
+      },
+      "allergens": [
+        "花生"
+      ],
+      "cooking": "",
+      "tags": [
+        "油脂",
+        "高油"
+      ]
+    },
+    {
+      "id": "rapeseed-oil",
+      "name": "菜籽油",
+      "alias": [
+        "菜油",
+        "菜籽油"
+      ],
+      "category": "油脂",
+      "per100": {
+        "kcal": 899,
+        "protein_g": 0,
+        "fat_g": 99.9,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 2.8
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "油脂",
+        "高油"
+      ]
+    },
+    {
+      "id": "olive-oil",
+      "name": "橄榄油",
+      "alias": [
+        "特级初榨橄榄油"
+      ],
+      "category": "油脂",
+      "per100": {
+        "kcal": 899,
+        "protein_g": 0,
+        "fat_g": 99.9,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "油脂",
+        "高油"
+      ]
+    },
+    {
+      "id": "sesame-oil",
+      "name": "芝麻油",
+      "alias": [
+        "香油",
+        "麻油",
+        "小磨香油"
+      ],
+      "category": "油脂",
+      "per100": {
+        "kcal": 898,
+        "protein_g": 0,
+        "fat_g": 99.7,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 8.2
+      },
+      "allergens": [
+        "芝麻"
+      ],
+      "cooking": "",
+      "tags": [
+        "油脂",
+        "高油"
+      ]
+    },
+    {
+      "id": "sugar",
+      "name": "白糖",
+      "alias": [
+        "白砂糖",
+        "砂糖",
+        "细砂糖",
+        "绵白糖"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 400,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carb_g": 100.0,
+        "fiber_g": 0,
+        "sugar_g": 100.0,
+        "sodium_mg": 0
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高糖"
+      ]
+    },
+    {
+      "id": "honey",
+      "name": "蜂蜜",
+      "alias": [
+        "洋槐蜜",
+        "天然蜂蜜",
+        "枣花蜜"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 321,
+        "protein_g": 0.4,
+        "fat_g": 1.9,
+        "carb_g": 78.0,
+        "fiber_g": 0,
+        "sugar_g": 78.0,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高糖"
+      ]
+    },
+    {
+      "id": "salt",
+      "name": "食盐",
+      "alias": [
+        "盐",
+        "精盐",
+        "海盐",
+        "加碘盐"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 0,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 39311
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高盐"
+      ]
+    },
+    {
+      "id": "soy-sauce",
+      "name": "酱油",
+      "alias": [
+        "生抽",
+        "老抽",
+        "味极鲜",
+        "酱油(酿造)"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 63,
+        "protein_g": 5.6,
+        "fat_g": 0.1,
+        "carb_g": 10.1,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 5707
+      },
+      "allergens": [
+        "大豆",
+        "小麦"
+      ],
+      "cooking": "",
+      "tags": [
+        "高盐",
+        "调味"
+      ]
+    },
+    {
+      "id": "oyster-sauce",
+      "name": "蚝油",
+      "alias": [
+        "耗油",
+        "蚝汁"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 114,
+        "protein_g": 4.0,
+        "fat_g": 0.2,
+        "carb_g": 22.0,
+        "fiber_g": 0,
+        "sugar_g": 8.0,
+        "sodium_mg": 1700
+      },
+      "allergens": [
+        "大豆",
+        "贝类"
+      ],
+      "cooking": "",
+      "tags": [
+        "高盐",
+        "调味"
+      ]
+    },
+    {
+      "id": "doubanjiang",
+      "name": "豆瓣酱",
+      "alias": [
+        "郫县豆瓣",
+        "辣豆瓣酱",
+        "豆瓣"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 181,
+        "protein_g": 13.6,
+        "fat_g": 6.8,
+        "carb_g": 17.1,
+        "fiber_g": 0,
+        "sugar_g": 3.0,
+        "sodium_mg": 6012
+      },
+      "allergens": [
+        "大豆",
+        "小麦"
+      ],
+      "cooking": "",
+      "tags": [
+        "高盐",
+        "调味"
+      ]
+    },
+    {
+      "id": "chili-oil",
+      "name": "辣椒油",
+      "alias": [
+        "红油",
+        "油辣子",
+        "辣油"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 830,
+        "protein_g": 1.0,
+        "fat_g": 90.0,
+        "carb_g": 3.0,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 5
+      },
+      "allergens": [
+        "芝麻"
+      ],
+      "cooking": "",
+      "tags": [
+        "高油",
+        "调味"
+      ]
+    },
+    {
+      "id": "ketchup",
+      "name": "番茄酱",
+      "alias": [
+        "番茄沙司",
+        "茄汁",
+        "番茄调味酱"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 85,
+        "protein_g": 1.8,
+        "fat_g": 0.2,
+        "carb_g": 19.0,
+        "fiber_g": 0.3,
+        "sugar_g": 14.0,
+        "sodium_mg": 906
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高糖",
+        "高盐",
+        "调味"
+      ]
+    },
+    {
+      "id": "mayonnaise",
+      "name": "蛋黄酱",
+      "alias": [
+        "美乃滋",
+        "沙拉酱",
+        "日式蛋黄酱"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 680,
+        "protein_g": 1.0,
+        "fat_g": 75.0,
+        "carb_g": 2.5,
+        "fiber_g": 0,
+        "sugar_g": 1.5,
+        "sodium_mg": 635
+      },
+      "allergens": [
+        "蛋"
+      ],
+      "cooking": "",
+      "tags": [
+        "高油",
+        "调味"
+      ]
+    },
+    {
+      "id": "msg",
+      "name": "味精",
+      "alias": [
+        "谷氨酸钠",
+        "鸡精",
+        "鸡粉"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 0,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 12600
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高盐",
+        "调味"
+      ]
+    },
+    {
+      "id": "zhacai",
+      "name": "榨菜",
+      "alias": [
+        "榨菜丝",
+        "四川榨菜"
+      ],
+      "category": "调味品",
+      "per100": {
+        "kcal": 32,
+        "protein_g": 2.4,
+        "fat_g": 0.4,
+        "carb_g": 4.7,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 2200
+      },
+      "allergens": [],
+      "cooking": "腌制",
+      "tags": [
+        "腌制",
+        "高盐"
+      ]
+    },
+    {
+      "id": "whole-milk",
+      "name": "全脂牛奶",
+      "alias": [
+        "牛奶",
+        "鲜奶",
+        "全脂鲜奶",
+        "纯牛奶"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 65,
+        "protein_g": 3.3,
+        "fat_g": 3.6,
+        "carb_g": 4.9,
+        "fiber_g": 0,
+        "sugar_g": 4.9,
+        "sodium_mg": 38
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "早餐",
+        "饮品"
+      ]
+    },
+    {
+      "id": "skim-milk",
+      "name": "脱脂牛奶",
+      "alias": [
+        "低脂牛奶",
+        "脱脂奶",
+        "零脂牛奶"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 35,
+        "protein_g": 3.4,
+        "fat_g": 0.3,
+        "carb_g": 5.0,
+        "fiber_g": 0,
+        "sugar_g": 5.0,
+        "sodium_mg": 42
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "生",
+      "tags": [
+        "低脂",
+        "饮品"
+      ]
+    },
+    {
+      "id": "yogurt-unsweetened",
+      "name": "无糖酸奶",
+      "alias": [
+        "纯酸奶",
+        "原味酸奶",
+        "无糖型酸奶"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 60,
+        "protein_g": 3.5,
+        "fat_g": 3.2,
+        "carb_g": 4.5,
+        "fiber_g": 0,
+        "sugar_g": 4.0,
+        "sodium_mg": 39
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "生",
+      "tags": [
+        "低糖",
+        "常见",
+        "饮品"
+      ]
+    },
+    {
+      "id": "yogurt-sweetened",
+      "name": "含糖酸奶",
+      "alias": [
+        "甜酸奶",
+        "风味酸奶",
+        "果粒酸奶"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 86,
+        "protein_g": 3.2,
+        "fat_g": 2.7,
+        "carb_g": 12.4,
+        "fiber_g": 0,
+        "sugar_g": 12.5,
+        "sodium_mg": 39
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "生",
+      "tags": [
+        "高糖",
+        "饮品"
+      ]
+    },
+    {
+      "id": "cheese",
+      "name": "奶酪",
+      "alias": [
+        "芝士",
+        "干酪",
+        "奶酪片",
+        "切达奶酪"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 402,
+        "protein_g": 25.0,
+        "fat_g": 33.1,
+        "carb_g": 1.3,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 621
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "生",
+      "tags": [
+        "西式",
+        "高脂",
+        "高盐"
+      ]
+    },
+    {
+      "id": "butter",
+      "name": "黄油",
+      "alias": [
+        "牛油",
+        "奶油(固体)",
+        "动物黄油"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 717,
+        "protein_g": 0.9,
+        "fat_g": 81.1,
+        "carb_g": 0.1,
+        "fiber_g": 0,
+        "sugar_g": 0.1,
+        "sodium_mg": 11
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "",
+      "tags": [
+        "油脂",
+        "高油",
+        "西式"
+      ]
+    },
+    {
+      "id": "heavy-cream",
+      "name": "淡奶油",
+      "alias": [
+        "稀奶油",
+        "淡奶油(35%)",
+        "鲜奶油"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 345,
+        "protein_g": 2.1,
+        "fat_g": 36.0,
+        "carb_g": 3.0,
+        "fiber_g": 0,
+        "sugar_g": 3.0,
+        "sodium_mg": 27
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "",
+      "tags": [
+        "西式",
+        "高油"
+      ]
+    },
+    {
+      "id": "whole-milk-powder",
+      "name": "全脂奶粉",
+      "alias": [
+        "奶粉",
+        "全脂奶粉(冲调)",
+        "甜奶粉"
+      ],
+      "category": "乳制品",
+      "per100": {
+        "kcal": 466,
+        "protein_g": 20.0,
+        "fat_g": 21.0,
+        "carb_g": 44.0,
+        "fiber_g": 0,
+        "sugar_g": 43.0,
+        "sodium_mg": 450
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "",
+      "tags": [
+        "高糖",
+        "常见"
+      ]
+    },
+    {
+      "id": "cola",
+      "name": "可乐",
+      "alias": [
+        "可口可乐",
+        "百事可乐",
+        "碳酸饮料",
+        "可乐(罐装)"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 42,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carb_g": 10.6,
+        "fiber_g": 0,
+        "sugar_g": 10.6,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高糖",
+        "含酒精"
+      ]
+    },
+    {
+      "id": "diet-cola",
+      "name": "无糖可乐",
+      "alias": [
+        "零度可乐",
+        "无糖汽水",
+        "无糖碳酸饮料"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 0.4,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carb_g": 0.1,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "低糖",
+        "低卡"
+      ]
+    },
+    {
+      "id": "orange-juice",
+      "name": "橙汁",
+      "alias": [
+        "鲜榨橙汁",
+        "橙汁饮料(纯)",
+        "NFC橙汁"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 45,
+        "protein_g": 0.7,
+        "fat_g": 0.2,
+        "carb_g": 10.4,
+        "fiber_g": 0.2,
+        "sugar_g": 8.4,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "饮品",
+        "高糖"
+      ]
+    },
+    {
+      "id": "fruit-drink",
+      "name": "果汁饮料",
+      "alias": [
+        "果味饮料",
+        "水果汁饮料",
+        "调和果汁"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 45,
+        "protein_g": 0.2,
+        "fat_g": 0,
+        "carb_g": 10.0,
+        "fiber_g": 0,
+        "sugar_g": 9.5,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "高糖",
+        "饮品"
+      ]
+    },
+    {
+      "id": "beer",
+      "name": "啤酒",
+      "alias": [
+        "生啤",
+        "瓶装啤酒",
+        "啤酒(罐装)"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 43,
+        "protein_g": 0.5,
+        "fat_g": 0,
+        "carb_g": 3.6,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "含酒精",
+        "饮品"
+      ]
+    },
+    {
+      "id": "baijiu",
+      "name": "白酒",
+      "alias": [
+        "高度白酒",
+        "52度白酒",
+        "二锅头"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 298,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 0.5
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "含酒精",
+        "饮品"
+      ]
+    },
+    {
+      "id": "red-wine",
+      "name": "红酒",
+      "alias": [
+        "葡萄酒",
+        "干红",
+        "红葡萄酒"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 85,
+        "protein_g": 0.1,
+        "fat_g": 0,
+        "carb_g": 2.6,
+        "fiber_g": 0,
+        "sugar_g": 2.6,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "含酒精",
+        "饮品"
+      ]
+    },
+    {
+      "id": "milk-tea",
+      "name": "奶茶",
+      "alias": [
+        "珍珠奶茶",
+        "奶茶(500ml)",
+        "港式奶茶",
+        "一杯奶茶"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 70,
+        "protein_g": 1.0,
+        "fat_g": 2.0,
+        "carb_g": 12.0,
+        "fiber_g": 0,
+        "sugar_g": 6.0,
+        "sodium_mg": 40
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "",
+      "tags": [
+        "高糖",
+        "饮品",
+        "按杯约500g"
+      ]
+    },
+    {
+      "id": "black-coffee",
+      "name": "黑咖啡",
+      "alias": [
+        "美式咖啡",
+        "无糖咖啡",
+        "黑咖"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 1,
+        "protein_g": 0.2,
+        "fat_g": 0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "低卡",
+        "低糖",
+        "饮品"
+      ]
+    },
+    {
+      "id": "latte",
+      "name": "拿铁",
+      "alias": [
+        "拿铁咖啡",
+        "牛奶咖啡",
+        "香草拿铁"
+      ],
+      "category": "饮料",
+      "per100": {
+        "kcal": 55,
+        "protein_g": 3.0,
+        "fat_g": 3.0,
+        "carb_g": 4.5,
+        "fiber_g": 0,
+        "sugar_g": 4.5,
+        "sodium_mg": 40
+      },
+      "allergens": [
+        "奶"
+      ],
+      "cooking": "",
+      "tags": [
+        "饮品",
+        "西式"
+      ]
+    },
+    {
+      "id": "potato-chips",
+      "name": "薯片",
+      "alias": [
+        "炸薯片",
+        "薯片(原味)"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 536,
+        "protein_g": 6.6,
+        "fat_g": 34.6,
+        "carb_g": 52.9,
+        "fiber_g": 4.8,
+        "sugar_g": 0.5,
+        "sodium_mg": 525
+      },
+      "allergens": [],
+      "cooking": "炸",
+      "tags": [
+        "零食",
+        "高油",
+        "高盐"
+      ]
+    },
+    {
+      "id": "milk-chocolate",
+      "name": "牛奶巧克力",
+      "alias": [
+        "奶巧克力",
+        "牛奶巧克力块",
+        "好时巧克力"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 535,
+        "protein_g": 7.7,
+        "fat_g": 29.7,
+        "carb_g": 59.4,
+        "fiber_g": 3.4,
+        "sugar_g": 51.5,
+        "sodium_mg": 50
+      },
+      "allergens": [
+        "奶",
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "零食",
+        "高糖",
+        "高油"
+      ]
+    },
+    {
+      "id": "dark-chocolate",
+      "name": "黑巧克力",
+      "alias": [
+        "纯黑巧克力",
+        "70%黑巧",
+        "黑巧"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 598,
+        "protein_g": 7.8,
+        "fat_g": 42.6,
+        "carb_g": 45.9,
+        "fiber_g": 10.9,
+        "sugar_g": 24.0,
+        "sodium_mg": 20
+      },
+      "allergens": [
+        "大豆"
+      ],
+      "cooking": "",
+      "tags": [
+        "零食",
+        "高糖",
+        "高油"
+      ]
+    },
+    {
+      "id": "biscuit",
+      "name": "饼干",
+      "alias": [
+        "苏打饼干",
+        "酥性饼干",
+        "压缩饼干"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 435,
+        "protein_g": 9.0,
+        "fat_g": 13.0,
+        "carb_g": 68.0,
+        "fiber_g": 1.0,
+        "sugar_g": 10.0,
+        "sodium_mg": 500
+      },
+      "allergens": [
+        "小麦"
+      ],
+      "cooking": "烤",
+      "tags": [
+        "零食",
+        "高盐"
+      ]
+    },
+    {
+      "id": "ice-cream",
+      "name": "冰淇淋",
+      "alias": [
+        "雪糕",
+        "甜筒冰淇淋",
+        "蛋筒冰淇淋"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 207,
+        "protein_g": 3.5,
+        "fat_g": 11.0,
+        "carb_g": 24.0,
+        "fiber_g": 0.7,
+        "sugar_g": 21.0,
+        "sodium_mg": 80
+      },
+      "allergens": [
+        "奶",
+        "蛋"
+      ],
+      "cooking": "",
+      "tags": [
+        "零食",
+        "高糖",
+        "甜点"
+      ]
+    },
+    {
+      "id": "mixed-nuts",
+      "name": "混合坚果",
+      "alias": [
+        "每日坚果",
+        "坚果混合",
+        "每日坚果包"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 607,
+        "protein_g": 15.0,
+        "fat_g": 55.0,
+        "carb_g": 20.0,
+        "fiber_g": 6.0,
+        "sugar_g": 8.0,
+        "sodium_mg": 6
+      },
+      "allergens": [
+        "坚果"
+      ],
+      "cooking": "",
+      "tags": [
+        "零食",
+        "高能量",
+        "坚果"
+      ]
+    },
+    {
+      "id": "latiao",
+      "name": "辣条",
+      "alias": [
+        "大面筋",
+        "卫龙辣条",
+        "麻辣条"
+      ],
+      "category": "零食",
+      "per100": {
+        "kcal": 480,
+        "protein_g": 10.0,
+        "fat_g": 30.0,
+        "carb_g": 40.0,
+        "fiber_g": 2.0,
+        "sugar_g": 6.0,
+        "sodium_mg": 1800
+      },
+      "allergens": [
+        "小麦",
+        "大豆",
+        "芝麻"
+      ],
+      "cooking": "",
+      "tags": [
+        "零食",
+        "高盐",
+        "高油",
+        "加工"
+      ]
+    },
+    {
+      "id": "crayfish",
+      "name": "小龙虾",
+      "alias": [
+        "麻辣小龙虾",
+        "小龙虾(麻辣)",
+        "油焖小龙虾"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 180,
+        "protein_g": 15.0,
+        "fat_g": 8.0,
+        "carb_g": 10.0,
+        "fiber_g": 0.5,
+        "sugar_g": 0.8,
+        "sodium_mg": 1200
+      },
+      "allergens": [
+        "虾",
+        "大豆",
+        "芝麻",
+        "小麦"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "聚餐",
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "braised-shrimp",
+      "name": "油焖大虾",
+      "alias": [
+        "油焖虾",
+        "大虾",
+        "油焖基围虾"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 155,
+        "protein_g": 18.0,
+        "fat_g": 7.0,
+        "carb_g": 3.0,
+        "fiber_g": 0.2,
+        "sugar_g": 0.5,
+        "sodium_mg": 700
+      },
+      "allergens": [
+        "虾",
+        "大豆"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "高盐",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "steamed-fish",
+      "name": "清蒸鱼",
+      "alias": [
+        "清蒸鲈鱼",
+        "蒸鱼",
+        "清蒸黄花鱼"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 110,
+        "protein_g": 18.0,
+        "fat_g": 3.5,
+        "carb_g": 0.5,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 260
+      },
+      "allergens": [
+        "鱼",
+        "大豆"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "常见",
+        "低脂",
+        "数据待补"
+      ]
+    },
+    {
+      "id": "boiled-shrimp",
+      "name": "水煮虾",
+      "alias": [
+        "白灼虾",
+        "煮虾",
+        "基围虾"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 95,
+        "protein_g": 18.6,
+        "fat_g": 1.5,
+        "carb_g": 1.0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 165
+      },
+      "allergens": [
+        "虾"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "常见",
+        "低脂",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "salmon",
+      "name": "三文鱼",
+      "alias": [
+        "鲑鱼",
+        "生三文鱼",
+        "挪威三文鱼"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 208,
+        "protein_g": 20.0,
+        "fat_g": 13.0,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 60
+      },
+      "allergens": [
+        "鱼"
+      ],
+      "cooking": "生",
+      "tags": [
+        "西式",
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "grass-carp",
+      "name": "草鱼",
+      "alias": [
+        "鲩鱼",
+        "草鱼(生)",
+        "鲩鱼片"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 113,
+        "protein_g": 16.6,
+        "fat_g": 5.2,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 47
+      },
+      "allergens": [
+        "鱼"
+      ],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "sea-bass",
+      "name": "鲈鱼",
+      "alias": [
+        "海鲈鱼",
+        "鲈鱼(生)",
+        "清蒸鲈鱼鱼"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 105,
+        "protein_g": 18.6,
+        "fat_g": 3.4,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 144
+      },
+      "allergens": [
+        "鱼"
+      ],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "hairtail",
+      "name": "带鱼",
+      "alias": [
+        "刀鱼",
+        "带鱼段",
+        "白带鱼"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 127,
+        "protein_g": 17.7,
+        "fat_g": 4.9,
+        "carb_g": 3.1,
+        "fiber_g": 0,
+        "sugar_g": 0.3,
+        "sodium_mg": 150
+      },
+      "allergens": [
+        "鱼"
+      ],
+      "cooking": "生",
+      "tags": [
+        "常见",
+        "高蛋白"
+      ]
+    },
+    {
+      "id": "crucian-carp",
+      "name": "鲫鱼",
+      "alias": [
+        "鲫瓜子",
+        "鲫鱼(生)",
+        "鲫鱼汤"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 108,
+        "protein_g": 17.1,
+        "fat_g": 2.7,
+        "carb_g": 3.8,
+        "fiber_g": 0,
+        "sugar_g": 0.4,
+        "sodium_mg": 107
+      },
+      "allergens": [
+        "鱼"
+      ],
+      "cooking": "生",
+      "tags": [
+        "高蛋白",
+        "低脂"
+      ]
+    },
+    {
+      "id": "shrimp-meat",
+      "name": "虾仁",
+      "alias": [
+        "虾肉",
+        "青虾仁",
+        "海虾仁"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 85,
+        "protein_g": 18.2,
+        "fat_g": 1.4,
+        "carb_g": 1.0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 165
+      },
+      "allergens": [
+        "虾"
+      ],
+      "cooking": "生",
+      "tags": [
+        "高蛋白",
+        "低脂"
+      ]
+    },
+    {
+      "id": "crab",
+      "name": "螃蟹",
+      "alias": [
+        "大闸蟹",
+        "蟹肉",
+        "海蟹"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 103,
+        "protein_g": 17.5,
+        "fat_g": 2.6,
+        "carb_g": 2.3,
+        "fiber_g": 0,
+        "sugar_g": 0.5,
+        "sodium_mg": 270
+      },
+      "allergens": [
+        "蟹"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "高蛋白",
+        "低脂"
+      ]
+    },
+    {
+      "id": "squid",
+      "name": "鱿鱼",
+      "alias": [
+        "枪乌贼",
+        "烤鱿鱼须",
+        "鱿鱼须"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 84,
+        "protein_g": 17.4,
+        "fat_g": 1.6,
+        "carb_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 43
+      },
+      "allergens": [
+        "贝类"
+      ],
+      "cooking": "生",
+      "tags": [
+        "高蛋白",
+        "低脂"
+      ]
+    },
+    {
+      "id": "scallop",
+      "name": "扇贝",
+      "alias": [
+        "扇贝肉",
+        "带子",
+        "蒸扇贝"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 60,
+        "protein_g": 11.1,
+        "fat_g": 0.6,
+        "carb_g": 2.6,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 505
+      },
+      "allergens": [
+        "贝类"
+      ],
+      "cooking": "生",
+      "tags": [
+        "高蛋白",
+        "低脂"
+      ]
+    },
+    {
+      "id": "clam",
+      "name": "蛤蜊",
+      "alias": [
+        "花蛤",
+        "蛤蜊肉",
+        "文蛤"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 62,
+        "protein_g": 10.1,
+        "fat_g": 1.1,
+        "carb_g": 2.8,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 561
+      },
+      "allergens": [
+        "贝类"
+      ],
+      "cooking": "煮",
+      "tags": [
+        "高蛋白",
+        "低脂"
+      ]
+    },
+    {
+      "id": "oyster",
+      "name": "生蚝",
+      "alias": [
+        "牡蛎",
+        "蚝",
+        "烤生蚝"
+      ],
+      "category": "水产",
+      "per100": {
+        "kcal": 62,
+        "protein_g": 7.1,
+        "fat_g": 2.5,
+        "carb_g": 4.1,
+        "fiber_g": 0,
+        "sugar_g": 0,
+        "sodium_mg": 462
+      },
+      "allergens": [
+        "贝类"
+      ],
+      "cooking": "蒸",
+      "tags": [
+        "常见",
+        "低脂"
+      ]
+    },
+    {
+      "id": "broccoli",
+      "name": "西兰花",
+      "alias": [
+        "西蓝花",
+        "绿花菜",
+        "青花菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 36,
+        "protein_g": 4.1,
+        "fat_g": 0.6,
+        "carb_g": 4.3,
+        "fiber_g": 1.6,
+        "sugar_g": 1.7,
+        "sodium_mg": 34
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "spinach",
+      "name": "菠菜",
+      "alias": [
+        "赤根菜",
+        "波斯菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 28,
+        "protein_g": 2.6,
+        "fat_g": 0.3,
+        "carb_g": 3.8,
+        "fiber_g": 1.7,
+        "sugar_g": 0.8,
+        "sodium_mg": 85
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "bok-choy",
+      "name": "小白菜",
+      "alias": [
+        "青菜",
+        "上海青",
+        "鸡毛菜",
+        "油菜心"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 15,
+        "protein_g": 1.5,
+        "fat_g": 0.3,
+        "carb_g": 1.5,
+        "fiber_g": 1.1,
+        "sugar_g": 0.8,
+        "sodium_mg": 52
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "rape",
+      "name": "油菜",
+      "alias": [
+        "菜心",
+        "芥蓝",
+        "小油菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 25,
+        "protein_g": 1.8,
+        "fat_g": 0.5,
+        "carb_g": 3.8,
+        "fiber_g": 1.1,
+        "sugar_g": 1.1,
+        "sodium_mg": 23
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "lettuce",
+      "name": "生菜",
+      "alias": [
+        "球生菜",
+        "莴苣叶",
+        "西生菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 16,
+        "protein_g": 1.3,
+        "fat_g": 0.3,
+        "carb_g": 2.0,
+        "fiber_g": 0.7,
+        "sugar_g": 0.8,
+        "sodium_mg": 28
+      },
+      "allergens": [],
+      "cooking": "凉拌",
+      "tags": [
+        "素菜",
+        "沙拉",
+        "低卡"
+      ]
+    },
+    {
+      "id": "celery",
+      "name": "芹菜",
+      "alias": [
+        "西芹",
+        "香芹",
+        "芹菜杆"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 22,
+        "protein_g": 1.2,
+        "fat_g": 0.2,
+        "carb_g": 4.0,
+        "fiber_g": 1.2,
+        "sugar_g": 2.4,
+        "sodium_mg": 80
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "低卡"
+      ]
+    },
+    {
+      "id": "cucumber",
+      "name": "黄瓜",
+      "alias": [
+        "青瓜",
+        "刺黄瓜",
+        "拍黄瓜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 16,
+        "protein_g": 0.8,
+        "fat_g": 0.2,
+        "carb_g": 2.9,
+        "fiber_g": 0.5,
+        "sugar_g": 1.6,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "凉拌",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "西红柿",
+      "alias": [
+        "番茄",
+        "洋柿子",
+        "圣女果"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 20,
+        "protein_g": 0.9,
+        "fat_g": 0.2,
+        "carb_g": 4.0,
+        "fiber_g": 0.5,
+        "sugar_g": 2.6,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "eggplant",
+      "name": "茄子",
+      "alias": [
+        "矮瓜",
+        "落苏",
+        "长茄子"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 23,
+        "protein_g": 1.1,
+        "fat_g": 0.2,
+        "carb_g": 4.0,
+        "fiber_g": 1.3,
+        "sugar_g": 1.7,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "carrot",
+      "name": "胡萝卜",
+      "alias": [
+        "红萝卜",
+        "甘荀",
+        "胡萝卜丝"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 39,
+        "protein_g": 1.0,
+        "fat_g": 0.2,
+        "carb_g": 8.8,
+        "fiber_g": 1.1,
+        "sugar_g": 4.7,
+        "sodium_mg": 71
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "white-radish",
+      "name": "白萝卜",
+      "alias": [
+        "萝卜",
+        "莱菔",
+        "萝卜丝"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 16,
+        "protein_g": 0.7,
+        "fat_g": 0.1,
+        "carb_g": 3.4,
+        "fiber_g": 1.0,
+        "sugar_g": 1.9,
+        "sodium_mg": 60
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "winter-melon",
+      "name": "冬瓜",
+      "alias": [
+        "白瓜",
+        "枕瓜",
+        "冬瓜块"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 12,
+        "protein_g": 0.4,
+        "fat_g": 0.2,
+        "carb_g": 2.6,
+        "fiber_g": 0.7,
+        "sugar_g": 1.6,
+        "sodium_mg": 8
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "素菜",
+        "低卡"
+      ]
+    },
+    {
+      "id": "bitter-melon",
+      "name": "苦瓜",
+      "alias": [
+        "凉瓜",
+        "癞葡萄",
+        "苦瓜丝"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 22,
+        "protein_g": 1.0,
+        "fat_g": 0.1,
+        "carb_g": 4.3,
+        "fiber_g": 1.4,
+        "sugar_g": 2.9,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "低卡"
+      ]
+    },
+    {
+      "id": "luffa",
+      "name": "丝瓜",
+      "alias": [
+        "水瓜",
+        "丝瓜络",
+        "炒丝瓜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 26,
+        "protein_g": 1.0,
+        "fat_g": 0.2,
+        "carb_g": 5.0,
+        "fiber_g": 0.6,
+        "sugar_g": 2.6,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "celtuce",
+      "name": "莴笋",
+      "alias": [
+        "莴苣",
+        "青笋",
+        "莴笋丝"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 15,
+        "protein_g": 1.0,
+        "fat_g": 0.1,
+        "carb_g": 2.8,
+        "fiber_g": 0.6,
+        "sugar_g": 1.4,
+        "sodium_mg": 33
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "低卡"
+      ]
+    },
+    {
+      "id": "chives",
+      "name": "韭菜",
+      "alias": [
+        "韭",
+        "韭黄",
+        "炒韭菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 26,
+        "protein_g": 2.4,
+        "fat_g": 0.4,
+        "carb_g": 4.6,
+        "fiber_g": 1.4,
+        "sugar_g": 2.1,
+        "sodium_mg": 8
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "garlic-sprout",
+      "name": "蒜薹",
+      "alias": [
+        "蒜苗",
+        "蒜苔",
+        "蒜毫"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 37,
+        "protein_g": 2.0,
+        "fat_g": 0.4,
+        "carb_g": 7.1,
+        "fiber_g": 2.2,
+        "sugar_g": 3.2,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "green-bean",
+      "name": "四季豆",
+      "alias": [
+        "豆角",
+        "芸豆",
+        "扁豆",
+        "四季豆丝"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 30,
+        "protein_g": 2.0,
+        "fat_g": 0.4,
+        "carb_g": 5.7,
+        "fiber_g": 1.5,
+        "sugar_g": 2.3,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "onion",
+      "name": "洋葱",
+      "alias": [
+        "圆葱",
+        "葱头",
+        "洋葱丝"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 40,
+        "protein_g": 1.1,
+        "fat_g": 0.2,
+        "carb_g": 9.0,
+        "fiber_g": 1.4,
+        "sugar_g": 7.3,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "lotus-root",
+      "name": "莲藕",
+      "alias": [
+        "藕",
+        "藕片",
+        "莲藕排骨汤"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 73,
+        "protein_g": 1.9,
+        "fat_g": 0.2,
+        "carb_g": 16.4,
+        "fiber_g": 1.2,
+        "sugar_g": 6.0,
+        "sodium_mg": 44
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "yam",
+      "name": "山药",
+      "alias": [
+        "淮山",
+        "怀山药",
+        "山药片"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 57,
+        "protein_g": 1.9,
+        "fat_g": 0.2,
+        "carb_g": 12.4,
+        "fiber_g": 0.8,
+        "sugar_g": 3.5,
+        "sodium_mg": 6
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "shiitake",
+      "name": "香菇",
+      "alias": [
+        "鲜香菇",
+        "冬菇(鲜)",
+        "花菇"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 26,
+        "protein_g": 2.2,
+        "fat_g": 0.3,
+        "carb_g": 3.5,
+        "fiber_g": 3.3,
+        "sugar_g": 1.4,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "常见",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "oyster-mushroom",
+      "name": "平菇",
+      "alias": [
+        "秀珍菇",
+        "白平菇",
+        "平菇片"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 20,
+        "protein_g": 1.9,
+        "fat_g": 0.3,
+        "carb_g": 4.6,
+        "fiber_g": 2.3,
+        "sugar_g": 1.0,
+        "sodium_mg": 5
+      },
+      "allergens": [],
+      "cooking": "炒",
+      "tags": [
+        "素菜",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "enoki",
+      "name": "金针菇",
+      "alias": [
+        "金菇",
+        "金针菇(鲜)",
+        "金针蘑"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 32,
+        "protein_g": 2.4,
+        "fat_g": 0.4,
+        "carb_g": 5.0,
+        "fiber_g": 2.7,
+        "sugar_g": 2.0,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "煮",
+      "tags": [
+        "素菜",
+        "常见"
+      ]
+    },
+    {
+      "id": "wood-ear",
+      "name": "干木耳",
+      "alias": [
+        "黑木耳",
+        "木耳(干)",
+        "云耳"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 205,
+        "protein_g": 12.1,
+        "fat_g": 1.5,
+        "carb_g": 65.6,
+        "fiber_g": 29.9,
+        "sugar_g": 1.0,
+        "sodium_mg": 9
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "素菜",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "wood-ear-fresh",
+      "name": "木耳(水发)",
+      "alias": [
+        "泡发木耳",
+        "水发木耳",
+        "凉拌木耳"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 27,
+        "protein_g": 1.5,
+        "fat_g": 0.2,
+        "carb_g": 4.6,
+        "fiber_g": 2.6,
+        "sugar_g": 0.2,
+        "sodium_mg": 9
+      },
+      "allergens": [],
+      "cooking": "凉拌",
+      "tags": [
+        "素菜",
+        "高纤维",
+        "家常菜"
+      ]
+    },
+    {
+      "id": "tremella",
+      "name": "银耳",
+      "alias": [
+        "白木耳",
+        "银耳(干)",
+        "雪耳"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 324,
+        "protein_g": 12.0,
+        "fat_g": 1.0,
+        "carb_g": 70.0,
+        "fiber_g": 25.0,
+        "sugar_g": 0.5,
+        "sodium_mg": 20
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "素菜",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "kelp",
+      "name": "海带",
+      "alias": [
+        "昆布",
+        "海带丝",
+        "凉拌海带"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 13,
+        "protein_g": 1.2,
+        "fat_g": 0.1,
+        "carb_g": 2.1,
+        "fiber_g": 0.5,
+        "sugar_g": 0.2,
+        "sodium_mg": 46
+      },
+      "allergens": [],
+      "cooking": "凉拌",
+      "tags": [
+        "素菜",
+        "常见",
+        "高碘"
+      ]
+    },
+    {
+      "id": "laver",
+      "name": "紫菜",
+      "alias": [
+        "海苔",
+        "紫菜(干)",
+        "烤紫菜"
+      ],
+      "category": "蔬菜",
+      "per100": {
+        "kcal": 207,
+        "protein_g": 26.7,
+        "fat_g": 1.1,
+        "carb_g": 44.1,
+        "fiber_g": 21.6,
+        "sugar_g": 1.1,
+        "sodium_mg": 710
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "素菜",
+        "高纤维",
+        "高盐"
+      ]
+    },
+    {
+      "id": "apple",
+      "name": "苹果",
+      "alias": [
+        "红富士",
+        "青苹果",
+        "苹果(带皮)"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 54,
+        "protein_g": 0.2,
+        "fat_g": 0.2,
+        "carb_g": 13.5,
+        "fiber_g": 1.7,
+        "sugar_g": 10.9,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "banana",
+      "name": "香蕉",
+      "alias": [
+        "芭蕉",
+        "香蕉(带皮)",
+        "进口香蕉"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 93,
+        "protein_g": 1.4,
+        "fat_g": 0.2,
+        "carb_g": 22.0,
+        "fiber_g": 1.2,
+        "sugar_g": 12.2,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "orange",
+      "name": "橙子",
+      "alias": [
+        "橙",
+        "甜橙",
+        "脐橙"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 48,
+        "protein_g": 0.8,
+        "fat_g": 0.2,
+        "carb_g": 11.1,
+        "fiber_g": 0.6,
+        "sugar_g": 9.1,
+        "sodium_mg": 0
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "mandarin",
+      "name": "橘子",
+      "alias": [
+        "桔子",
+        "柑橘",
+        "砂糖橘",
+        "沃柑"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 44,
+        "protein_g": 0.8,
+        "fat_g": 0.2,
+        "carb_g": 10.2,
+        "fiber_g": 0.4,
+        "sugar_g": 8.3,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "grape",
+      "name": "葡萄",
+      "alias": [
+        "提子",
+        "巨峰葡萄",
+        "葡萄(带皮)"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 43,
+        "protein_g": 0.5,
+        "fat_g": 0.2,
+        "carb_g": 10.3,
+        "fiber_g": 0.4,
+        "sugar_g": 9.8,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见",
+        "高糖"
+      ]
+    },
+    {
+      "id": "watermelon",
+      "name": "西瓜",
+      "alias": [
+        "西瓜瓤",
+        "麒麟瓜",
+        "西瓜(鲜)"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 31,
+        "protein_g": 0.6,
+        "fat_g": 0.1,
+        "carb_g": 7.4,
+        "fiber_g": 0.2,
+        "sugar_g": 6.2,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "strawberry",
+      "name": "草莓",
+      "alias": [
+        "士多啤梨",
+        "草莓(鲜)"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 32,
+        "protein_g": 0.7,
+        "fat_g": 0.3,
+        "carb_g": 6.7,
+        "fiber_g": 2.0,
+        "sugar_g": 4.9,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "kiwi",
+      "name": "猕猴桃",
+      "alias": [
+        "奇异果",
+        "弥猴桃"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 61,
+        "protein_g": 0.8,
+        "fat_g": 0.6,
+        "carb_g": 14.5,
+        "fiber_g": 2.6,
+        "sugar_g": 9.0,
+        "sodium_mg": 3
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "pear",
+      "name": "梨",
+      "alias": [
+        "雪梨",
+        "鸭梨",
+        "香梨"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 51,
+        "protein_g": 0.4,
+        "fat_g": 0.2,
+        "carb_g": 12.4,
+        "fiber_g": 3.1,
+        "sugar_g": 9.8,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "peach",
+      "name": "桃子",
+      "alias": [
+        "水蜜桃",
+        "蟠桃",
+        "桃子(鲜)"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 48,
+        "protein_g": 0.9,
+        "fat_g": 0.3,
+        "carb_g": 10.6,
+        "fiber_g": 1.3,
+        "sugar_g": 8.4,
+        "sodium_mg": 4
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "mango",
+      "name": "芒果",
+      "alias": [
+        "芒果(鲜)",
+        "水仙芒",
+        "贵妃芒"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 60,
+        "protein_g": 0.6,
+        "fat_g": 0.2,
+        "carb_g": 15.0,
+        "fiber_g": 1.6,
+        "sugar_g": 13.7,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "高糖"
+      ]
+    },
+    {
+      "id": "pineapple",
+      "name": "菠萝",
+      "alias": [
+        "凤梨",
+        "菠萝(鲜)",
+        "金菠萝"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 44,
+        "protein_g": 0.5,
+        "fat_g": 0.1,
+        "carb_g": 10.8,
+        "fiber_g": 1.3,
+        "sugar_g": 9.9,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "cherry",
+      "name": "樱桃",
+      "alias": [
+        "车厘子",
+        "樱桃(鲜)",
+        "大樱桃"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 46,
+        "protein_g": 1.1,
+        "fat_g": 0.2,
+        "carb_g": 10.2,
+        "fiber_g": 1.6,
+        "sugar_g": 9.5,
+        "sodium_mg": 0
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见"
+      ]
+    },
+    {
+      "id": "pomegranate",
+      "name": "石榴",
+      "alias": [
+        "石榴籽",
+        "甜石榴",
+        "石榴(鲜)"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 72,
+        "protein_g": 1.4,
+        "fat_g": 0.2,
+        "carb_g": 16.2,
+        "fiber_g": 4.0,
+        "sugar_g": 13.7,
+        "sodium_mg": 3
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "高糖",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "dragon-fruit",
+      "name": "火龙果",
+      "alias": [
+        "红心火龙果",
+        "白心火龙果",
+        "仙蜜果"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 55,
+        "protein_g": 1.1,
+        "fat_g": 0.2,
+        "carb_g": 13.3,
+        "fiber_g": 1.6,
+        "sugar_g": 7.6,
+        "sodium_mg": 1
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见",
+        "高纤维"
+      ]
+    },
+    {
+      "id": "cantaloupe",
+      "name": "哈密瓜",
+      "alias": [
+        "网纹瓜",
+        "哈密瓜(鲜)",
+        "新疆哈密瓜"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 34,
+        "protein_g": 0.5,
+        "fat_g": 0.2,
+        "carb_g": 7.9,
+        "fiber_g": 0.2,
+        "sugar_g": 6.5,
+        "sodium_mg": 16
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "常见",
+        "低卡"
+      ]
+    },
+    {
+      "id": "avocado",
+      "name": "牛油果",
+      "alias": [
+        "鳄梨",
+        "牛油果(鲜)",
+        "鳄梨果"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 160,
+        "protein_g": 2.0,
+        "fat_g": 14.7,
+        "carb_g": 8.5,
+        "fiber_g": 6.7,
+        "sugar_g": 0.7,
+        "sodium_mg": 7
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "西式",
+        "高脂",
+        "低糖"
+      ]
+    },
+    {
+      "id": "lemon",
+      "name": "柠檬",
+      "alias": [
+        "柠檬(鲜)",
+        "柠檬汁",
+        "柠檬片"
+      ],
+      "category": "水果",
+      "per100": {
+        "kcal": 37,
+        "protein_g": 1.1,
+        "fat_g": 1.2,
+        "carb_g": 6.2,
+        "fiber_g": 2.8,
+        "sugar_g": 2.5,
+        "sodium_mg": 2
+      },
+      "allergens": [],
+      "cooking": "生",
+      "tags": [
+        "水果",
+        "低糖"
+      ]
+    },
+    {
+      "id": "cooking-oil",
+      "name": "食用油",
+      "alias": [
+        "植物油",
+        "通用食用油",
+        "炒菜油"
+      ],
+      "category": "油脂",
+      "per100": {
+        "kcal": 899,
+        "protein_g": 0.0,
+        "fat_g": 99.9,
+        "carb_g": 0.0,
+        "fiber_g": 0.0,
+        "sugar_g": 0.0,
+        "sodium_mg": 0.0
+      },
+      "allergens": [],
+      "cooking": "",
+      "tags": [
+        "油脂",
+        "高油"
+      ]
+    }
+  ]
+}

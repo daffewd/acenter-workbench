@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公考错题 · 电视</title>
+<script>window.__K = '__TOKEN__';</script>
+<style>
+  :root {
+    --bg: #f6f8fc; --card: #fff; --line: #e6ebf3; --text: #16202e; --soft: #4a5a6e;
+    --muted: #8a97a9; --primary: #2f6fed; --primary-2: #6aa4ff;
+    --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
+    --radius: 14px; --shadow: 0 1px 2px rgba(20,35,60,.05), 0 8px 24px rgba(20,35,60,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .page { max-width: 880px; margin: 0 auto; padding: 28px 20px 48px; }
+
+  .head { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+  .head h1 { font-size: 22px; margin: 0; letter-spacing: -.3px; }
+  .head .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 3px; }
+  .state { margin-left: auto; display: flex; align-items: center; gap: 7px;
+    font-size: 12.5px; color: var(--soft); background: var(--card); border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 999px; box-shadow: var(--shadow); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(22,163,74,.14); }
+  .dot.warn { background: var(--warn); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card h2 { font-size: 13.5px; margin: 0 0 12px; color: var(--soft); font-weight: 650; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow); }
+  .kpi .l { font-size: 11.5px; color: var(--muted); }
+  .kpi .v { font-size: 26px; font-weight: 800; letter-spacing: -.8px; margin-top: 3px;
+    font-variant-numeric: tabular-nums; }
+  .kpi .v.ok { color: var(--ok); }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; font-size: 13.5px; cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--text); padding: 9px 16px;
+    transition: .12s; }
+  button:hover { border-color: #c9d6ea; }
+  button.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    border: 0; color: #fff; font-weight: 650; box-shadow: 0 6px 18px rgba(47,111,237,.26); }
+  button.primary:hover { filter: brightness(1.05); }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .hint b { color: var(--soft); }
+  .hint.ok { color: #22c55e; }
+  .hint.err { color: #ef4444; }
+  .hint.warn { color: #f0a020; }
+
+  .url { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--primary);
+    background: #eef4ff; border: 1px solid #dbe7ff; border-radius: 8px; padding: 8px 12px;
+    word-break: break-all; }
+
+  .mods { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-size: 12px; color: var(--soft); background: #f2f5fa; border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 11px; }
+  .tag b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+  .pad button { padding: 9px 0; font-size: 13px; text-align: center; }
+
+  .msg { font-size: 12.5px; color: var(--soft); margin-top: 10px; min-height: 18px; }
+  .msg.err { color: var(--bad); }
+  .msg.ok { color: var(--ok); }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <h1>公考错题 · 电视版</h1>
+      <div class="sub">遥控器 ↑↓ 选题 · OK 作答，做的题直接写回公考助手的错题本</div>
+    </div>
+    <div class="state"><span class="dot" id="dot"></span><span id="tv-state">检测中…</span></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">待复习</div><div class="v" id="k-total">—</div></div>
+    <div class="kpi"><div class="l">今日已答</div><div class="v" id="k-today">—</div></div>
+    <div class="kpi"><div class="l">今日正确率</div><div class="v ok" id="k-acc">—</div></div>
+    <div class="kpi"><div class="l">电视</div><div class="v" id="k-tv" style="font-size:18px;">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2>投放到电视</h2>
+    <div class="row">
+      <button class="primary" id="btn-open">在电视上打开</button>
+      <button class="ghost" id="btn-refresh">刷新状态</button>
+      <span class="hint" id="open-msg"></span>
+    </div>
+    <div class="hint" id="open-detail" style="margin-top:8px;"></div>
+    <div style="margin-top:12px;">
+      <div class="hint" style="margin-bottom:6px;">电视地址（也可在电视浏览器里手动输入）</div>
+      <div class="url" id="url">—</div>
+      <div class="hint" style="margin-top:8px;">
+        电视浏览器里只输 <b id="short-url">—</b> 也行 —— 80 端口自动跳转，会识别电视并进做题页（遥控器不用敲端口号）。
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>电视显示（别让屏幕做题途中熄掉）</h2>
+    <div id="tv-settings"><span class="hint">读取中…</span></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="primary" id="btn-awake">开启做题模式（1 小时常亮）</button>
+      <button class="ghost" id="btn-restore">恢复原设置</button>
+      <label class="hint" style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+        <input type="checkbox" id="chk-auto" checked> 投放时自动保持常亮
+      </label>
+    </div>
+    <div class="msg" id="set-msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>待复习分布</h2>
+    <div class="mods" id="mods"><span class="hint">暂无错题</span></div>
+  </div>
+
+  <div class="card">
+    <h2>题库补充</h2>
+    <div class="row">
+      <button id="btn-import">导入「第四十一季」模考错题</button>
+      <span class="hint" id="import-msg">把最新一期模考的错题并入错题本，电视上就能接着刷。</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>遥控器（焦点卡住时用）</h2>
+    <div class="row" style="align-items:center;">
+      <div class="pad">
+        <span></span><button data-key="up">↑</button><span></span>
+        <button data-key="left">←</button><button data-key="ok">OK</button><button data-key="right">→</button>
+        <span></span><button data-key="down">↓</button><span></span>
+      </div>
+      <button data-key="back" class="ghost" style="margin-left:6px;">返回键</button>
+      <div class="hint" style="flex:1;min-width:200px;">
+        通过 ADB 直接发给电视，等价于按物理遥控器。<br>
+        <b>OK</b> 是确认/作答，<b>返回键</b> 是电视返回。
+      </div>
+    </div>
+    <div class="msg" id="key-msg"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  var K = window.__K || '';
+  function withK(p) { return p + (p.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(K); }
+
+  function get(p) {
+    return fetch(withK(p), { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+  function post(p, body) {
+    return fetch(withK(p), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
+  }
+
+  function paint(d) {
+    var q = d.queue || {}, tv = d.tv || {};
+    $('k-total').textContent = q.total || 0;
+    var t = q.today || {};
+    $('k-today').textContent = t.answered || 0;
+    $('k-acc').textContent = t.answered ? (t.accuracy || 0) + '%' : '—';
+    $('url').textContent = d.url || '—';
+    $('short-url').textContent = d.short_url || '—';
+
+    var dot = $('dot'), st = $('tv-state');
+    if (tv.connected) {
+      dot.className = 'dot on';
+      st.textContent = tv.on_page ? '电视已打开做题页' : '已连接（' + (tv.focus || '').split('/')[0] + '）';
+      $('k-tv').textContent = '已连接';
+    } else {
+      dot.className = 'dot warn';
+      st.textContent = d.pending_open ? '电视未连接 · 已排队' : '电视未连接';
+      $('k-tv').textContent = d.pending_open ? '排队中' : '离线';
+    }
+
+    var mods = q.by_module || [];
+    $('mods').innerHTML = mods.length ? mods.map(function (m) {
+      return '<span class="tag">' + esc(m.module) + ' <b>' + m.n + '</b></span>';
+    }).join('') : '<span class="hint">暂无错题</span>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function load() {
+    get('/api/status').then(function (d) { if (d.ok) paint(d); }).catch(function () {});
+  }
+
+  /* ---------- 电视显示设置 ---------- */
+  var SET_DEFS = [
+    ['screen_off_timeout', '屏幕休眠', function (v) { return Math.round(+v / 60000) + ' 分钟'; }],
+    ['stay_on_while_plugged_in', '插电常亮', function (v) { return v === '7' ? '全开' : (v === '0' ? '关' : String(v)); }],
+    ['screensaver_enabled', '屏保', function (v) { return v === '1' ? '开' : '关'; }]
+  ];
+
+  function paintSettings(d) {
+    var s = d.settings || {}, anyOk = false;
+    var html = SET_DEFS.map(function (def) {
+      var item = s[def[0]] || {};
+      if (item.ok) anyOk = true;
+      var text = (item.value == null) ? '—' : def[2](item.value);
+      return '<span class="tag">' + def[1] + ' <b>' + text + '</b></span>';
+    }).join('');
+    if (!anyOk) html += '<span class="tag" style="color:var(--bad);border-color:#f3c9c9;background:#fdf2f2;">电视离线，读不到当前值</span>';
+    $('tv-settings').innerHTML = html;
+    $('chk-auto').checked = d.keep_awake !== false;
+  }
+
+  function loadSettings() {
+    get('/api/tv/settings').then(function (d) { if (d.ok) paintSettings(d); }).catch(function () {});
+  }
+
+  function summarize(res) {
+    var ks = Object.keys(res || {});
+    if (!ks.length) return '没有写入任何项';
+    var ok = ks.filter(function (k) { return res[k] && res[k].ok; });
+    return ok.length + ' / ' + ks.length + ' 项已写入' +
+      (ok.length < ks.length ? '（其余失败，电视可能离线）' : '');
+  }
+
+  $('btn-awake').addEventListener('click', function () {
+    var b = this, msg = $('set-msg');
+    b.disabled = true;
+    msg.className = 'msg';
+    msg.textContent = '正在写入电视…';
+    post('/api/tv/settings', { preset: 'keep_awake' }).then(function (d) {
+      msg.className = 'msg ' + (d.ok ? 'ok' : 'err');
+      msg.textContent = d.ok ? summarize(d.result) + ' · 现在 1 小时不熄屏' : '失败：' + (d.error || '');
+      loadSettings();
+    }).then(function () { b.disabled = false; });
+  });
+
+  $('btn-restore').addEventListener('click', function () {
+    var b = this, msg = $('set-msg');
+    b.disabled = true;
+    post('/api/tv/settings', { preset: 'restore' }).then(function (d) {
+      msg.className = 'msg ' + (d.ok ? 'ok' : 'err');
+      msg.textContent = d.ok ? summarize(d.result) + ' · 已还原为改动前的值' : '失败：' + (d.error || '');
+      loadSettings();
+    }).then(function () { b.disabled = false; });
+  });
+
+  $('chk-auto').addEventListener('change', function () {
+    var on = this.checked, msg = $('set-msg');
+    post('/api/tv/settings', { keep_awake: on }).then(function (d) {
+      msg.className = 'msg ' + (d.ok ? 'ok' : 'err');
+      msg.textContent = d.ok ? (on ? '已开启：每次投放都会延长锁屏' : '已关闭：投放不再改电视设置') : '保存失败';
+    });
+  });
+
+  $('btn-open').addEventListener('click', function () {
+    var b = this, msg = $('open-msg');
+    b.disabled = true;
+    msg.className = 'hint';
+    msg.textContent = '正在让电视加载…（首次约 2~3 秒）';
+    var det0 = $('open-detail');
+    det0.className = 'hint';
+    det0.textContent = '';
+    post('/api/open').then(function (d) {
+      if (d.ok) {
+        msg.className = 'hint ok';
+        msg.textContent = '已发送，看电视屏幕（约 ' + (d.ms || 0) + ' ms）';
+      } else if (d.queued) {
+        msg.className = 'hint warn';
+        msg.textContent = 'ADB 无应答，已排队等待重连';
+        // 详细原因和两条出路放到下面这块，别挤在按钮旁边
+        var det = $('open-detail');
+        det.className = 'hint warn';
+        det.innerHTML = '';
+        (d.out ? d.out.split('\n') : []).forEach(function (line, i) {
+          var p = document.createElement('div');
+          p.textContent = line;
+          if (i === 0) p.style.fontWeight = '700';
+          det.appendChild(p);
+        });
+      } else {
+        msg.className = 'hint err';
+        msg.textContent = '失败：' + (d.out || '电视连不上');
+      }
+      setTimeout(load, 1200);
+    }).catch(function (e) {
+      msg.className = 'hint err';
+      msg.textContent = '请求失败：' + e;
+    }).then(function () { b.disabled = false; });
+  });
+
+  $('btn-refresh').addEventListener('click', function () {
+    post('/api/refresh').then(function () { load(); loadSettings(); });
+  });
+
+  $('btn-import').addEventListener('click', function () {
+    var b = this, msg = $('import-msg');
+    b.disabled = true;
+    msg.className = 'hint';
+    msg.textContent = '导入中…';
+    post('/api/import-mock', { id: 'jam_3532' }).then(function (d) {
+      msg.className = 'hint ' + (d.ok ? 'ok' : 'err');
+      msg.textContent = d.ok
+        ? '已加入 ' + (d.imported != null ? d.imported : '?') + ' 题，待复习 ' + (d.wrong_count != null ? d.wrong_count : '?') + ' 题'
+        : '失败：' + (d.detail || '未知错误');
+      load();
+    }).catch(function (e) {
+      msg.className = 'hint err';
+      msg.textContent = '请求失败：' + e;
+    }).then(function () { b.disabled = false; });
+  });
+
+  [].forEach.call(document.querySelectorAll('.pad button, [data-key]'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.key, msg = $('key-msg');
+      post('/api/key', { key: k }).then(function (d) {
+        msg.className = 'msg ' + (d.ok ? '' : 'err');
+        msg.textContent = d.ok ? '已发送 ' + k + '（' + (d.ms || 0) + ' ms）' : '失败：' + (d.out || '');
+      });
+    });
+  });
+
+  load();
+  loadSettings();
+  setInterval(load, 5000);
+})();
+</script>
+</body>
+</html>

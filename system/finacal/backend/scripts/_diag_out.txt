@@ -1,0 +1,171 @@
+============================================================
+[xttype] 可用属性:
+  StockAccount
+  XtAccountStatus
+  XtAppointmentResponse
+  XtAsset
+  XtCancelError
+  XtCancelOrderResponse
+  XtCreditDeal
+  XtCreditOrder
+  XtOrder
+  XtOrderError
+  XtOrderResponse
+  XtPosition
+  XtTrade
+  xtconstant
+
+[xtconstant] 关键常量:
+  ACCOUNT_STATUSING = 2
+  ACCOUNT_STATUS_ASSIS_FAIL = 7
+  ACCOUNT_STATUS_CLOSED = 6
+  ACCOUNT_STATUS_CORRECTING = 5
+  ACCOUNT_STATUS_DISABLEBYSYS = 8
+  ACCOUNT_STATUS_DISABLEBYUSER = 9
+  ACCOUNT_STATUS_FAIL = 3
+  ACCOUNT_STATUS_INITING = 4
+  ACCOUNT_STATUS_INVALID = -1
+  ACCOUNT_STATUS_OK = 0
+  ACCOUNT_STATUS_WAITING_LOGIN = 1
+  CREDIT_ACCOUNT = 3
+  CREDIT_BUY = 23
+  CREDIT_BUY_SECU_REPAY = 29
+  CREDIT_BUY_SECU_REPAY_SPECIAL = 42
+  CREDIT_DIRECT_CASH_REPAY = 32
+  CREDIT_DIRECT_CASH_REPAY_SPECIAL = 45
+  CREDIT_DIRECT_SECU_REPAY = 30
+  CREDIT_DIRECT_SECU_REPAY_SPECIAL = 43
+  CREDIT_FIN_BUY = 27
+  CREDIT_FIN_BUY_SPECIAL = 40
+  CREDIT_SELL = 24
+  CREDIT_SELL_SECU_REPAY = 31
+  CREDIT_SELL_SECU_REPAY_SPECIAL = 44
+  CREDIT_SLO_SELL = 28
+  CREDIT_SLO_SELL_SPECIAL = 41
+  FIX_PRICE = 11
+  FUTURE_ACCOUNT = 1
+  FUTURE_ARBITRAGE_CLOSE_HISTORY_FIRST = 17
+  FUTURE_ARBITRAGE_CLOSE_TODAY_FIRST = 18
+  FUTURE_ARBITRAGE_OPEN = 16
+  FUTURE_CLOSE = 15
+  FUTURE_CLOSE_LONG_HISTORY = 1
+  FUTURE_CLOSE_LONG_HISTORY_FIRST = 7
+  FUTURE_CLOSE_LONG_HISTORY_TODAY_THEN_OPEN_SHORT = 11
+  FUTURE_CLOSE_LONG_TODAY = 2
+  FUTURE_CLOSE_LONG_TODAY_FIRST = 6
+  FUTURE_CLOSE_LONG_TODAY_HISTORY_THEN_OPEN_SHORT = 10
+  FUTURE_CLOSE_SHORT_HISTORY = 4
+  FUTURE_CLOSE_SHORT_HISTORY_FIRST = 9
+  FUTURE_CLOSE_SHORT_HISTORY_TODAY_THEN_OPEN_LONG = 13
+  FUTURE_CLOSE_SHORT_TODAY = 5
+  FUTURE_CLOSE_SHORT_TODAY_FIRST = 8
+  FUTURE_CLOSE_SHORT_TODAY_HISTORY_THEN_OPEN_LONG = 12
+  FUTURE_OPEN = 14
+  FUTURE_OPEN_LONG = 0
+  FUTURE_OPEN_SHORT = 3
+  FUTURE_OPTION_ACCOUNT = 5
+  FUTURE_RENEW_LONG_CLOSE_HISTORY_FIRST = 19
+  FUTURE_RENEW_LONG_CLOSE_TODAY_FIRST = 20
+  FUTURE_RENEW_SHORT_CLOSE_HISTORY_FIRST = 21
+  FUTURE_RENEW_SHORT_CLOSE_TODAY_FIRST = 22
+  HUGANGTONG_ACCOUNT = 7
+  LATEST_PRICE = 5
+  MARKET_MINE_PRICE_FIRST = 45
+  MARKET_PEER_PRICE_FIRST = 44
+  MARKET_SH_CONVERT_5_CANCEL = 42
+  MARKET_SH_CONVERT_5_LIMIT = 43
+  MARKET_SZ_CONVERT_5_CANCEL = 47
+  MARKET_SZ_FULL_OR_CANCEL = 48
+  MARKET_SZ_INSTBUSI_RESTCANCEL = 46
+  OPTION_FUTURE_OPTION_EXERCISE = 100
+  ORDER_CANCELED = 54
+  ORDER_JUNK = 57
+  ORDER_PARTSUCC_CANCEL = 52
+  ORDER_PART_CANCEL = 53
+  ORDER_PART_SUCC = 55
+  ORDER_REPORTED = 50
+  ORDER_REPORTED_CANCEL = 51
+  ORDER_SUCCEEDED = 56
+  ORDER_UNKNOWN = 255
+  ORDER_UNREPORTED = 48
+  ORDER_WAIT_REPORTING = 49
+  SECURITY_ACCOUNT = 2
+  SHENGANGTONG_ACCOUNT = 11
+  SH_MARKET = 0
+  STOCK_BUY = 23
+  STOCK_OPTION_ACCOUNT = 6
+  STOCK_OPTION_BUY_CLOSE = 51
+  STOCK_OPTION_BUY_OPEN = 48
+  STOCK_OPTION_CALL_EXERCISE = 54
+  STOCK_OPTION_COVERED_CLOSE = 53
+  STOCK_OPTION_COVERED_OPEN = 52
+  STOCK_OPTION_PUT_EXERCISE = 55
+  STOCK_OPTION_SECU_LOCK = 56
+  STOCK_OPTION_SECU_UNLOCK = 57
+  STOCK_OPTION_SELL_CLOSE = 49
+  STOCK_OPTION_SELL_OPEN = 50
+  STOCK_SELL = 24
+  SZ_MARKET = 1
+
+============================================================
+[XtQuantTrader] 方法:
+  cancel_order_stock
+  cancel_order_stock_async
+  cancel_order_stock_sysid
+  cancel_order_stock_sysid_async
+  common_op_async_with_seq
+  common_op_sync_with_seq
+  connect
+  order_stock
+  order_stock_async
+  query_account_info
+  query_account_infos
+  query_account_infos_async
+  query_account_status
+  query_account_status_async
+  query_appointment_info
+  query_appointment_info_async
+  query_credit_assure
+  query_credit_assure_async
+  query_credit_detail
+  query_credit_detail_async
+  query_credit_slo_code
+  query_credit_slo_code_async
+  query_credit_subjects
+  query_credit_subjects_async
+  query_ipo_data
+  query_ipo_data_async
+  query_new_purchase_limit
+  query_new_purchase_limit_async
+  query_smt_secu_info
+  query_smt_secu_rate
+  query_stk_compacts
+  query_stk_compacts_async
+  query_stock_asset
+  query_stock_asset_async
+  query_stock_order
+  query_stock_orders
+  query_stock_orders_async
+  query_stock_position
+  query_stock_positions
+  query_stock_positions_async
+  query_stock_trades
+  query_stock_trades_async
+  register_callback
+  run_forever
+  set_relaxed_response_order_enabled
+  sleep
+  smt_appointment_async
+  start
+  stop
+  subscribe
+  unsubscribe
+
+============================================================
+StockAccount 查找:
+  Found in xtquant.xttype
+
+============================================================
+[xttrader.py] 源码中的 class 定义:
+  classes: ['XtQuantTraderCallback', 'XtQuantTrader']
+  trade methods: ['connect', 'order_stock_async', 'order_stock', 'cancel_order_stock', 'cancel_order_stock_async', 'cancel_order_stock_sysid', 'cancel_order_stock_sysid_async', 'query_account_infos', 'query_account_infos_async', 'query_account_status', 'query_account_status_async', 'query_stock_asset', 'query_stock_asset_async', 'query_stock_order', 'query_stock_orders', 'query_stock_orders_async', 'query_stock_trades', 'query_stock_trades_async', 'query_stock_position', 'query_stock_positions', 'query_stock_positions_async', 'query_credit_detail', 'query_credit_detail_async', 'query_stk_compacts', 'query_stk_compacts_async', 'query_credit_subjects', 'query_credit_subjects_async', 'query_credit_slo_code', 'query_credit_slo_code_async', 'query_credit_assure', 'query_credit_assure_async', 'query_new_purchase_limit', 'query_new_purchase_limit_async', 'query_ipo_data', 'query_ipo_data_async', 'query_appointment_info', 'query_appointment_info_async', 'query_smt_secu_info', 'query_smt_secu_rate']

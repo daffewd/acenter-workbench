@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>个人工作台</title>
+<link rel="manifest" href="/m/manifest.json">
+<!-- iOS 添加到主屏的图标：必须给 PNG，Safari 不认 manifest 里的 SVG -->
+<link rel="apple-touch-icon" href="/m/icon-180.png">
+<!-- 语义令牌（含暗色模式）：必须排在 m.css 之前 -->
+<link rel="stylesheet" href="/m/theme.css?v=20261113b">
+<link rel="stylesheet" href="/m/m.css?v=20261124a">
+</head>
+<body>
+
+<div class="banner" id="banner" hidden></div>
+
+<main id="view"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="today" class="on" aria-label="今日">
+    <svg viewBox="0 0 24 24"><path d="M12 3.4v2.2M12 18.4v2.2M3.4 12h2.2M18.4 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/><circle cx="12" cy="12" r="4.1"/></svg>
+    <span>今日</span>
+  </button>
+  <button data-tab="task" aria-label="待办">
+    <svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5.2"/><path d="M8.4 12.2l2.4 2.4 4.8-5"/></svg>
+    <span>待办</span>
+  </button>
+  <button data-tab="app" aria-label="应用">
+    <svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg>
+    <span>应用</span>
+  </button>
+  <button data-tab="agent" aria-label="助手">
+    <svg viewBox="0 0 24 24"><path d="M11.2 3.6l1.7 4.5 4.5 1.7-4.5 1.7-1.7 4.5-1.7-4.5L5 9.8l4.5-1.7 1.7-4.5z"/><path d="M18.2 15.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1z"/></svg>
+    <span>助手</span>
+  </button>
+</nav>
+
+<div class="sheet" id="sheet" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/m/m.js?v=20261126a"></script>
+</body>
+</html>

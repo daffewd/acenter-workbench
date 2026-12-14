@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电视遥控</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ctext%20y='52'%20font-size='52'%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <div class="head-left">
+      <div class="head-icon">📺</div>
+      <div>
+        <h1>电视遥控</h1>
+        <div class="head-sub" id="head-sub">正在连接电视…</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="pill" id="pill-link"><i class="dot"></i><span>连接中</span></span>
+      <span class="pill" id="pill-focus">--</span>
+      <span class="pill" id="pill-vol">音量 --</span>
+    </div>
+  </header>
+
+  <section class="layout">
+
+    <!-- ── 左：画面 + 快捷动作 ───────────────────────────── -->
+    <div class="col-left">
+      <div class="card preview-card">
+        <div class="card-head">
+          <div class="card-title">电视画面</div>
+          <button class="ghost-btn" id="btn-shot">抓取画面</button>
+        </div>
+        <div class="screen" id="screen">
+          <img id="shot" alt="电视画面" hidden>
+          <div class="screen-empty" id="screen-empty">
+            <div class="screen-icon">🖥</div>
+            <div>还没有画面</div>
+            <div class="screen-hint">点「抓取画面」从电视截一张（约 15–25 秒）</div>
+          </div>
+          <div class="screen-loading" id="screen-loading" hidden>
+            <div class="spinner"></div>
+            <div>正在从电视抓取…</div>
+            <div class="screen-hint" id="shot-elapsed">这台电视传图较慢，请稍候</div>
+          </div>
+        </div>
+        <div class="screen-foot" id="shot-foot">HDMI 信号源是硬件叠加层，截屏会是黑的 —— 系统限制，不是故障。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">快捷入口</div>
+          <span class="card-tag">直接起应用</span>
+        </div>
+        <div class="quick-grid">
+          <button class="quick" data-action="home"><b>桌面</b><span>Aerial</span></button>
+          <button class="quick" data-action="web"><b>网页</b><span>B站 / 小红书</span></button>
+          <button class="quick" data-action="srcpick"><b>信号源</b><span>面板</span></button>
+          <button class="quick" data-action="sources"><b>全部信号源</b><span>系统列表</span></button>
+          <button class="quick" data-action="hdmi1"><b>HDMI 1</b><span>直接切</span></button>
+          <button class="quick" data-action="hdmi2"><b>HDMI 2</b><span>直接切</span></button>
+          <button class="quick" data-action="hdmi3"><b>HDMI 3</b><span>直接切</span></button>
+          <button class="quick" data-action="settings"><b>设置</b><span>系统设置</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">已装应用</div>
+          <button class="ghost-btn" id="btn-apps">刷新</button>
+        </div>
+        <div class="app-list" id="app-list"><div class="muted">点「刷新」加载</div></div>
+      </div>
+    </div>
+
+    <!-- ── 右：遥控器 ─────────────────────────────────────── -->
+    <div class="col-right">
+      <div class="remote">
+        <div class="remote-top">
+          <button class="power" data-key="power" title="电源（关机后 ADB 会断，需用实体遥控器唤醒）">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+          </button>
+          <div class="remote-brand">MiTV 4</div>
+          <button class="ic-btn" data-key="mute" title="静音">静音</button>
+        </div>
+
+        <div class="dpad">
+          <button class="dp dp-up" data-key="up" title="上"><i>▲</i></button>
+          <button class="dp dp-left" data-key="left" title="左"><i>◀</i></button>
+          <button class="dp dp-ok" data-key="ok" title="确认"><span>OK</span></button>
+          <button class="dp dp-right" data-key="right" title="右"><i>▶</i></button>
+          <button class="dp dp-down" data-key="down" title="下"><i>▼</i></button>
+        </div>
+
+        <div class="rocker-row">
+          <div class="rocker">
+            <button data-key="vol_up" title="音量 +">＋</button>
+            <span>音量</span>
+            <button data-key="vol_down" title="音量 −">－</button>
+          </div>
+          <div class="rocker">
+            <button data-key="ch_up" title="频道 +">＋</button>
+            <span>频道</span>
+            <button data-key="ch_down" title="频道 −">－</button>
+          </div>
+        </div>
+
+        <div class="remote-mid">
+          <button class="ic-btn wide" data-key="back" title="返回">返回</button>
+          <button class="ic-btn wide" data-key="home" title="主页">主页</button>
+          <button class="ic-btn wide" data-key="menu" title="菜单">菜单</button>
+        </div>
+
+        <div class="remote-play">
+          <button class="ic-btn sm" data-key="prev" title="上一个">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="2.6" height="12" rx="1.2"/><path d="M19.5 6.4v11.2L8.8 12z"/></svg>
+          </button>
+          <button class="ic-btn sm" data-key="rewind" title="快退">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.6 6.4v11.2L3 12z"/><path d="M21 6.4v11.2L12.4 12z"/></svg>
+          </button>
+          <button class="ic-btn sm" data-key="play_pause" title="播放/暂停">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6.3v11.4L17 12z"/><rect x="17.6" y="6.3" width="2.1" height="11.4" rx="1"/></svg>
+          </button>
+          <button class="ic-btn sm" data-key="forward" title="快进">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.4 6.4v11.2L21 12z"/><path d="M3 6.4v11.2L11.6 12z"/></svg>
+          </button>
+          <button class="ic-btn sm" data-key="next" title="下一个">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="17.4" y="6" width="2.6" height="12" rx="1.2"/><path d="M4.5 6.4v11.2L15.2 12z"/></svg>
+          </button>
+        </div>
+
+        <div class="remote-foot">
+          <!-- 用 action 而不是 keyevent 178：实测 Aerial 作为 HOME 应用会吃掉 TV_INPUT 键 -->
+          <button class="ic-btn wide" data-action="sources" title="打开系统信号源列表">信号源</button>
+          <button class="ic-btn wide" data-key="info" title="信息">信息</button>
+        </div>
+      </div>
+
+      <div class="card tips">
+        <div class="card-head"><div class="card-title">键盘也能用</div></div>
+        <div class="kv-list">
+          <div class="kv"><span>方向 / 确认</span><b>方向键 · Enter</b></div>
+          <div class="kv"><span>返回 / 主页</span><b>Esc · H</b></div>
+          <div class="kv"><span>音量 / 静音</span><b>+ − · M</b></div>
+          <div class="kv"><span>播放暂停</span><b>空格</b></div>
+        </div>
+        <div class="tip-note">按住方向键可连发；点卡片后键盘才生效。</div>
+
+        <div class="card-head mt"><div class="card-title">文字输入</div></div>
+        <div class="text-row">
+          <input id="text-input" placeholder="只支持英文数字，中文多数固件无效" maxlength="80">
+          <button class="ghost-btn" id="btn-text">发送</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="offline" id="offline" hidden>后端连接失败，正在重试…</div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>

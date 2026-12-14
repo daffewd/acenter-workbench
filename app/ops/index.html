@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运维观测 · 工作台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>运维观测</h1>
+      <p>应用端口 · 基础服务 · 调度审计 · 采集连接器 · 备份恢复</p>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="muted" id="last-refresh">载入中…</span>
+    <button class="btn" id="btn-refresh">刷新</button>
+    <button class="btn primary" id="btn-backup">立即备份</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards">
+    <div class="card"><div class="label">应用在线</div><div class="value" id="kpi-apps">–</div><div class="sub" id="kpi-apps-sub">–</div></div>
+    <div class="card"><div class="label">基础服务</div><div class="value" id="kpi-services">–</div><div class="sub" id="kpi-services-sub">–</div></div>
+    <div class="card"><div class="label">调度任务</div><div class="value" id="kpi-jobs">–</div><div class="sub" id="kpi-jobs-sub">–</div></div>
+    <div class="card"><div class="label">备份</div><div class="value" id="kpi-backup">–</div><div class="sub" id="kpi-backup-sub">–</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>需要处理</h2>
+      <span class="muted">按优先级汇总的异常，空列表表示一切正常</span>
+    </div>
+    <div id="warnings" class="list compact"><div class="empty">载入中…</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head tabs-head">
+      <button class="tab on" data-tab="apps">应用与端口</button>
+      <button class="tab" data-tab="services">服务链路</button>
+      <button class="tab" data-tab="scheduler">调度与审计</button>
+      <button class="tab" data-tab="backup">备份与恢复</button>
+    </div>
+
+    <div class="tab-body" id="tab-apps">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>应用</th><th>端口</th><th>状态</th><th>自启动</th><th>入口</th></tr></thead>
+          <tbody id="apps"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-body" id="tab-services" hidden>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>服务</th><th>状态</th><th>延迟</th><th>详情</th></tr></thead>
+          <tbody id="services"></tbody>
+        </table>
+      </div>
+      <div class="sub-head">采集连接器</div>
+      <div id="connectors" class="list compact"><div class="empty">载入中…</div></div>
+      <div class="sub-head">请求观测（近 5 分钟）</div>
+      <div id="requests" class="list compact"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="tab-body" id="tab-scheduler" hidden>
+      <div class="sub-head">任务</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>任务</th><th>类型</th><th>调度</th><th>启用</th><th>下次运行</th><th>最近状态</th></tr></thead>
+          <tbody id="jobs"></tbody>
+        </table>
+      </div>
+      <div class="sub-head">最近运行</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>任务</th><th>开始</th><th>状态</th><th>HTTP</th><th>错误</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+      <div class="sub-head">审计链</div>
+      <div id="audit" class="list compact"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="tab-body" id="tab-backup" hidden>
+      <div class="toolbar">
+        <span class="muted" id="backup-info">–</span>
+        <div class="spacer"></div>
+        <button class="btn primary" id="btn-backup-2">立即备份</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>备份</th><th>完成时间</th><th>数据库</th><th>大小</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="backups"></tbody>
+        </table>
+      </div>
+      <div class="sub-head">校验结果</div>
+      <div id="verify" class="list compact"><div class="empty">选择一代备份执行校验或恢复演练</div></div>
+      <div class="sub-head">异地加密归档</div>
+      <div class="toolbar">
+        <span class="muted" id="offsite-info">–</span>
+        <div class="spacer"></div>
+        <button class="btn" id="btn-offsite">生成加密归档</button>
+      </div>
+      <div id="offsite" class="list compact"><div class="empty">载入中…</div></div>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

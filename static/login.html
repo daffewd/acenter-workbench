@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- 桌面登录页。样式内联：未登录状态下 /static/* 被鉴权网关拦截，不能外链任何资源。
+     登录接口与手机端共用 POST /api/auth/login（用户名+密码，见 system/auth）。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>个人工作台 · 登录</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font: 15px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1100px 700px at 18% 8%, rgba(90, 140, 255, .20), transparent 60%),
+      radial-gradient(900px 620px at 85% 90%, rgba(174, 108, 255, .16), transparent 55%),
+      linear-gradient(160deg, #1d2334, #0b0e17 72%);
+    color: #fff; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 360px; padding: 38px 34px 30px; text-align: center;
+    background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  }
+  .logo {
+    width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 20px;
+    background: linear-gradient(160deg, #5aa9ff, #2b6ede);
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    box-shadow: 0 12px 32px rgba(43, 110, 222, .40);
+  }
+  h1 { margin: 0 0 6px; font-size: 21px; font-weight: 600; letter-spacing: .5px; }
+  p.sub { margin: 0 0 26px; font-size: 13px; color: rgba(255, 255, 255, .5); }
+  .field { position: relative; margin-bottom: 12px; }
+  input {
+    width: 100%; padding: 13px 15px; font-size: 15px; color: #fff; text-align: left;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 12px; outline: none; transition: border-color .15s, background .15s;
+  }
+  input::placeholder { color: rgba(255, 255, 255, .38); }
+  input:focus { border-color: #4a90ff; background: rgba(255, 255, 255, .12); }
+  button {
+    width: 100%; margin-top: 8px; padding: 13px; font-size: 15px; font-weight: 600;
+    color: #fff; background: #007aff; border: 0; border-radius: 12px; cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  button:hover { background: #0a84ff; }
+  button:active { transform: scale(.985); }
+  button:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 14px; min-height: 20px; font-size: 13px; color: #ff6b6b; }
+  .msg.ok { color: #4cd964; }
+  .tip { margin-top: 26px; font-size: 12px; line-height: 1.7; color: rgba(255, 255, 255, .32); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🗂</div>
+  <h1>个人工作台</h1>
+  <p class="sub">请登录以继续</p>
+  <form id="f" autocomplete="on">
+    <div class="field"><input id="u" type="text" placeholder="用户名" autocomplete="username" autofocus></div>
+    <div class="field"><input id="p" type="password" placeholder="密码" autocomplete="current-password"></div>
+    <div class="field" id="otp-field" hidden>
+      <input id="o" type="text" inputmode="numeric" maxlength="6" placeholder="动态验证码（6 位）"
+             autocomplete="one-time-code">
+    </div>
+    <button id="b" type="submit">登录</button>
+  </form>
+  <div class="msg" id="m"></div>
+  <div class="tip">账号由管理员在「设置 → 鉴权」中管理<br>忘记密码请联系管理员重置</div>
+</div>
+<script>
+  const f = document.getElementById('f');
+  const u = document.getElementById('u'), p = document.getElementById('p');
+  const o = document.getElementById('o'), otpField = document.getElementById('otp-field');
+  const b = document.getElementById('b'), m = document.getElementById('m');
+  let needOtp = false;      // 后端确认密码正确、账号已开启两步验证
+
+  function setMsg(text, ok) {
+    m.textContent = text;
+    m.classList.toggle('ok', !!ok);
+  }
+
+  // 登录后回哪儿：只接受站内相对路径，挡掉 //evil.com 这类跳转
+  function safeNext() {
+    const raw = new URLSearchParams(location.search).get('next') || '';
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) return raw;
+    return '/';
+  }
+
+  // 已有有效会话（或零用户引导态）就直接放行，别让人登录完刷新又看到这页
+  fetch('/api/auth/me', { cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (d && d.ok && (d.username || d.bootstrap)) location.replace(safeNext());
+  }).catch(() => {});
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = u.value.trim(), password = p.value, otp = o.value.trim();
+    if (!username || !password) { setMsg('请输入用户名和密码'); return; }
+    if (needOtp && otp.length !== 6) { setMsg('请输入 6 位动态验证码'); o.focus(); return; }
+    b.disabled = true; b.textContent = '登录中…'; setMsg('');
+    try {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(needOtp ? { username, password, otp } : { username, password })
+      });
+      const d = await r.json();
+      if (d.ok) { location.replace(safeNext()); return; }
+      if (d.needs_otp) {          // 密码已通过，显示验证码输入框（不锁账号）
+        needOtp = true;
+        otpField.hidden = false;
+        setMsg(d.msg || '请输入认证器中的动态验证码');
+        o.value = '';
+        o.focus();
+      } else {
+        setMsg(d.msg || '登录失败');
+        if (r.status !== 429) p.value = '';
+        p.focus();
+      }
+    } catch (err) {
+      setMsg('连接失败，请确认工作台服务在运行');
+    }
+    b.disabled = false; b.textContent = '登录';
+  });
+</script>
+</body>
+</html>

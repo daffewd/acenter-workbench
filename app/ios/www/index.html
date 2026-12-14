@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>工作台</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css?v=20261113a">
+</head>
+<body>
+<main class="wrap">
+
+  <div class="brand">
+    <img class="logo" src="icon.png" alt="">
+    <h1>工作台</h1>
+    <p class="sub">连接电脑上的个人工作台</p>
+  </div>
+
+  <section class="card">
+    <label class="label" for="host">电脑地址</label>
+    <input id="host" class="input" type="url" inputmode="url"
+           autocapitalize="off" autocorrect="off" spellcheck="false"
+           placeholder="http://192.168.1.5:58990">
+
+    <div class="chips" id="recent" hidden></div>
+
+    <button id="test" class="btn ghost" type="button">测试连接</button>
+
+    <div class="status" id="status" hidden>
+      <span class="dot" id="dot"></span>
+      <div class="status-text">
+        <b id="status-title"></b>
+        <small id="status-detail"></small>
+      </div>
+    </div>
+
+    <button id="enter" class="btn primary" type="button">进入工作台</button>
+  </section>
+
+  <section class="tips">
+    <p><i>1</i>手机和电脑连同一个 Wi-Fi</p>
+    <p><i>2</i>电脑端设置 <code>WORKBENCH_HOST=0.0.0.0</code> 并重启工作台</p>
+    <p><i>3</i>地址就是电脑的局域网 IP + 端口 <code>58990</code></p>
+  </section>
+
+  <p class="foot">Workbench for iOS · v1.1</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

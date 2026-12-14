@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>密码生成器</title>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="vendor/vue.global.prod.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <div class="shell">
+
+    <!-- ============ 左侧栏（金融看板同款 tab 语言） ============ -->
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div class="sb-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8.4" cy="15.6" r="3.4"/>
+            <path d="M10.9 13.1 20 4M16.4 7.6l2.2 2.2M14.2 9.8l2.2 2.2"/>
+          </svg>
+        </div>
+        <div class="sb-brand">
+          <div class="sb-name">密码生成器</div>
+          <div class="sb-sub">加密 · 解密 · 历史</div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <button type="button" class="sb-item" v-for="t in tabs" :key="t.k"
+                :class="{ on: tab === t.k }" :title="t.label" @click="switchTab(t.k)">
+          <span class="sb-ico" v-html="t.icon"></span><span class="sb-label">{{ t.label }}</span>
+        </button>
+      </nav>
+
+      <div class="sb-foot">
+        <span class="status-dot"></span><span>密钥不下盘 · 本机记录</span>
+      </div>
+    </aside>
+
+    <!-- ============ 主区 ============ -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-main">
+          <h1 class="page-heading">{{ pageTitle }}</h1>
+          <p class="page-subtitle">{{ pageSubtitle }}</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="algo-badge" :title="'加密后端：' + (info.backend || '')">{{ info.algo || 'AES-256-GCM' }}</span>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- ============ 生成 ============ -->
+        <div class="page" v-if="tab === 'gen'">
+          <div class="card">
+            <div class="frow">
+              <label>固定密钥</label>
+              <div class="keywrap">
+                <input :type="showKey ? 'text' : 'password'" v-model="key" placeholder="输入密钥（建议 ≥16 位）"
+                       maxlength="512" @keyup.enter="doGenerate">
+                <span class="eye" @click="showKey = !showKey">{{ showKey ? '🙈' : '👁' }}</span>
+              </div>
+            </div>
+            <div class="frow" v-if="key">
+              <label>强度</label>
+              <div class="strength">
+                <div class="sbar"><i :class="'lv' + keyLevel" :style="{width: keyPct + '%'}"></i></div>
+                <span class="stxt" :class="'lv' + keyLevel">{{ keyHint }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="frow">
+              <label>位数</label>
+              <div class="seg">
+                <span v-for="d in digitOpts" :key="d" :class="{on: digits === d}" @click="digits = d">{{ d }} 位</span>
+              </div>
+            </div>
+            <div class="frow">
+              <label>数量</label>
+              <div class="seg">
+                <span v-for="c in countOpts" :key="c" :class="{on: count === c}" @click="count = c">{{ c }} 个</span>
+              </div>
+            </div>
+            <div class="frow"><label>用途标签</label>
+              <input type="text" v-model="label" placeholder="选填，便于历史中识别" maxlength="60">
+            </div>
+            <div class="frow">
+              <label>记录明文</label>
+              <div class="switch" :class="{on: savePlain}" @click="savePlain = !savePlain"><i></i></div>
+            </div>
+          </div>
+
+          <div class="btnwrap">
+            <button class="btn-primary" :disabled="!key || busy" @click="doGenerate">
+              {{ busy ? '生成中…' : '生成并加密' }}
+            </button>
+          </div>
+
+          <!-- 结果 -->
+          <template v-if="results.length">
+            <div class="card-title">
+              <span>生成结果 {{ results.length }}</span>
+              <button class="lnk" @click="copyAll">复制全部密文</button>
+            </div>
+            <div class="card">
+              <div class="res" v-for="(r, i) in results" :key="i">
+                <div class="res-top">
+                  <span class="res-pin" :class="{masked: !revealed[i]}" @click="toggleReveal(i)">{{ revealed[i] ? r.plain : '••••' }}</span>
+                  <span class="res-tag" v-if="digitsLabel">{{ digitsLabel }}</span>
+                </div>
+                <div class="cipher" @click="copy(r.cipher, '密文')" title="点击复制">{{ r.cipher }}</div>
+                <div class="res-acts">
+                  <button class="mini" @click="copy(r.plain, '明文')">复制明文</button>
+                  <button class="mini" @click="copy(r.cipher, '密文')">复制密文</button>
+                </div>
+              </div>
+            </div>
+          </template>
+          <div class="empty" v-else><span class="e">🔐</span>填写密钥后点“生成并加密”<br>自动生成随机数字码并加密</div>
+        </div>
+
+        <!-- ============ 密码本 ============ -->
+        <div class="page" v-else-if="tab === 'vault'">
+          <div class="card">
+            <div class="frow">
+              <label>使用场景</label>
+              <input type="text" v-model="vScene" placeholder="如：门禁 / 银行卡 / 行李箱" maxlength="60">
+            </div>
+            <div class="frow">
+              <label>数字密码</label>
+              <div class="keywrap">
+                <input :type="vShowPin ? 'text' : 'password'" v-model="vPin" inputmode="numeric"
+                       autocomplete="off" placeholder="4 位或 6 位数字" maxlength="6" @keyup.enter="addVault">
+                <span class="eye" @click="vShowPin = !vShowPin">{{ vShowPin ? '🙈' : '👁' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="btnwrap">
+            <button class="btn-primary" :disabled="vBusy || !vScene.trim() || !/^\d{4}$|^\d{6}$/.test(vPin)" @click="addVault">
+              {{ vBusy ? '加密保存中…' : '加密保存' }}
+            </button>
+          </div>
+
+          <div class="card-title">
+            <span>已保存 {{ vaultTotal }}</span>
+            <button class="lnk" @click="loadVault">刷新</button>
+          </div>
+          <div class="card" v-if="vaultItems.length">
+            <div class="vrow" v-for="it in vaultItems" :key="it.id">
+              <div class="vhead">
+                <span class="vscene">{{ it.scene }}</span>
+                <span class="vtime">{{ it.time_label }}</span>
+              </div>
+              <div class="vbody">
+                <span class="vpin" :class="{shown: revealedId === it.id}">{{ revealedId === it.id ? revealedPlain : it.masked }}</span>
+                <span class="vtag">{{ it.digits }} 位</span>
+                <div class="vacts">
+                  <button class="mini" v-if="revealedId === it.id" @click="hideRevealed">隐藏</button>
+                  <button class="mini" v-else @click="beginExam(it)">查看原值</button>
+                  <button class="mini danger" @click="deleteVault(it)">删除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="empty" v-else><span class="e">🔒</span>还没有保存的数字密码<br>填写使用场景和 4/6 位数字后加密保存</div>
+          <div class="tip">密码以独立密钥加密存储 · 查看原值须先完成 20 道资料分析 + 15 道数量关系真题（30 分钟内全部答对）</div>
+        </div>
+
+        <!-- ============ 解密 ============ -->
+        <div class="page" v-else-if="tab === 'dec'">
+          <div class="card">
+            <div class="frow col">
+              <label>加密字符串</label>
+              <textarea v-model="cipherIn" rows="3" placeholder="粘贴 base64 密文" maxlength="8192"></textarea>
+            </div>
+          </div>
+          <div class="card">
+            <div class="frow">
+              <label>固定密钥</label>
+              <div class="keywrap">
+                <input :type="showKey ? 'text' : 'password'" v-model="key" placeholder="必须与加密时一致"
+                       maxlength="512" @keyup.enter="doDecrypt">
+                <span class="eye" @click="showKey = !showKey">{{ showKey ? '🙈' : '👁' }}</span>
+              </div>
+            </div>
+            <div class="frow"><label>用途标签</label>
+              <input type="text" v-model="decLabel" placeholder="选填" maxlength="60">
+            </div>
+          </div>
+
+          <div class="btnwrap">
+            <button class="btn-primary" :disabled="!key || !cipherIn.trim() || busy" @click="doDecrypt">
+              {{ busy ? '解密中…' : '解密' }}
+            </button>
+          </div>
+
+          <div class="result-box" v-if="decPlain !== null">
+            <div class="rb-label">解密结果</div>
+            <div class="rb-value" :class="{masked: !decRevealed}" @click="decRevealed = !decRevealed">
+              {{ decRevealed ? decPlain : '••••' }}
+            </div>
+            <button class="mini" @click="copy(decPlain, '明文')">复制</button>
+          </div>
+          <div class="empty" v-else><span class="e">🔓</span>输入密文与密钥<br>即可还原原始内容</div>
+        </div>
+
+        <!-- ============ 历史 ============ -->
+        <div class="page" v-else>
+          <div class="card-title">
+            <span>历史记录 {{ total }}</span>
+            <button class="lnk" v-if="items.length" @click="clearAll">清空</button>
+          </div>
+          <div class="card" v-if="items.length">
+            <div class="hrow" v-for="it in items" :key="it.id">
+              <div class="hhead">
+                <span class="hkind" :class="it.kind">{{ it.kind === 'encrypt' ? '加密' : '解密' }}</span>
+                <span class="hlabel">{{ it.label || '未命名' }}</span>
+                <span class="htime">{{ it.time_label }}</span>
+                <span class="icon-btn" @click="delItem(it)">✕</span>
+              </div>
+              <div class="hplain" v-if="it.has_plain">
+                <span class="hk">明文</span>
+                <b>{{ it.plain }}</b>
+                <span class="icon-btn" @click="copy(it.plain, '明文')">⧉</span>
+              </div>
+              <div class="hcipher" @click="copy(it.cipher, '密文')" title="点击复制">
+                <span class="hk">密文</span><span class="hv">{{ it.cipher }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="empty" v-else><span class="e">🗂</span>还没有记录<br>生成或解密后会自动留痕</div>
+          <div class="tip">历史仅存于本机 data/password/password.db，最多保留 {{ info.limits ? info.limits.history_limit : 200 }} 条</div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 查看原值前置：行测验证（30 分钟，全部答对才放行） -->
+  <div class="exam-mask" v-if="exam">
+    <div class="exam-shell">
+      <header class="exam-head">
+        <div class="exam-head-main">
+          <div class="exam-title">查看「{{ examTarget ? examTarget.scene : '密码本' }}」· 行测验证</div>
+          <div class="exam-sub">30 分钟内完成 20 道资料分析（4 组真题）+ 15 道数量关系真题，全部答对才放行</div>
+        </div>
+        <div class="exam-clock" :class="{bad: examLeft <= 300}">{{ examTimeText }}</div>
+        <button class="mini" :disabled="examSubmitting" @click="quitExam">放弃</button>
+      </header>
+
+      <div class="exam-progress-row">
+        <span class="exam-count">已答 {{ answeredCount }} / {{ examTotal }}</span>
+        <div class="exam-progress"><i :style="{width: examPct + '%'}"></i></div>
+        <span class="exam-rule">全对才可获取验证码</span>
+      </div>
+
+      <div class="exam-body" ref="examBody">
+        <template v-for="sec in exam.sections" :key="sec.title">
+          <div class="exam-sec">{{ sec.title }}</div>
+          <div class="exam-group" v-for="g in sec.groups" :key="g.id">
+            <div class="exam-mat-h" v-if="g.paper">
+              <span class="exam-paper">{{ g.paper }}</span>
+              <span class="exam-region" v-if="g.region">{{ g.region }}</span>
+            </div>
+            <div class="exam-material exam-rich" v-if="g.material" v-html="richText(g.material)"></div>
+            <div class="exam-q" v-for="q in g.questions" :key="q.id">
+              <div class="exam-q-stem exam-rich"><b class="exam-no">{{ q._no }}.</b><span v-html="richText(q.stem)"></span></div>
+              <div class="exam-opts">
+                <button type="button" class="exam-opt" v-for="o in q.options" :key="o.key"
+                        :class="examOptClass(q, o.key)" :disabled="!!examResult"
+                        @click="chooseExam(q.id, o.key)">
+                  <span class="exam-opt-k">{{ o.key }}</span>
+                  <span class="exam-opt-t exam-rich" v-html="richText(o.text)"></span>
+                </button>
+              </div>
+              <div class="exam-explain" v-if="examResult && examWrongMap[q.id]">
+                <div class="exam-explain-h">正确答案 <b>{{ examWrongMap[q.id].answer || '—' }}</b>
+                  · 你的答案 <b class="bad">{{ examWrongMap[q.id].your || '未作答' }}</b></div>
+                <div class="exam-rich" v-if="examWrongMap[q.id].explanation" v-html="richText(examWrongMap[q.id].explanation)"></div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <footer class="exam-foot">
+        <div class="exam-foot-tip" v-if="!examResult">答错、漏答或超过 30 分钟都需重新抽题</div>
+        <div class="exam-foot-tip bad" v-else-if="!examResult.passed">
+          {{ examResult.error || examResult.detail || '未通过' }}
+          <span v-if="examResult.recorded">（本次作答已记入答题记录，错题 {{ examResult.recordedWrong }} 道已加入错题本）</span>
+        </div>
+        <button class="mini" v-if="examResult" @click="restartExam">重新抽题</button>
+        <button class="mini solid" v-else :disabled="examSubmitting" @click="submitExam(false)">
+          {{ examSubmitting ? '判卷中…' : '交卷验证' }}
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 查看授权：二次验证码弹窗（点遮罩 / 取消可关闭） -->
+  <div class="modal-mask" v-if="revealFor" @click.self="cancelReveal">
+    <div class="reveal-card modal-card" role="dialog" aria-modal="true">
+      <div class="reveal-h">
+        <div>
+          <div class="reveal-title">查看「{{ revealFor.scene }}」</div>
+          <div class="reveal-sub">6 位验证码已显示在手机工作台 → 密码生成器 → 查看授权</div>
+        </div>
+        <span class="reveal-ttl" :class="{bad: revealTtl <= 0}">{{ revealTtl > 0 ? revealTtl + 's' : '已过期' }}</span>
+      </div>
+      <div class="reveal-row">
+        <input id="reveal-code-input" type="text" v-model="revealCode" inputmode="numeric" maxlength="6"
+               placeholder="输入手机上的 6 位验证码" @keyup.enter="confirmReveal">
+        <button class="mini solid" :disabled="revealBusy || revealCode.length !== 6 || revealTtl <= 0" @click="confirmReveal">
+          {{ revealBusy ? '验证中…' : '确认查看' }}
+        </button>
+      </div>
+      <div class="reveal-err" v-if="revealErr">{{ revealErr }}</div>
+      <div class="reveal-acts">
+        <button class="mini" @click="requestReveal(revealFor, true)">重新获取</button>
+        <button class="mini" @click="cancelReveal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" v-if="toastMsg">{{ toastMsg }}</div>
+</div>
+
+<script src="app.js?v=9"></script>
+</body>
+</html>

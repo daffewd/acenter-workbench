@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>个人智能体</title>
+<link rel="stylesheet" href="/m/theme.css?v=20261113b">
+<link rel="stylesheet" href="/m/agent.css?v=20261113b">
+</head>
+<body class="agent-body">
+
+<header class="a-bar">
+  <button class="a-back" id="btn-back">‹</button>
+  <div class="a-title">助手</div>
+  <button class="a-refresh" id="btn-refresh">↻</button>
+</header>
+
+<div class="a-quick" id="quick">
+  <button data-cmd="remote">控制电脑</button>
+  <button data-cmd="brief">晨报</button>
+  <button data-cmd="sort">整理待办</button>
+  <button data-cmd="review">今日复盘</button>
+</div>
+
+<div class="a-scroll" id="scroll">
+  <section class="a-approvals" id="approvals"></section>
+  <section class="a-msgs" id="msgs">
+    <div class="a-hint">可以问：今天待办、资产体检、健康变化、最新信息、跨境进度。</div>
+  </section>
+</div>
+
+<div class="a-chips" id="chips">
+  <button data-q="今天待办情况怎么样？">今日待办</button>
+  <button data-q="净资产和风险怎么样？">资产</button>
+  <button data-q="最近健康数据有什么变化？">健康</button>
+  <button data-q="跨境案件有什么要处理？">跨境</button>
+</div>
+
+<form class="a-composer" id="form">
+  <input id="input" placeholder="问点什么…" autocomplete="off">
+  <button type="submit" id="btn-send">发送</button>
+</form>
+
+<script src="/m/agent.js?v=20261113b"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+=== 创建 trader ===
+connected, 等待2秒...
+
+=== query_account_status ===
+返回类型: <class 'list'>, 数量: 0
+  空，可能QMT客户端未登录交易端
+
+=== query_account_infos ===
+返回类型: <class 'list'>, 数量: 0
+
+=== 尝试用空account查询 ===
+asset: None
+
+=== 完成 ===

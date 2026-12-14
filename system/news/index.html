@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球舆情新闻看板</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0f172a; --surface:#1e293b; --border:#334155;
+      --text:#f1f5f9; --text2:#94a3b8; --text3:#64748b;
+      --blue:#3b82f6; --purple:#8b5cf6; --red:#ef4444;
+      --cyan:#06b6d4; --green:#10b981; --amber:#f59e0b;
+    }
+    html, body { height:100%; background:var(--bg); color:var(--text); overflow:hidden;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif; }
+    #app { display:flex; flex-direction:column; height:100vh; }
+
+    /* ── Header ── */
+    .header { display:flex; align-items:center; justify-content:space-between;
+      height:54px; padding:0 20px; flex-shrink:0;
+      background:var(--surface); border-bottom:1px solid var(--border); z-index:10; }
+    .brand { display:flex; align-items:center; gap:8px; }
+    .brand-icon { font-size:22px; }
+    .brand-name { font-size:16px; font-weight:700; }
+    .header-right { display:flex; align-items:center; gap:10px; }
+    #search-input { width:200px; padding:6px 12px; border-radius:6px;
+      border:1px solid var(--border); background:var(--bg); color:var(--text);
+      font-size:13px; outline:none; }
+    #search-input::placeholder { color:var(--text3); }
+    #search-input:focus { border-color:var(--blue); }
+    #refresh-btn { padding:6px 16px; border-radius:6px; border:none;
+      background:var(--blue); color:#fff; font-size:13px; cursor:pointer; }
+    #refresh-btn:hover:not(:disabled) { background:#2563eb; }
+    #refresh-btn:disabled { opacity:.6; cursor:default; }
+    #update-time { font-size:12px; color:var(--text3); white-space:nowrap; }
+
+    /* ── Tabs ── */
+    .cat-nav { display:flex; gap:4px; padding:8px 20px; flex-shrink:0;
+      background:var(--surface); border-bottom:1px solid var(--border); z-index:10; }
+    .cat-btn { display:inline-flex; align-items:center; gap:5px;
+      padding:5px 14px; border-radius:20px; border:1px solid transparent;
+      background:transparent; color:var(--text2); font-size:13px; cursor:pointer; transition:all .2s; }
+    .cat-btn:hover { background:var(--border); color:var(--text); }
+    .cat-count { font-size:11px; background:var(--border); border-radius:10px; padding:1px 6px; }
+    .cat-btn.active .cat-count { color:#fff; }
+    .cat-btn[data-cat="all"].active    { background:#1d4ed833;color:#60a5fa;border-color:var(--blue); }
+    .cat-btn[data-cat="intl"].active   { background:#7c3aed33;color:#a78bfa;border-color:var(--purple); }
+    .cat-btn[data-cat="china"].active  { background:#dc262633;color:#f87171;border-color:var(--red); }
+    .cat-btn[data-cat="tech"].active   { background:#0891b233;color:#22d3ee;border-color:var(--cyan); }
+    .cat-btn[data-cat="finance"].active{ background:#05966933;color:#34d399;border-color:var(--green); }
+    .cat-btn[data-cat="sports"].active { background:#d9770633;color:#fbbf24;border-color:var(--amber); }
+
+    /* ── Workspace ── */
+    .workspace { display:flex; flex:1; overflow:hidden; }
+
+    /* ── Globe Area ── */
+    .globe-area { position:relative; flex:1; background:var(--bg); overflow:hidden; }
+    #globe-container { width:100%; height:100%; }
+
+    /* Loading overlay */
+    .map-overlay { position:absolute; inset:0; z-index:20;
+      background:rgba(15,23,42,.8); display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:12px; color:var(--text2); font-size:14px; }
+    .map-overlay.hidden { display:none; }
+    .spinner { width:32px; height:32px; border-radius:50%;
+      border:3px solid var(--border); border-top-color:var(--blue);
+      animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Country filter banner */
+    #country-banner {
+      position:absolute; top:12px; left:50%; transform:translateX(-50%);
+      z-index:30; background:rgba(30,41,59,.95); border:1px solid var(--blue);
+      border-radius:8px; padding:8px 14px; display:flex; align-items:center; gap:10px;
+      font-size:13px; color:var(--text); backdrop-filter:blur(4px);
+    }
+    #country-banner.hidden { display:none; }
+    #country-banner .country-name { font-weight:600; color:#60a5fa; }
+    #country-banner .clear-btn {
+      padding:3px 10px; border-radius:6px; border:none;
+      background:var(--border); color:var(--text2); font-size:12px; cursor:pointer; }
+    #country-banner .clear-btn:hover { background:#475569; color:var(--text); }
+
+    /* Selected news popup (bottom-left of globe) */
+    #news-popup {
+      position:absolute; bottom:20px; left:20px; z-index:30;
+      background:rgba(30,41,59,.96); border:1px solid var(--border);
+      border-radius:10px; padding:14px 16px; width:320px;
+      backdrop-filter:blur(8px); box-shadow:0 8px 32px rgba(0,0,0,.5);
+    }
+    #news-popup.hidden { display:none; }
+    #news-popup .popup-close {
+      position:absolute; top:8px; right:10px; cursor:pointer;
+      color:var(--text3); font-size:16px; line-height:1; }
+    #news-popup .popup-close:hover { color:var(--text); }
+    #news-popup .popup-tag { display:inline-block; font-size:10px; font-weight:600;
+      padding:2px 6px; border-radius:4px; margin-bottom:8px; }
+    #news-popup .popup-title { font-size:14px; font-weight:600; line-height:1.5;
+      color:var(--text); margin-bottom:10px; }
+    #news-popup .popup-title a { color:#60a5fa; text-decoration:none; }
+    #news-popup .popup-title a:hover { text-decoration:underline; }
+    #news-popup .popup-meta { display:flex; flex-wrap:wrap; gap:5px; }
+    #news-popup .popup-meta span { font-size:11px; color:var(--text2);
+      background:var(--bg); border-radius:4px; padding:2px 6px; }
+    #news-popup .popup-link { display:inline-block; margin-top:10px;
+      font-size:12px; color:var(--blue); text-decoration:none; }
+    #news-popup .popup-link:hover { text-decoration:underline; }
+
+    /* Mock badge */
+    .mock-badge { position:absolute; bottom:12px; right:12px; z-index:30;
+      background:rgba(245,158,11,.12); border:1px solid var(--amber);
+      color:#fbbf24; font-size:12px; padding:4px 10px; border-radius:6px; }
+    .mock-badge.hidden { display:none; }
+
+    /* ── News Panel ── */
+    .news-panel { width:360px; display:flex; flex-direction:column; flex-shrink:0;
+      background:var(--surface); border-left:1px solid var(--border); }
+    .panel-header { display:flex; justify-content:space-between; align-items:center;
+      padding:12px 16px; border-bottom:1px solid var(--border);
+      font-size:14px; font-weight:600; flex-shrink:0; }
+    .panel-count { font-size:12px; font-weight:400; color:var(--text3); }
+    .panel-scroll { flex:1; overflow-y:auto;
+      scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+
+    /* News items */
+    .news-item { padding:12px 16px; border-bottom:1px solid #0f172a; cursor:pointer; transition:background .15s; }
+    .news-item:hover { background:rgba(255,255,255,.03); }
+    .news-item.active { background:#1e3a5f; border-left:3px solid var(--blue); padding-left:13px; }
+    .ni-tag { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; margin-bottom:6px; }
+    .t-intl    { background:#8b5cf620;color:#a78bfa; }
+    .t-china   { background:#ef444420;color:#f87171; }
+    .t-tech    { background:#06b6d420;color:#22d3ee; }
+    .t-finance { background:#10b98120;color:#34d399; }
+    .t-sports  { background:#f59e0b20;color:#fbbf24; }
+    .t-all     { background:#3b82f620;color:#60a5fa; }
+    .ni-title  { font-size:13px; font-weight:500; line-height:1.5; color:#e2e8f0; margin-bottom:6px; }
+    .news-item.active .ni-title { color:#fff; }
+    .ni-meta   { display:flex; flex-wrap:wrap; gap:3px; font-size:11px; color:var(--text3); margin-bottom:4px; }
+    .ni-sep    { color:var(--border); }
+    .ni-link   { font-size:11px; color:var(--blue); text-decoration:none; }
+    .ni-link:hover { text-decoration:underline; }
+    .news-empty { padding:40px 16px; text-align:center; color:var(--text3); font-size:13px; }
+
+    /* ── Quota Tab ── */
+    .cat-btn[data-cat="quota"].active { background:#1e293b;color:#60a5fa;border-color:var(--blue); }
+
+    /* ── Quota Panel ── */
+    #quota-panel { flex:1; overflow-y:auto; padding:14px 16px;
+      scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+    #quota-panel.hidden { display:none; }
+    .qcard { background:var(--bg); border:1px solid var(--border); border-radius:8px;
+      padding:14px 16px; margin-bottom:12px; }
+    .qcard-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .qcard-name { font-size:13px; font-weight:600; color:var(--text); }
+    .qcard-badge { font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600; }
+    .qbadge-ok     { background:#10b98120; color:#34d399; }
+    .qbadge-warn   { background:#f59e0b20; color:#fbbf24; }
+    .qbadge-danger { background:#ef444420; color:#f87171; }
+    .qbadge-free   { background:#3b82f620; color:#60a5fa; }
+    .qbar-wrap { background:var(--border); border-radius:4px; height:6px; margin-bottom:8px; overflow:hidden; }
+    .qbar { height:6px; border-radius:4px; transition:width .4s; }
+    .qbar-ok     { background:#10b981; }
+    .qbar-warn   { background:#f59e0b; }
+    .qbar-danger { background:#ef4444; }
+    .qnums { display:flex; justify-content:space-between; font-size:11px; color:var(--text3); }
+    .qnums strong { color:var(--text2); }
+    .qnote { font-size:12px; color:var(--text3); margin-top:4px; }
+    .quota-refresh { display:block; width:100%; margin-top:4px; padding:7px; border-radius:6px;
+      border:1px solid var(--border); background:transparent; color:var(--text2);
+      font-size:12px; cursor:pointer; }
+    .quota-refresh:hover { background:var(--border); color:var(--text); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon">🌐</span>
+        <span class="brand-name">全球舆情新闻看板</span>
+      </div>
+      <div class="header-right">
+        <input id="search-input" type="text" placeholder="搜索标题或地区…" />
+        <button id="refresh-btn">刷新</button>
+        <span id="update-time"></span>
+      </div>
+    </header>
+
+    <nav class="cat-nav" id="cat-nav">
+      <button class="cat-btn active" data-cat="all">全部 <span class="cat-count" id="cnt-all">0</span></button>
+      <button class="cat-btn" data-cat="intl">国际 <span class="cat-count" id="cnt-intl">0</span></button>
+      <button class="cat-btn" data-cat="china">国内 <span class="cat-count" id="cnt-china">0</span></button>
+      <button class="cat-btn" data-cat="tech">科技 <span class="cat-count" id="cnt-tech">0</span></button>
+      <button class="cat-btn" data-cat="finance">财经 <span class="cat-count" id="cnt-finance">0</span></button>
+      <button class="cat-btn" data-cat="sports">娱乐/体育 <span class="cat-count" id="cnt-sports">0</span></button>
+      <button class="cat-btn" data-cat="quota" id="quota-tab" style="margin-left:auto">🔑 API限额</button>
+    </nav>
+
+    <div class="workspace">
+      <div class="globe-area">
+        <div id="globe-container"></div>
+
+        <!-- 加载遮罩 -->
+        <div class="map-overlay" id="loading">
+          <div class="spinner"></div>
+          <span>正在初始化地球…</span>
+        </div>
+
+        <!-- 国家筛选横幅 -->
+        <div id="country-banner" class="hidden">
+          <span>📍</span>
+          <span class="country-name" id="banner-country"></span>
+          <span id="banner-count" style="color:var(--text2);font-size:12px"></span>
+          <button class="clear-btn" id="clear-country">清除筛选</button>
+        </div>
+
+        <!-- 新闻点击详情弹窗 -->
+        <div id="news-popup" class="hidden">
+          <span class="popup-close" id="popup-close">✕</span>
+          <span class="popup-tag" id="popup-tag"></span>
+          <div class="popup-title" id="popup-title"></div>
+          <div class="popup-meta" id="popup-meta"></div>
+          <a class="popup-link hidden" id="popup-link" target="_blank">查看原文 →</a>
+        </div>
+
+        <div class="mock-badge hidden" id="mock-badge">⚠ 演示数据</div>
+      </div>
+
+      <aside class="news-panel">
+        <div class="panel-header">
+          <span id="panel-label">全部</span>
+          <span class="panel-count" id="panel-count">0 条</span>
+        </div>
+        <div class="panel-scroll" id="news-list"></div>
+        <div id="quota-panel" class="hidden"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Globe.gl via CDN (includes Three.js) -->
+  <script src="https://unpkg.com/globe.gl@2.27.3/dist/globe.gl.min.js"></script>
+  <script>
+  // ─── Mock 数据 ────────────────────────────────────────────────────────────
+  function ago(h) { return new Date(Date.now() - h * 3600000).toISOString(); }
+
+  const MOCK = [
+    { title:'G7峰会在意大利召开，讨论全球AI治理框架与气候变化',         source:'reuters.com',        time:ago(1),   country:'意大利',   coords:[41.87,12.57],   cat:'intl',    url:'#' },
+    { title:'俄乌前线局势升级，乌军无人机突袭莫斯科郊区',               source:'bbc.com',            time:ago(2),   country:'俄罗斯',   coords:[55.75,37.62],   cat:'intl',    url:'#' },
+    { title:'以色列与哈马斯停火谈判取得进展，卡塔尔居中调停',           source:'aljazeera.com',      time:ago(3),   country:'以色列',   coords:[31.77,35.22],   cat:'intl',    url:'#' },
+    { title:'英国首相访问华盛顿，英美宣布深化防务合作协议',             source:'guardian.com',       time:ago(4),   country:'英国',     coords:[51.51,-0.13],   cat:'intl',    url:'#' },
+    { title:'印度北部大规模洪灾已致超200人死亡，紧急救援持续',          source:'hindustantimes.com', time:ago(5),   country:'印度',     coords:[20.59,78.96],   cat:'intl',    url:'#' },
+    { title:'国家发改委：加快推进新型基础设施建设，促进AI产业集群发展', source:'xinhua.net',         time:ago(1.5), country:'北京',     coords:[39.90,116.40],  cat:'china',   url:'#' },
+    { title:'上海自贸区扩大对外开放，外资企业享受更多优惠政策',         source:'people.cn',          time:ago(2.5), country:'上海',     coords:[31.23,121.47],  cat:'china',   url:'#' },
+    { title:'深圳发布低空经济发展规划，eVTOL商业化运营提速',           source:'jrj.com.cn',         time:ago(6),   country:'深圳',     coords:[22.54,114.05],  cat:'china',   url:'#' },
+    { title:'华为发布全新旗舰芯片，性能对标国际一流水准',               source:'36kr.com',           time:ago(8),   country:'中国',     coords:[30.57,104.07],  cat:'china',   url:'#' },
+    { title:'OpenAI 发布 GPT-5，推理能力大幅提升，支持多模态工具调用', source:'techcrunch.com',     time:ago(0.5), country:'美国',     coords:[37.77,-122.42], cat:'tech',    url:'#' },
+    { title:'NVIDIA Blackwell Ultra GPU 正式发货，数据中心订单爆满',   source:'theverge.com',       time:ago(3),   country:'美国',     coords:[37.09,-95.71],  cat:'tech',    url:'#' },
+    { title:'欧洲议会通过《AI法案》，全球首个综合性AI法规正式生效',     source:'euronews.com',       time:ago(5),   country:'比利时',   coords:[50.85,4.35],    cat:'tech',    url:'#' },
+    { title:'SpaceX 星舰第六次试飞成功，助推器精准回收入塔',           source:'space.com',          time:ago(7),   country:'美国',     coords:[28.57,-80.65],  cat:'tech',    url:'#' },
+    { title:'三星 HBM4 内存正式量产，AI芯片算力瓶颈有望缓解',          source:'koreatimes.co.kr',   time:ago(9),   country:'韩国',     coords:[37.57,126.98],  cat:'tech',    url:'#' },
+    { title:'美联储维持利率不变，官员对年内降息持谨慎态度',             source:'bloomberg.com',      time:ago(2),   country:'美国',     coords:[38.90,-77.04],  cat:'finance', url:'#' },
+    { title:'日本央行超预期加息 25bp，日元兑美元大幅升值',             source:'nikkei.com',         time:ago(4),   country:'日本',     coords:[35.68,139.69],  cat:'finance', url:'#' },
+    { title:'OPEC+ 同意增产，国际油价回落至 75 美元区间',              source:'arabnews.com',       time:ago(6),   country:'沙特阿拉伯', coords:[23.89,45.08], cat:'finance', url:'#' },
+    { title:'2026 FIFA 世界杯北美赛区开幕，梅西最后一届引发全球关注',  source:'espn.com',           time:ago(1),   country:'美国',     coords:[40.71,-74.01],  cat:'sports',  url:'#' },
+    { title:'郑钦文晋级法国公开赛女单四强，中国选手创大满贯历史',       source:'tennis.com',         time:ago(3),   country:'法国',     coords:[48.86,2.35],    cat:'sports',  url:'#' },
+    { title:'好莱坞大片《阿凡达3》全球票房突破 20 亿美元',             source:'variety.com',        time:ago(5),   country:'美国',     coords:[34.05,-118.24], cat:'sports',  url:'#' },
+  ];
+
+  // ─── 常量 ─────────────────────────────────────────────────────────────────
+  const CAT_COLOR = { all:'#3b82f6', intl:'#8b5cf6', china:'#ef4444', tech:'#06b6d4', finance:'#10b981', sports:'#f59e0b' };
+  const CAT_LABEL = { all:'全部', intl:'国际', china:'国内', tech:'科技', finance:'财经', sports:'娱乐/体育' };
+
+  // GeoJSON ADMIN 名称 → 我们的 country 字段关键词
+  const GEO_TO_CN = {
+    'China':                    ['中国','北京','上海','深圳','广州','成都'],
+    'United States of America': ['美国'],
+    'Russia':                   ['俄罗斯'],
+    'United Kingdom':           ['英国'],
+    'France':                   ['法国'],
+    'Germany':                  ['德国'],
+    'Japan':                    ['日本'],
+    'India':                    ['印度'],
+    'Israel':                   ['以色列'],
+    'Italy':                    ['意大利'],
+    'Saudi Arabia':             ['沙特阿拉伯'],
+    'South Korea':              ['韩国'],
+    'Belgium':                  ['比利时'],
+    'Ukraine':                  ['乌克兰'],
+    'Brazil':                   ['巴西'],
+    'Australia':                ['澳大利亚'],
+    'Canada':                   ['加拿大'],
+    'Spain':                    ['西班牙'],
+  };
+
+  const COUNTRY_COORDS = {
+    'United States':[37.09,-95.71], 'China':[35.86,104.19], 'United Kingdom':[55.38,-3.44],
+    'Germany':[51.17,10.45], 'France':[46.23,2.21], 'Japan':[36.20,138.25],
+    'Russia':[61.52,105.31], 'India':[20.59,78.96], 'Brazil':[-14.24,-51.93],
+    'Australia':[-25.27,133.78], 'Canada':[56.13,-106.35], 'South Korea':[35.91,127.77],
+    'Italy':[41.87,12.57], 'Spain':[40.46,-3.75], 'Israel':[31.77,35.22],
+    'Ukraine':[48.38,31.17], 'Belgium':[50.85,4.35], 'Saudi Arabia':[23.89,45.08],
+  };
+
+  // ─── 状态 ─────────────────────────────────────────────────────────────────
+  let allNews = [], filtered = [], activeCat = 'all', selected = null;
+  let selectedCountry = null, hoveredCountry = null, countryFeatures = [];
+  let globe;
+
+  // ─── Globe 初始化 ─────────────────────────────────────────────────────────
+  function initGlobe() {
+    const container = document.getElementById('globe-container');
+
+    globe = Globe({ animateIn: true })
+      .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+      .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
+      .atmosphereColor('#3b82f680')
+      .atmosphereAltitude(0.18)
+      .width(container.clientWidth)
+      .height(container.clientHeight)
+      (container);
+
+    // 自动旋转
+    globe.controls().autoRotate = true;
+    globe.controls().autoRotateSpeed = 0.35;
+    globe.controls().enableZoom = true;
+
+    // 用户操作时停止旋转，3秒后恢复
+    let timer;
+    globe.controls().addEventListener('start', () => {
+      globe.controls().autoRotate = false;
+      clearTimeout(timer);
+    });
+    globe.controls().addEventListener('end', () => {
+      timer = setTimeout(() => { globe.controls().autoRotate = true; }, 3000);
+    });
+
+    // 响应式尺寸
+    new ResizeObserver(() => {
+      globe.width(container.clientWidth).height(container.clientHeight);
+    }).observe(container);
+
+    // 异步加载国家边界（可选，失败不影响主功能）
+    fetch('https://raw.githubusercontent.com/vasturiano/globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson')
+      .then(r => r.json())
+      .then(data => {
+        countryFeatures = data.features;
+        globe
+          .polygonsData(countryFeatures)
+          .polygonCapColor(f => {
+              if (selectedCountry === f.properties.ADMIN) return 'rgba(59,130,246,0.28)';
+              if (hoveredCountry  === f.properties.ADMIN) return 'rgba(148,163,184,0.20)';
+              return 'rgba(255,255,255,0.03)';
+            })
+          .polygonSideColor(() => 'rgba(200,200,200,0.02)')
+          .polygonStrokeColor(f =>
+              hoveredCountry === f.properties.ADMIN ? '#94a3b8cc' : '#33415560')
+          .polygonAltitude(f => {
+              if (selectedCountry === f.properties.ADMIN) return 0.015;
+              if (hoveredCountry  === f.properties.ADMIN) return 0.007;
+              return 0.001;
+            })
+          .polygonLabel(f => `<div style="
+              background:#1e293b;padding:7px 12px;border-radius:7px;
+              color:#f1f5f9;font-size:12px;border:1px solid #334155;
+              pointer-events:none">
+            <b>${f.properties.NAME_ZH || f.properties.ADMIN}</b>
+            <div style="color:#94a3b8;margin-top:3px;font-size:11px">点击查看该国新闻</div>
+          </div>`)
+          .onPolygonClick(f => onCountryClick(f.properties.ADMIN))
+          .onPolygonHover(f => {
+            hoveredCountry = f ? f.properties.ADMIN : null;
+            refreshPolygons();
+          });
+      })
+      .catch(() => console.warn('国家边界数据加载失败，国家点击功能不可用'));
+  }
+
+  // ─── 更新地球上的新闻点 ───────────────────────────────────────────────────
+  function updateGlobePoints() {
+    if (!globe) return;
+    globe
+      .pointsData(filtered)
+      .pointLat(d => d.coords[0])
+      .pointLng(d => d.coords[1])
+      .pointColor(d => {
+        const base = CAT_COLOR[d.cat] || CAT_COLOR.all;
+        return selected?.title === d.title ? '#ffffff' : base;
+      })
+      .pointRadius(d => selected?.title === d.title ? 0.8 : 0.4)
+      .pointAltitude(d => selected?.title === d.title ? 0.06 : 0.015)
+      .pointResolution(8)
+      .pointLabel(d => `<div style="
+          background:#1e293b;padding:8px 12px;border-radius:8px;
+          color:#f1f5f9;font-size:12px;border:1px solid #334155;
+          max-width:260px;pointer-events:none">
+        <div style="font-weight:600;line-height:1.4;margin-bottom:4px">${d.title}</div>
+        <div style="color:#94a3b8">📍 ${d.country} &nbsp;·&nbsp; 📰 ${d.source}</div>
+      </div>`)
+      .onPointClick(d => selectItem(d, true));
+  }
+
+  // ─── 刷新国家多边形颜色 ───────────────────────────────────────────────────
+  function refreshPolygons() {
+    if (!globe || !countryFeatures.length) return;
+    globe
+      .polygonCapColor(f => {
+        if (selectedCountry === f.properties.ADMIN) return 'rgba(59,130,246,0.28)';
+        if (hoveredCountry  === f.properties.ADMIN) return 'rgba(148,163,184,0.20)';
+        return 'rgba(255,255,255,0.03)';
+      })
+      .polygonStrokeColor(f =>
+        hoveredCountry === f.properties.ADMIN ? '#94a3b8cc' : '#33415560')
+      .polygonAltitude(f => {
+        if (selectedCountry === f.properties.ADMIN) return 0.015;
+        if (hoveredCountry  === f.properties.ADMIN) return 0.007;
+        return 0.001;
+      });
+  }
+
+  // ─── 国家点击 ─────────────────────────────────────────────────────────────
+  function onCountryClick(adminName) {
+    selectedCountry = adminName;
+    const keywords = GEO_TO_CN[adminName] || [adminName];
+    const countryNews = allNews.filter(n => keywords.some(k => (n.country || '').includes(k)));
+
+    // 显示横幅
+    const banner = document.getElementById('country-banner');
+    document.getElementById('banner-country').textContent = adminName;
+    document.getElementById('banner-count').textContent = `共 ${countryNews.length} 条新闻`;
+    banner.classList.remove('hidden');
+
+    // 临时替换 filtered 为该国新闻
+    filtered = countryNews;
+    renderList();
+    updateGlobePoints();
+    refreshPolygons();
+
+    // 飞到该国
+    if (countryNews.length > 0 && countryNews[0].coords) {
+      globe.pointOfView({ lat: countryNews[0].coords[0], lng: countryNews[0].coords[1], altitude: 1.5 }, 1000);
+    }
+  }
+
+  function clearCountryFilter() {
+    selectedCountry = null;
+    document.getElementById('country-banner').classList.add('hidden');
+    refreshPolygons();
+    applyFilter();
+    updateGlobePoints();
+    renderList();
+  }
+
+  // ─── 新闻点击弹窗 ─────────────────────────────────────────────────────────
+  function showPopup(item) {
+    const popup = document.getElementById('news-popup');
+    const tagEl = document.getElementById('popup-tag');
+    tagEl.textContent = CAT_LABEL[item.cat] || '综合';
+    tagEl.className = 'popup-tag t-' + (item.cat || 'all');
+
+    const titleEl = document.getElementById('popup-title');
+    if (item.url && item.url !== '#') {
+      titleEl.innerHTML = `<a href="${item.url}" target="_blank">${item.title}</a>`;
+    } else {
+      titleEl.textContent = item.title;
+    }
+
+    document.getElementById('popup-meta').innerHTML =
+      `<span>📰 ${item.source||''}</span><span>📍 ${item.country||''}</span><span>🕐 ${fmtTime(item.time)}</span>`;
+
+    const linkEl = document.getElementById('popup-link');
+    if (item.url && item.url !== '#') {
+      linkEl.href = item.url;
+      linkEl.classList.remove('hidden');
+    } else {
+      linkEl.classList.add('hidden');
+    }
+    popup.classList.remove('hidden');
+  }
+
+  // ─── 列表渲染 ─────────────────────────────────────────────────────────────
+  function renderList() {
+    document.getElementById('panel-label').textContent = CAT_LABEL[activeCat] || '全部';
+    document.getElementById('panel-count').textContent = filtered.length + ' 条';
+    const el = document.getElementById('news-list');
+    if (!filtered.length) {
+      el.innerHTML = '<div class="news-empty">暂无新闻数据</div>';
+      return;
+    }
+    el.innerHTML = filtered.map((item, i) => `
+      <div class="news-item${selected?.title===item.title?' active':''}" data-i="${i}">
+        <span class="ni-tag t-${item.cat||'all'}">${CAT_LABEL[item.cat]||'综合'}</span>
+        <div class="ni-title">${item.title}</div>
+        <div class="ni-meta">
+          <span>${item.source||''}</span><span class="ni-sep">·</span>
+          <span>${item.country||''}</span><span class="ni-sep">·</span>
+          <span>${fmtTime(item.time)}</span>
+        </div>
+        ${item.url&&item.url!=='#'?`<a class="ni-link" href="${item.url}" target="_blank">查看原文 →</a>`:''}
+      </div>`).join('');
+    el.querySelectorAll('.news-item').forEach(node =>
+      node.addEventListener('click', e => {
+        if (e.target.classList.contains('ni-link')) return;
+        selectItem(filtered[+node.dataset.i], false);
+      })
+    );
+  }
+
+  function updateCounts() {
+    ['all','intl','china','tech','finance','sports'].forEach(k => {
+      const el = document.getElementById('cnt-'+k);
+      if (el) el.textContent = k==='all' ? allNews.length : allNews.filter(n=>n.cat===k).length;
+    });
+  }
+
+  function applyFilter() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    filtered = allNews.filter(n => {
+      const catOk = activeCat==='all' || n.cat===activeCat;
+      const qOk   = !q || n.title.toLowerCase().includes(q) || (n.country||'').toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+  }
+
+  function selectItem(item, flyTo = false) {
+    selected = item;
+    if (flyTo && item.coords && globe) {
+      globe.pointOfView({ lat: item.coords[0], lng: item.coords[1], altitude: 1.8 }, 800);
+    }
+    showPopup(item);
+    updateGlobePoints();
+    renderList();
+    const active = document.querySelector('.news-item.active');
+    if (active) active.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  function fmtTime(s) {
+    if (!s) return '';
+    try { return new Date(s).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+    catch { return s; }
+  }
+
+  // ─── 数据获取 ─────────────────────────────────────────────────────────────
+  function parseGdeltDate(s) {
+    if (!s) return new Date().toISOString();
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+    return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`).toISOString() : s;
+  }
+
+  // ─── 本地缓存（1小时 TTL，避免浪费免费配额）────────────────────────────
+  const CACHE_TTL = 60 * 60 * 1000;
+  function getCached(key) {
+    try {
+      const item = localStorage.getItem(key);
+      if (!item) return null;
+      const { ts, data } = JSON.parse(item);
+      if (Date.now() - ts < CACHE_TTL) return data;
+      localStorage.removeItem(key);
+    } catch {}
+    return null;
+  }
+  function setCache(key, data) {
+    try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch {}
+  }
+
+  // ─── GDELT（无限制，不缓存）──────────────────────────────────────────────
+  async function fetchGdelt() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch('/api/news', { signal: ctrl.signal });
+      clearTimeout(timer);
+      const data = await res.json();
+      return (data.articles || []).map(a => ({
+        title: a.title, url: a.url, source: a.domain,
+        time: parseGdeltDate(a.seendate),
+        country: a.sourcecountry,
+        coords: COUNTRY_COORDS[a.sourcecountry] || null,
+        cat: 'intl', apiSource: 'gdelt',
+      })).filter(a => a.title && a.coords);
+    } catch { return []; } finally { clearTimeout(timer); }
+  }
+
+  // ─── GNews（日限100次，优先读缓存）───────────────────────────────────────
+  async function fetchGNewsApi(forceRefresh) {
+    const key = 'cache_gnews';
+    if (!forceRefresh) { const c = getCached(key); if (c) return c; }
+    try {
+      const res = await fetch('/api/gnews');
+      if (res.status === 429) return getCached(key) || [];
+      if (!res.ok) return getCached(key) || [];
+      const data = await res.json();
+      if (data.error) return getCached(key) || [];
+      const articles = (data.articles || []).map(a => ({
+        title: a.title, url: a.url, source: a.source?.name || '',
+        time: a.publishedAt, country: '', coords: null,
+        cat: 'intl', apiSource: 'gnews',
+      })).filter(a => a.title);
+      setCache(key, articles);
+      return articles;
+    } catch { return getCached(key) || []; }
+  }
+
+  // ─── TheNewsAPI（日限100次，优先读缓存）──────────────────────────────────
+  async function fetchTheNewsApiData(forceRefresh) {
+    const key = 'cache_thenewsapi';
+    if (!forceRefresh) { const c = getCached(key); if (c) return c; }
+    const catMap = { tech:'tech', technology:'tech', business:'finance',
+                     finance:'finance', sports:'sports', entertainment:'sports' };
+    try {
+      const res = await fetch('/api/thenewsapi');
+      if (res.status === 429) return getCached(key) || [];
+      if (!res.ok) return getCached(key) || [];
+      const data = await res.json();
+      if (data.error) return getCached(key) || [];
+      const articles = (data.data || []).map(a => ({
+        title: a.title, url: a.url, source: a.source || '',
+        time: a.published_at, country: '', coords: null,
+        cat: catMap[(a.categories || [])[0]] || 'intl',
+        apiSource: 'thenewsapi',
+      })).filter(a => a.title);
+      setCache(key, articles);
+      return articles;
+    } catch { return getCached(key) || []; }
+  }
+
+  async function fetchNews(forceRefresh = false) {
+    const btn = document.getElementById('refresh-btn');
+    btn.disabled = true;
+
+    const [gdeltRes, gnewsRes, thenewsRes] = await Promise.allSettled([
+      fetchGdelt(),
+      fetchGNewsApi(forceRefresh),
+      fetchTheNewsApiData(forceRefresh),
+    ]);
+
+    const gdeltArticles  = gdeltRes.status  === 'fulfilled' ? gdeltRes.value  : [];
+    const gnewsArticles  = gnewsRes.status  === 'fulfilled' ? gnewsRes.value  : [];
+    const thenewsArticles = thenewsRes.status === 'fulfilled' ? thenewsRes.value : [];
+
+    // 去重（按 url）
+    const seen = new Set();
+    const realArticles = [...gdeltArticles, ...gnewsArticles, ...thenewsArticles].filter(a => {
+      if (!a.url || a.url === '#' || seen.has(a.url)) return a.url === '#';
+      seen.add(a.url); return true;
+    });
+
+    const useMock = realArticles.length === 0;
+    if (useMock) {
+      allNews = [...MOCK];
+    } else {
+      const realCats = new Set(realArticles.map(a => a.cat));
+      allNews = [...realArticles, ...MOCK.filter(n => !realCats.has(n.cat))];
+    }
+
+    document.getElementById('mock-badge').classList.toggle('hidden', !useMock);
+    document.getElementById('update-time').textContent =
+      new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    updateCounts();
+    applyFilter();
+    updateGlobePoints();
+    renderList();
+    btn.disabled = false;
+  }
+
+  // ─── API 配额面板 ─────────────────────────────────────────────────────────
+  async function loadQuotaPanel() {
+    const panel = document.getElementById('quota-panel');
+    panel.innerHTML = '<div style="padding:20px;color:var(--text3);font-size:13px">加载中…</div>';
+    try {
+      const res = await fetch('/api/quota');
+      const data = await res.json();
+      renderQuotaPanel(data);
+    } catch {
+      panel.innerHTML = '<div style="padding:20px;color:var(--text3);font-size:13px">配额信息获取失败，请确认服务器已启动</div>';
+    }
+  }
+
+  function renderQuotaPanel(data) {
+    const APIS = [
+      { key:'gnews',       label:'GNews',       url:'https://gnews.io',              color:'#06b6d4' },
+      { key:'thenewsapi',  label:'TheNewsAPI',  url:'https://www.thenewsapi.com',    color:'#10b981' },
+      { key:'gdelt',       label:'GDELT',       url:'https://gdeltproject.org',      color:'#8b5cf6' },
+    ];
+    const html = APIS.map(api => {
+      const d = data[api.key];
+      if (!d) return '';
+      if (d.note) {
+        return `<div class="qcard">
+          <div class="qcard-head">
+            <span class="qcard-name" style="color:${api.color}">${api.label}</span>
+            <span class="qcard-badge qbadge-free">无限制</span>
+          </div>
+          <div class="qnote">${d.note}</div>
+        </div>`;
+      }
+      const pct = Math.min(100, Math.round(d.used / d.limit * 100));
+      const level = pct >= 90 ? 'danger' : pct >= 60 ? 'warn' : 'ok';
+      const labelMap = { ok:'正常', warn:'注意', danger:'紧张' };
+      return `<div class="qcard">
+        <div class="qcard-head">
+          <span class="qcard-name" style="color:${api.color}">${api.label}</span>
+          <span class="qcard-badge qbadge-${level}">${labelMap[level]}</span>
+        </div>
+        <div class="qbar-wrap"><div class="qbar qbar-${level}" style="width:${pct}%"></div></div>
+        <div class="qnums">
+          <span>今日已用 <strong>${d.used}</strong> 次</span>
+          <span>剩余 <strong>${d.remaining}</strong> / ${d.limit}</span>
+        </div>
+        <div class="qnote" style="margin-top:6px">日期: ${d.date}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('quota-panel').innerHTML =
+      html + `<button class="quota-refresh" onclick="loadQuotaPanel()">↻ 刷新配额状态</button>`;
+  }
+
+  // ─── 初始化入口 ───────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    // 先初始化地球，再隐藏 loading
+    initGlobe();
+    setTimeout(() => document.getElementById('loading').classList.add('hidden'), 1200);
+
+    // 分类 Tab
+    document.getElementById('cat-nav').addEventListener('click', e => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (btn.dataset.cat === 'quota') {
+        document.getElementById('news-list').classList.add('hidden');
+        document.getElementById('quota-panel').classList.remove('hidden');
+        document.getElementById('panel-label').textContent = 'API 配额';
+        document.getElementById('panel-count').textContent = '';
+        loadQuotaPanel();
+        return;
+      }
+
+      // 恢复新闻列表
+      document.getElementById('quota-panel').classList.add('hidden');
+      document.getElementById('news-list').classList.remove('hidden');
+
+      activeCat = btn.dataset.cat;
+      selected = null;
+      selectedCountry = null;
+      document.getElementById('country-banner').classList.add('hidden');
+      document.getElementById('news-popup').classList.add('hidden');
+      refreshPolygons();
+      applyFilter(); updateGlobePoints(); renderList();
+    });
+
+    // 搜索
+    document.getElementById('search-input').addEventListener('input', () => {
+      selected = null;
+      document.getElementById('news-popup').classList.add('hidden');
+      applyFilter(); updateGlobePoints(); renderList();
+    });
+
+    // 刷新
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+      selected = null;
+      selectedCountry = null;
+      document.getElementById('country-banner').classList.add('hidden');
+      document.getElementById('news-popup').classList.add('hidden');
+      fetchNews(true);
+    });
+
+    // 清除国家筛选
+    document.getElementById('clear-country').addEventListener('click', clearCountryFilter);
+
+    // 关闭弹窗
+    document.getElementById('popup-close').addEventListener('click', () => {
+      document.getElementById('news-popup').classList.add('hidden');
+      selected = null;
+      updateGlobePoints();
+      renderList();
+    });
+
+    fetchNews();
+  });
+  </script>
+</body>
+</html>

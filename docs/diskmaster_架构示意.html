@@ -1,0 +1,80 @@
+<html style="margin:0;padding:0;">
+<div style="background-color:transparent;box-sizing:border-box;font-family:'Roboto','PingFang SC','Segoe UI',Arial,sans-serif;color:#1A1B1C;--accent:#8BC8EA;">
+  <!-- 标题 -->
+  <div style="font-size:15px;font-weight:600;color:#1A1B1C;margin:4px 0 12px;">磁盘管理大师（DiskMaster）功能架构 · v0.2</div>
+
+  <!-- 层1：工作台接入 -->
+  <div style="border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;background:linear-gradient(135deg,rgba(139,200,234,0.12),rgba(139,200,234,0.28));padding:12px 14px;box-sizing:border-box;">
+    <div style="font-size:12px;font-weight:600;color:#1A1B1C;margin-bottom:8px;">工作台 · :58990（接入层）</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="flex:1 1 150px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;color:#6B7280;">桌面卡片 · 空间使用展示</div>
+        <div style="font-size:12px;color:#1A1B1C;margin-top:2px;">可用 · 已用 · 使用率 · 可清理<br/>各盘使用率进度条（不加评分）</div>
+      </div>
+      <div style="flex:1 1 150px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;color:#6B7280;">空间告警 Toast</div>
+        <div style="font-size:12px;color:#1A1B1C;margin-top:2px;">overview alerts → postMessage<br/>workbench:toast → Dock 浮层提醒</div>
+      </div>
+      <div style="flex:1 1 150px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;color:#6B7280;">Dock 打开</div>
+        <div style="font-size:12px;color:#1A1B1C;margin-top:2px;">apps.json 注册 · iframe 承载<br/>独立端口 :58012</div>
+      </div>
+      <div style="flex:1 1 150px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;color:#6B7280;">数据边界</div>
+        <div style="font-size:12px;color:#1A1B1C;margin-top:2px;">工作台只读 data/diskmaster<br/>聚合可清理估算（只读连接）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 箭头 -->
+  <div style="text-align:center;padding:2px 0;color:#8BC8EA;font-size:14px;">▼</div>
+
+  <!-- 层2：独立服务 -->
+  <div style="border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;background:linear-gradient(135deg,rgba(139,200,234,0.08),rgba(139,200,234,0.2));padding:12px 14px;box-sizing:border-box;">
+    <div style="font-size:12px;font-weight:600;color:#1A1B1C;margin-bottom:8px;">磁盘管理大师独立服务 · system/diskmaster · :58012（后端引擎）</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <div style="flex:1 1 120px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">① 总览与趋势</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">盘符容量 · 使用率预警<br/>健康评分 · 30 日趋势</div>
+      </div>
+      <div style="flex:1 1 120px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">② 占用种类分析</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">10 类占用聚合<br/>目录树逐层下钻</div>
+      </div>
+      <div style="flex:1 1 120px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">③ 智能识别</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">大文件 · 重复文件<br/>垃圾文件 · 久未访问</div>
+      </div>
+      <div style="flex:1 1 120px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">④ 智能清理</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">预览 → 确认 → 回收站<br/>占用跳过 · 白名单保护</div>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.85);border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+      <div style="font-size:11px;font-weight:600;color:#1A1B1C;">规则库 rules.py + 保护名单</div>
+      <div style="font-size:11px;color:#6B7280;margin-top:3px;">扩展名黑名单 · 缓存目录清单 · 系统目录保护 · 用户白名单 · 阈值配置（读 config.json）</div>
+    </div>
+  </div>
+
+  <!-- 箭头 -->
+  <div style="text-align:center;padding:2px 0;color:#8BC8EA;font-size:14px;">▼</div>
+
+  <!-- 层3：系统层 -->
+  <div style="border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;background:linear-gradient(135deg,rgba(139,200,234,0.06),rgba(139,200,234,0.14));padding:12px 14px;box-sizing:border-box;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="flex:1 1 180px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">Windows 系统 API（ctypes）</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">盘符枚举/容量（GetLogicalDrives / GetDiskFreeSpaceExW）<br/>回收站删除（SHFileOperationW，可恢复）</div>
+      </div>
+      <div style="flex:1 1 180px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">SQLite 数据层（WAL）</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">index.db：files / dirs（增量指纹）· scan_runs<br/>history.db：每日快照 · 清理历史</div>
+      </div>
+      <div style="flex:1 1 180px;min-width:0;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;box-sizing:border-box;">
+        <div style="font-size:11px;font-weight:600;color:#1A1B1C;">扫描引擎（后台线程）</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;">全量 / 增量（目录 mtime + 子项数指纹）<br/>不跟随符号链接 · 无权限目录跳过 · 可取消</div>
+      </div>
+    </div>
+  </div>
+</div>
+</html>

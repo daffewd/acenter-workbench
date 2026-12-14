@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- 手机接入登录页。样式内联：未授权状态下 /static/mobile/* 被网关拦截，不能外链资源。
+     提交到统一登录接口 /api/auth/login（与桌面端同一套用户名+密码，见 system/auth）。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>个人工作台</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font: 16px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #fff; color: #101a14;
+    background-image: radial-gradient(130% 58% at 50% -6%, #e2f7eb 0%, rgba(255, 255, 255, 0) 62%);
+    padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .box { width: 100%; max-width: 340px; text-align: center; }
+  .logo {
+    width: 76px; height: 76px; margin: 0 auto 20px; border-radius: 26px;
+    background: #d9f6e6;
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    box-shadow: 0 14px 30px rgba(18, 108, 70, .16);
+  }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  p.sub { margin: 0 0 28px; font-size: 13px; color: #7d8b82; }
+  input {
+    width: 100%; padding: 15px 16px; font-size: 16px; color: #101a14;
+    background: #f6f9f7; border: 1px solid #e4ece6;
+    border-radius: 16px; outline: none;
+  }
+  input + input { margin-top: 12px; }
+  input:focus { border-color: #101a14; background: #fff; }
+  button {
+    width: 100%; margin-top: 14px; padding: 15px; font-size: 16px; font-weight: 700;
+    color: #fff; background: #101a14; border: 0; border-radius: 16px;
+  }
+  button:active { opacity: .88; }
+  button:disabled { opacity: .45; }
+  button.ghost {
+    margin-top: 10px; background: #f3f8f5; border: 1px solid #e4ece6;
+    color: #3f4d45; font-weight: 600;
+  }
+  .msg { margin-top: 14px; min-height: 20px; font-size: 13px; color: #d0432f; }
+  .msg.ok { color: #128a55; }
+  .tip { margin-top: 30px; font-size: 12px; line-height: 1.7; color: #9aa79e; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">🗂</div>
+  <h1>个人工作台</h1>
+  <p class="sub">请输入用户名和密码</p>
+  <form id="f" autocomplete="on">
+    <input id="u" type="text" placeholder="用户名" autocomplete="username">
+    <input id="p" type="password" placeholder="密码" autocomplete="current-password">
+    <input id="o" type="text" inputmode="numeric" maxlength="6" placeholder="动态验证码（6 位）"
+           autocomplete="one-time-code" hidden>
+    <button id="b" type="submit">进入</button>
+    <button id="test" type="button" class="ghost">测试连接</button>
+  </form>
+  <div class="msg" id="m"></div>
+  <div class="tip" id="cd" hidden></div>
+  <div class="tip">账号在电脑端「设置 → 鉴权」中管理<br>忘记密码请联系管理员重置</div>
+</div>
+<script>
+  const f = document.getElementById('f');
+  const u = document.getElementById('u'), p = document.getElementById('p');
+  const o = document.getElementById('o');
+  const b = document.getElementById('b'), m = document.getElementById('m');
+  const testBtn = document.getElementById('test');
+  const cd = document.getElementById('cd');
+  let needOtp = false;      // 后端确认密码正确、账号已开启两步验证
+  let pendingCid = '';      // 外网登录：等电脑端确认的会话 id
+  let cdTimer = null;
+
+  /* 外网登录第二步：密码通过后，电脑端「设置 → 鉴权 → 登录确认」会显示 6 位确认码，
+     把它填进来才真正登录。确认码 120 秒过期，这里同时跑倒计时。 */
+  function startCodeStep(d) {
+    pendingCid = d.cid;
+    needOtp = false;
+    o.hidden = false;
+    o.value = '';
+    o.placeholder = '电脑端确认码（6 位）';
+    u.disabled = p.disabled = true;
+    setMsg(d.msg || '请输入电脑端显示的 6 位确认码');
+    o.focus();
+    let left = Number(d.ttl || 120);
+    cd.hidden = false;
+    const tick = () => {
+      cd.textContent = `确认码剩余 ${left} 秒 · 电脑端：设置 → 鉴权 → 登录确认`;
+      if (left <= 0) {
+        clearInterval(cdTimer);
+        resetCodeStep('确认码已过期，请重新输入用户名和密码');
+      }
+      left -= 1;
+    };
+    clearInterval(cdTimer);
+    tick();
+    cdTimer = setInterval(tick, 1000);
+  }
+
+  function resetCodeStep(msgText) {
+    pendingCid = '';
+    clearInterval(cdTimer);
+    cd.hidden = true;
+    cd.textContent = '';
+    o.hidden = true;
+    o.value = '';
+    o.placeholder = '动态验证码（6 位）';
+    u.disabled = p.disabled = false;
+    b.textContent = '进入';
+    if (msgText) setMsg(msgText);
+  }
+
+  function setMsg(text, ok) {
+    m.textContent = text;
+    m.classList.toggle('ok', !!ok);
+  }
+
+  // 输入之前先确认链路通不通：只探 /api/m/ping，不需要登录
+  testBtn.addEventListener('click', async () => {
+    testBtn.disabled = true;
+    testBtn.textContent = '测试中…';
+    setMsg('');
+    const t0 = performance.now();
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const r = await fetch('/api/m/ping?ts=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+      const d = await r.json();
+      if (d.ok && d.app === 'workbench') {
+        setMsg(`连接正常 · ${Math.round(performance.now() - t0)}ms · v${d.version} · 端口 ${d.port}`, true);
+      } else {
+        setMsg('响应不是工作台服务，请检查访问地址');
+      }
+    } catch (err) {
+      setMsg(err.name === 'AbortError' ? '连接超时，请确认电脑上的工作台在运行'
+                                      : '连接失败，请确认电脑上的工作台在运行');
+    } finally {
+      clearTimeout(timer);
+      testBtn.disabled = false;
+      testBtn.textContent = '测试连接';
+    }
+  });
+
+  // 登录后回哪儿：只接受站内相对路径，挡掉 //evil.com 这类跳转
+  function safeNext() {
+    const raw = new URLSearchParams(location.search).get('next') || '';
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) return raw;
+    return '/m/';
+  }
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = u.value.trim(), password = p.value, otp = o.value.trim();
+    // 第二步：提交电脑端显示的确认码
+    if (pendingCid) {
+      if (otp.length !== 6) { setMsg('请输入 6 位确认码'); o.focus(); return; }
+      b.disabled = true; b.textContent = '确认中…'; setMsg('');
+      try {
+        const r = await fetch('/api/auth/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cid: pendingCid, code: otp })
+        });
+        const d = await r.json();
+        if (d.ok) { location.replace(safeNext()); return; }
+        if (r.status === 401 && /失效|次数/.test(d.msg || '')) {
+          resetCodeStep(d.msg);
+        } else {
+          setMsg(d.msg || '确认码不正确');
+        }
+      } catch (err) {
+        setMsg('连接失败，请确认电脑上的工作台在运行');
+      }
+      b.disabled = false; b.textContent = '进入';
+      return;
+    }
+    if (!username || !password) { setMsg('请输入用户名和密码'); return; }
+    if (needOtp && otp.length !== 6) { setMsg('请输入 6 位动态验证码'); o.focus(); return; }
+    b.disabled = true; b.textContent = '验证中…'; setMsg('');
+    try {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(needOtp ? { username, password, otp } : { username, password })
+      });
+      const d = await r.json();
+      if (d.ok) { location.replace(safeNext()); return; }
+      if (d.need_code) {
+        startCodeStep(d);                    // 外网登录：等电脑端确认码
+      } else if (d.needs_otp) {
+        needOtp = true;
+        o.hidden = false;
+        setMsg(d.msg || '请输入认证器中的动态验证码');
+        o.value = '';
+        o.focus();
+      } else {
+        setMsg(d.msg || '登录失败');
+        if (r.status !== 429) p.value = '';
+      }
+    } catch (err) {
+      setMsg('连接失败，请确认电脑上的工作台在运行');
+    }
+    b.disabled = false; b.textContent = '进入';
+  });
+</script>
+</body>
+</html>

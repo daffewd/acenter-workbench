@@ -1,0 +1,245 @@
+/* ===========================================================================
+   移动端工作台 · 语义令牌（唯一颜色真源）
+   ---------------------------------------------------------------------------
+   2026-11 改版：浅色插画风 —— 纯白底、薄荷绿强调、金色药丸、大圆角。
+
+   三层结构：
+     --ios-*   iOS 系统色，不随应用改（红/绿/橙…）
+     --sem-*   语义令牌，随明暗切换（背景/卡片/文字/分隔线…）
+     --app-*   插画风专用色（墨黑主色、薄荷绿、金色、马卡龙圆底色）
+
+   浅色 = 默认；深色 = prefers-color-scheme: dark 自动跟随系统。
+   想手动强制某一种，加 <html data-theme="dark|light"> 即可覆盖。
+   =========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── iOS 系统色（浅色） ── */
+  --ios-blue:   #0a84ff;
+  --ios-green:  #18a45f;
+  --ios-red:    #e0402f;
+  --ios-orange: #f08a1c;
+  --ios-yellow: #f5c518;
+  --ios-indigo: #4d5bd6;
+  --ios-teal:   #17a2a2;
+  --ios-pink:   #e8386b;
+  --ios-purple: #8c52d6;
+  --ios-gray:   #8e9a92;
+
+  /* ── 语义令牌（浅色） ── */
+  --sem-bg:         #ffffff;
+  --sem-card:       #ffffff;
+  --sem-elev:       #ffffff;
+  --sem-group:      #f4f8f5;
+  --sem-sheet:      #ffffff;
+
+  --sem-label:      #101a14;
+  --sem-label2:     rgba(16, 26, 20, .56);
+  --sem-label3:     #98a69d;
+  --sem-label4:     #c6d1c9;
+
+  --sem-sep:        #eaf1eb;
+  --sem-sep-strong: #e3ebe5;
+
+  --sem-fill:       #f4f8f5;
+  --sem-fill2:      #e9f0ea;
+  --sem-press:      #f0f6f2;
+  --sem-track:      #edf3ee;
+
+  --sem-bar:        rgba(255, 255, 255, .90);
+  --sem-tab:        #ffffff;
+  --sem-field:      #f6f9f7;
+  --sem-field-br:   #e4ece6;
+
+  --sem-banner-bg:  #fff5e6;
+  --sem-banner-fg:  #a35a00;
+  --sem-banner-br:  #ffe0b8;
+
+  --sem-ai-bg:      #eefaf3;
+  --sem-ai-fg:      #14684a;
+
+  --sem-hud:        rgba(16, 26, 20, .90);
+  --sem-hud-fg:     #ffffff;
+
+  --sem-shadow:     0 1px 2px rgba(16, 26, 20, .04);
+  --sem-shadow-lg:  0 18px 40px rgba(16, 26, 20, .12);
+  --sem-focus:      rgba(18, 138, 85, .16);
+
+  /* ── 插画风专用 ── */
+  --app-solid:      #101a14;   /* 主按钮 / 勾选实心 */
+  --app-solid-ink:  #ffffff;
+  --app-mint:       #d9f6e6;
+  --app-mint-2:     #a9e8c6;
+  --app-mint-ink:   #126c46;
+  --app-gold:       #ffd76e;
+  --app-gold-soft:  #fff8e0;
+  --app-gold-line:  #f1e2b4;
+  --app-gold-ink:   #8a6d1c;
+  --app-rose-soft:  #ffeef0;
+  --app-rose-ink:   #c5382c;
+
+  /* 马卡龙圆底（列表图标） */
+  --app-pastel-blue: #e8f3ff;
+  --app-pastel-mint: #e4f8ec;
+  --app-pastel-gold: #fff4d9;
+  --app-pastel-rose: #ffe9ec;
+
+  /* 遥控深色圆盘：两种模式都保持深色（遥控器就该是深色的） */
+  --sem-dpad-a:     #3a3a3c;
+  --sem-dpad-b:     #1f1f21;
+  --sem-dpad-btn:   linear-gradient(160deg, #6b6b70, #45454a);
+  --sem-dpad-ok:    linear-gradient(160deg, #0a84ff, #0062cc);
+
+  /* ── 尺寸（不随明暗变） ── */
+  --tab-h: 58px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+/* ===========================================================================
+   深色模式 —— 跟随系统
+   底色纯黑偏绿，卡片 #141a16，强调色同步压暗，避免浅色薄荷在暗底发光。
+   =========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ios-blue:   #0a84ff;
+    --ios-green:  #32d583;
+    --ios-red:    #ff6b5e;
+    --ios-orange: #ffa53d;
+    --ios-yellow: #ffd60a;
+    --ios-indigo: #6f7bf0;
+    --ios-teal:   #3fc9c9;
+    --ios-pink:   #ff6390;
+    --ios-purple: #b58cf5;
+    --ios-gray:   #8b9a91;
+
+    --sem-bg:     #0b100d;
+    --sem-card:   #141a16;
+    --sem-elev:   #1a221c;
+    --sem-group:  #1a221c;
+    --sem-sheet:  #141a16;
+
+    --sem-label:  #f2f7f3;
+    --sem-label2: rgba(242, 247, 243, .62);
+    --sem-label3: #8b9a91;
+    --sem-label4: #4d5851;
+
+    --sem-sep:        #232d26;
+    --sem-sep-strong: #26312a;
+
+    --sem-fill:   rgba(255, 255, 255, .06);
+    --sem-fill2:  rgba(255, 255, 255, .10);
+    --sem-press:  rgba(255, 255, 255, .07);
+    --sem-track:  rgba(255, 255, 255, .09);
+
+    --sem-bar:    rgba(15, 20, 17, .86);
+    --sem-tab:    #0f1411;
+    --sem-field:  #1a221c;
+    --sem-field-br: #2b362e;
+
+    --sem-banner-bg: #33270f;
+    --sem-banner-fg: #ffc46b;
+    --sem-banner-br: #4a3813;
+
+    --sem-ai-bg: #12251b;
+    --sem-ai-fg: #b6eccd;
+
+    --sem-hud:    rgba(240, 245, 241, .94);
+    --sem-hud-fg: #0b100d;
+
+    --sem-shadow:    0 1px 2px rgba(0, 0, 0, .5);
+    --sem-shadow-lg: 0 18px 40px rgba(0, 0, 0, .55);
+    --sem-focus:     rgba(50, 213, 131, .24);
+
+    --app-solid:      #e9f5ee;
+    --app-solid-ink:  #0b100d;
+    --app-mint:       #17301f;
+    --app-mint-2:     #1f4a30;
+    --app-mint-ink:   #9fe4c0;
+    --app-gold:       #6b5423;
+    --app-gold-soft:  #2a2413;
+    --app-gold-line:  #43391c;
+    --app-gold-ink:   #f0cf7a;
+    --app-rose-soft:  #331b1e;
+    --app-rose-ink:   #ff8b80;
+
+    --app-pastel-blue: #1b2a36;
+    --app-pastel-mint: #17301f;
+    --app-pastel-gold: #332a12;
+    --app-pastel-rose: #331b1e;
+  }
+}
+
+/* ── 手动强制（可选）：<html data-theme="dark"> / "light" ── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ios-blue:   #0a84ff;
+  --ios-green:  #32d583;
+  --ios-red:    #ff6b5e;
+  --ios-orange: #ffa53d;
+  --ios-yellow: #ffd60a;
+  --ios-indigo: #6f7bf0;
+  --ios-teal:   #3fc9c9;
+  --ios-pink:   #ff6390;
+  --ios-purple: #b58cf5;
+  --ios-gray:   #8b9a91;
+
+  --sem-bg:     #0b100d;
+  --sem-card:   #141a16;
+  --sem-elev:   #1a221c;
+  --sem-group:  #1a221c;
+  --sem-sheet:  #141a16;
+
+  --sem-label:  #f2f7f3;
+  --sem-label2: rgba(242, 247, 243, .62);
+  --sem-label3: #8b9a91;
+  --sem-label4: #4d5851;
+
+  --sem-sep:        #232d26;
+  --sem-sep-strong: #26312a;
+
+  --sem-fill:   rgba(255, 255, 255, .06);
+  --sem-fill2:  rgba(255, 255, 255, .10);
+  --sem-press:  rgba(255, 255, 255, .07);
+  --sem-track:  rgba(255, 255, 255, .09);
+
+  --sem-bar:    rgba(15, 20, 17, .86);
+  --sem-tab:    #0f1411;
+  --sem-field:  #1a221c;
+  --sem-field-br: #2b362e;
+
+  --sem-banner-bg: #33270f;
+  --sem-banner-fg: #ffc46b;
+  --sem-banner-br: #4a3813;
+
+  --sem-ai-bg: #12251b;
+  --sem-ai-fg: #b6eccd;
+
+  --sem-hud:    rgba(240, 245, 241, .94);
+  --sem-hud-fg: #0b100d;
+
+  --sem-shadow:    0 1px 2px rgba(0, 0, 0, .5);
+  --sem-shadow-lg: 0 18px 40px rgba(0, 0, 0, .55);
+  --sem-focus:     rgba(50, 213, 131, .24);
+
+  --app-solid:      #e9f5ee;
+  --app-solid-ink:  #0b100d;
+  --app-mint:       #17301f;
+  --app-mint-2:     #1f4a30;
+  --app-mint-ink:   #9fe4c0;
+  --app-gold:       #6b5423;
+  --app-gold-soft:  #2a2413;
+  --app-gold-line:  #43391c;
+  --app-gold-ink:   #f0cf7a;
+  --app-rose-soft:  #331b1e;
+  --app-rose-ink:   #ff8b80;
+
+  --app-pastel-blue: #1b2a36;
+  --app-pastel-mint: #17301f;
+  --app-pastel-gold: #332a12;
+  --app-pastel-rose: #331b1e;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}

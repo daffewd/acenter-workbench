@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="s0lvPPhSoLc6XkC2idzHC5">
+<head data-page-node-id="r5dHmUzZlyLQuKThoOaqRq">
+<meta charset="UTF-8" data-page-node-id="8HQXdbdtLJASoDOc4Waz2w" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="UkQ4MZ6DVdu8Q8taBJ8xg8" />
+<title>重要事件 · UI 设计稿</title>
+<style>
+:root{
+  --bg:#f2f2f7; --surface:#ffffff; --surface-soft:#f2f2f7;
+  --line:rgba(60,60,67,.16); --line-strong:rgba(60,60,67,.29);
+  --text:#000000; --text-soft:rgba(60,60,67,.60); --muted:#8e8e93;
+  --primary:#b3261e; --primary-2:#c9a227;
+  --gold:#c9a227; --gold-soft:#fdf8ec;
+  --success:#16a34a; --warning:#c2410c; --danger:#8b1a1a;
+  --shadow:0 10px 30px rgba(15,23,42,.06); --shadow-soft:0 1px 2px rgba(15,23,42,.05);
+  --radius:12px; --radius-sm:9px;
+  --shell-sidebar-w:232px; --shell-accent:linear-gradient(135deg,#a52220,#c8322c);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
+  font-size:15px;zoom:1.12;
+}
+button{font:inherit;cursor:pointer;}
+#app{display:flex;height:100%;min-width:980px;background:var(--bg);}
+
+/* ── 侧栏 ── */
+.sidebar{
+  width:var(--shell-sidebar-w);flex-shrink:0;background:#fff;
+  border-right:1px solid var(--line);padding:16px 12px 14px;
+  display:flex;flex-direction:column;
+}
+.sidebar-head{display:flex;align-items:center;gap:10px;padding:0 2px 14px;border-bottom:1px solid var(--line);}
+.logo{width:36px;height:36px;flex:none;border-radius:10px;background:linear-gradient(135deg,#a52220 0%,#b3261e 45%,#c9a227 118%);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(163,34,32,.26);}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.sidebar-brand{flex:1;min-width:0;}
+.sidebar-brand-name{font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-brand-sub{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-toggle{flex:none;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text-soft);}
+.sidebar-toggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.sidebar-nav{flex:1;display:flex;flex-direction:column;gap:2px;padding-top:10px;}
+.menu-item{width:100%;height:36px;padding:0 10px;display:flex;align-items:center;gap:11px;
+  border:1px solid transparent;border-radius:9px;background:transparent;
+  color:var(--text-soft);font-size:13.5px;font-weight:600;transition:background .16s,color .16s;}
+.menu-item svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.menu-item:hover{background:#f1f3f7;color:var(--text);}
+.menu-item.active{background:var(--shell-accent);color:#fff;box-shadow:0 6px 16px rgba(163,34,32,.26);}
+.menu-item.active svg{stroke:#fff;}
+.sidebar-foot{margin-top:auto;padding:10px 4px 0;border-top:1px solid var(--line);
+  font-size:11px;color:var(--muted);line-height:1.6;}
+.sidebar-foot b{color:var(--success);font-weight:700;}
+
+/* ── 主区 ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);}
+.topbar{padding:24px 30px 12px;}
+.page-heading{font-size:26px;font-weight:700;letter-spacing:-.2px;line-height:1.25;color:var(--text);}
+.page-subtitle{margin-top:5px;font-size:13.5px;font-weight:500;color:var(--muted);}
+.content{flex:1;overflow-y:auto;padding:6px 30px 32px;background:transparent;}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-soft);padding:20px 22px;margin-bottom:16px;}
+.card-title{font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.card-title .ct-sub{font-size:11.5px;font-weight:600;color:var(--muted);}
+
+/* 概览头 */
+.dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;}
+.dashboard-title{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:800;color:#0f172a;}
+.dashboard-pulse{width:10px;height:10px;border-radius:999px;background:var(--success);flex:none;
+  box-shadow:0 0 0 5px rgba(22,163,74,.1),0 0 20px rgba(22,163,74,.32);}
+.dashboard-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;color:var(--text-soft);font-size:12px;}
+.dashboard-meta span{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;
+  border-radius:999px;background:var(--surface-soft);border:1px solid var(--line);}
+.dashboard-actions{display:flex;gap:8px;flex:none;}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:9px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--text);font-size:13px;font-weight:600;}
+.btn:hover{background:var(--surface-soft);}
+.btn-primary{background:var(--shell-accent);border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(163,34,32,.22);}
+.btn-primary:hover{filter:brightness(1.04);}
+.btn-sm{height:27px;padding:0 10px;font-size:12px;border-radius:8px;}
+
+/* KPI */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px;}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-soft);padding:18px 20px;position:relative;overflow:hidden;}
+.stat-card::after{content:"";position:absolute;right:16px;top:16px;width:34px;height:2px;
+  border-radius:999px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.95;}
+.stat-num{font-size:30px;line-height:1;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
+.stat-num small{font-size:15px;font-weight:700;color:var(--text-soft);margin-left:2px;}
+.stat-label{font-size:12px;color:var(--text-soft);margin-top:9px;font-weight:600;}
+.stat-sub{margin-top:6px;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;}
+
+/* 日程横幅 */
+.ev-sched-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:12px;padding:13px 18px;margin-bottom:16px;box-shadow:var(--shadow-soft);}
+.ev-sched-label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;}
+.ev-sched-label svg{width:16px;height:16px;stroke:#a52220;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.ev-sched-item{font-size:12.5px;color:var(--text-soft);display:flex;align-items:center;gap:6px;}
+.ev-sched-item b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;}
+.dot-none{width:6px;height:6px;border-radius:999px;background:var(--muted);flex:none;}
+.gold-dot{width:6px;height:6px;border-radius:999px;background:var(--gold);flex:none;}
+.ev-sched-hint{margin-left:auto;font-size:11.5px;color:var(--muted);}
+
+/* 两列 */
+.ev-two-col{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px;}
+@media (max-width:1080px){.ev-two-col{grid-template-columns:1fr;}.stats-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* 联播条目（紧凑） */
+.ev-xwlb-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f1f3f7;}
+.ev-xwlb-item:last-child{border-bottom:none;padding-bottom:0;}
+.ev-xwlb-idx{width:18px;flex:none;font-size:11.5px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;line-height:1.55;text-align:right;}
+.ev-xwlb-title{font-size:13px;line-height:1.5;color:var(--text);font-weight:500;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.ev-xwlb-title:hover{color:var(--primary);cursor:pointer;}
+.ev-xwlb-dur{flex:none;margin-left:auto;font-size:11px;font-weight:700;color:var(--text-soft);
+  background:var(--surface-soft);border:1px solid var(--line);border-radius:6px;
+  padding:2px 6px;font-variant-numeric:tabular-nums;line-height:1.35;}
+
+/* 发布列表行 */
+.ev-rel-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f3f7;}
+.ev-rel-row:last-child{border-bottom:none;}
+.ev-rel-date{flex:none;width:44px;font-size:12px;font-weight:700;color:var(--text-soft);
+  font-variant-numeric:tabular-nums;}
+.ev-rel-title{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ev-rel-title:hover{color:var(--primary);cursor:pointer;}
+.ev-tag{flex:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:#fdf3f3;color:#a52220;border:1px solid #f4dbd8;line-height:1.5;}
+.ev-tag.g{background:#f0fdf4;color:#15803d;border-color:#dcfce7;}
+.ev-tag.o{background:#fff7ed;color:#c2410c;border-color:#fed7aa;}
+.ev-tag.p{background:var(--gold-soft);color:#8a6a12;border-color:#f0e2bd;}
+.ev-tag.m{background:#f8fafc;color:#64748b;border-color:#e2e8f0;}
+
+/* 指标条 */
+.ev-metric-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+@media (max-width:1080px){.ev-metric-strip{grid-template-columns:repeat(2,1fr);}}
+.ev-metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  position:relative;box-shadow:var(--shadow-soft);}
+.ev-metric-name{font-size:12px;font-weight:700;color:var(--text-soft);}
+.ev-metric-val{margin-top:7px;font-size:22px;font-weight:800;line-height:1.1;
+  font-variant-numeric:tabular-nums;color:var(--text);}
+.ev-metric-val .up{color:#d92c2c;}
+.ev-metric-val .down{color:#0f9d58;}
+.ev-metric-period{margin-top:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;
+  display:flex;align-items:center;gap:6px;}
+.ev-src-dot{width:5px;height:5px;border-radius:999px;background:var(--success);flex:none;}
+
+/* ── 联播页 ── */
+.ev-xwlb-wrap{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;}
+.ev-date-rail{background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow-soft);padding:8px;position:sticky;top:0;}
+.ev-date-item{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--text-soft);
+  cursor:pointer;position:relative;}
+.ev-date-item:hover{background:#f1f3f7;color:var(--text);}
+.ev-date-item.active{background:var(--shell-accent);color:#fff;box-shadow:0 6px 16px rgba(163,34,32,.22);}
+.ev-date-item.active::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:16px;border-radius:999px;background:#fff;}
+.ev-date-w{font-size:10.5px;font-weight:600;opacity:.72;}
+.ev-date-item.active .ev-date-w{opacity:.9;}
+.ev-xwlb-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:0 0 14px;margin-bottom:6px;border-bottom:1px solid var(--line);}
+.ev-xwlb-head-date{font-size:15px;font-weight:800;}
+.ev-xwlb-head-meta{font-size:12px;color:var(--text-soft);font-variant-numeric:tabular-nums;}
+.ev-xwlb-full{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;
+  background:#f8fafc;border:1px dashed var(--line-strong);border-radius:10px;font-size:12.5px;font-weight:700;}
+.ev-xwlb-full:hover{border-color:var(--primary);color:var(--primary);cursor:pointer;}
+.ev-xwlb-thumb{width:72px;height:41px;flex:none;border-radius:6px;background:#e8ecf3;
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;}
+
+/* 页内 segmented */
+.segmented{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line-strong);
+  border-radius:var(--radius);background:#f8fbff;}
+.segment{border:none;background:transparent;color:#526074;border-radius:var(--radius-sm);
+  padding:6px 12px;font-size:13px;font-weight:650;transition:all .15s;}
+.segment.active{color:#fff;background:var(--shell-accent);box-shadow:0 6px 16px rgba(163,34,32,.18);}
+.ev-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.ev-search{flex:1;min-width:180px;max-width:320px;height:32px;border:1px solid var(--line-strong);
+  border-radius:9px;padding:0 12px;font-size:13px;color:var(--text);background:#fff;}
+.ev-search:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(179,38,30,.12);}
+
+/* 展开正文 */
+.ev-rel-open{background:#fafbfd;border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;margin:6px 0 14px;}
+.ev-rel-open h4{font-size:14px;font-weight:800;margin-bottom:10px;line-height:1.45;}
+.ev-rel-open p{font-size:12.5px;line-height:1.85;color:#2b3444;margin-bottom:9px;text-indent:2em;}
+.ev-rel-open .ev-open-foot{display:flex;gap:14px;align-items:center;margin-top:12px;padding-top:11px;
+  border-top:1px solid var(--line);font-size:12px;}
+.ev-link{color:var(--primary);font-weight:650;text-decoration:none;}
+.ev-link:hover{text-decoration:underline;}
+.ev-table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:12px;}
+.ev-table th{text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);
+  padding:7px 10px;background:#f4f6fa;border-bottom:1px solid var(--line);}
+.ev-table td{padding:7px 10px;border-bottom:1px solid #f1f3f7;color:#2b3444;
+  font-variant-numeric:tabular-nums;}
+.ev-table td.num{text-align:right;font-weight:650;}
+.ev-table tr:nth-child(even) td{background:#fafbfd;}
+.ev-cap{font-size:11px;color:var(--muted);margin:8px 0 0;}
+
+/* 指标库 */
+.ev-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.ev-pill{height:30px;padding:0 13px;border-radius:999px;border:1px solid var(--line-strong);
+  background:#fff;font-size:12.5px;font-weight:650;color:var(--text-soft);}
+.ev-pill:hover{border-color:var(--primary);color:var(--primary);}
+.ev-pill.active{background:var(--shell-accent);border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(163,34,32,.2);}
+.ev-metric-hero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:6px;}
+.ev-hero-val{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.ev-hero-meta{font-size:12px;color:var(--text-soft);line-height:1.7;}
+.ev-hero-note{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.6;}
+.ev-chart-box{margin-top:14px;border:1px dashed var(--line-strong);border-radius:12px;
+  padding:22px;background:#fcfcfe;text-align:center;}
+.ev-chart-empty{font-size:12.5px;color:var(--muted);line-height:1.8;}
+.ev-chart-empty b{display:block;font-size:13px;color:var(--text-soft);margin-bottom:4px;}
+
+/* 空态 */
+.ev-empty{padding:26px 0;text-align:center;font-size:12.5px;color:var(--muted);}
+
+/* 视图切换 */
+.view{display:none;}
+.view.active{display:block;}
+
+/* 设计稿说明条 */
+.spec-note{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;
+  border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:11.5px;color:#92400e;line-height:1.65;}
+.spec-note b{font-weight:800;}
+</style>
+</head>
+<body data-page-node-id="8kqAUPcFfVop0sDhiS88rq">
+<div id="app" data-page-node-id="0qOvQn1jGOes6w2x8JGdhO">
+
+  <!-- 侧栏 -->
+  <div class="sidebar" data-page-node-id="pFGAkQq0BszPMmzdf1zNdn">
+    <div class="sidebar-head" data-page-node-id="N1aPR3RxSDQg5BAHYJXQya">
+      <div class="logo" data-page-node-id="PNPvDozVKq3YyvnNe5EZXJ">
+        <svg viewBox="0 0 24 24" data-page-node-id="vxBRcvbAGlOw8MF0ppEpDF"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9" data-page-node-id="fMWR7uyaZloDZpynF0ztYa"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z" data-page-node-id="Uhfl0XRc1eaJHZ3EEpkAbl"/></svg>
+      </div>
+      <div class="sidebar-brand" data-page-node-id="EdZrgIcQCO7baHpbUxX0FA">
+        <div class="sidebar-brand-name" data-page-node-id="xqjx5ciJemkoJ1I8nNSqNK">重要事件</div>
+        <div class="sidebar-brand-sub" data-page-node-id="CC6eotqeuotW701m5QGkil">国家数据与要闻</div>
+      </div>
+      <button class="sidebar-toggle" title="收起侧栏" data-page-node-id="Flwgpn35dl2yxrdNngSfJV">
+        <svg viewBox="0 0 24 24" data-page-node-id="44TeGhP2siCRLxXxgBe2ml"><path d="m14 6-6 6 6 6" data-page-node-id="IBkFrSRfKywyM78xHI0VUw"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-nav" data-page-node-id="JEXq3Jsu8wWurA48ufKDmh">
+      <button class="menu-item active" data-view="dashboard" data-page-node-id="mDANXMKtGCTQDaUjc87nGb">
+        <svg viewBox="0 0 24 24" data-page-node-id="8VWJSb9bPaDPc6l8YxYyOE"><rect x="3" y="3" width="7" height="7" rx="1.5" data-page-node-id="ZOH46qMXLlRBT522zam2su"/><rect x="14" y="3" width="7" height="7" rx="1.5" data-page-node-id="uGCxvQa0fSZt34oeIA1wZA"/><rect x="3" y="14" width="7" height="7" rx="1.5" data-page-node-id="sR9XPNCH0WC35NK64WhjGx"/><rect x="14" y="14" width="7" height="7" rx="1.5" data-page-node-id="P34YfzbQWsJ4kA2NgRnMVg"/></svg>
+        <span data-page-node-id="6scFcIjyyszSP8puEwB1kq">概览</span>
+      </button>
+      <button class="menu-item" data-view="xwlb" data-page-node-id="SLlMebDEIkf028EY2Y9orb">
+        <svg viewBox="0 0 24 24" data-page-node-id="CUMkYRp8fzQOwjN2ckvkyi"><rect x="2" y="7" width="20" height="14" rx="2" data-page-node-id="6FEd7LJ8RuFzSnlTuSSGsg"/><path d="m17 2-5 5-5-5" data-page-node-id="CZMQrffjPLR0C02CDEd4ao"/></svg>
+        <span data-page-node-id="KLXWUU8KigvdQbnkzvBukX">新闻联播</span>
+      </button>
+      <button class="menu-item" data-view="releases" data-page-node-id="H3G1PcqYEFeTnOEDrm3hAU">
+        <svg viewBox="0 0 24 24" data-page-node-id="ug0HCZC2R8SBxYYkOF27Af"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" data-page-node-id="qNoSIlLm32X3rfIRyZ4aqg"/><path d="M14 2v6h6" data-page-node-id="pZfs7SWSDRaoEbmn0RWWuw"/><path d="M8 13h8M8 17h5" data-page-node-id="0CBbenB0CIYqWSd7rxpljv"/></svg>
+        <span data-page-node-id="P4l5CauDceKMiLzCsXchgU">数据发布</span>
+      </button>
+      <button class="menu-item" data-view="metrics" data-page-node-id="TrO0x3VHKMPVB4P7UzKV7P">
+        <svg viewBox="0 0 24 24" data-page-node-id="eK1rOk9VZ6YF7eWjM7cDUc"><path d="M22 7l-8.5 8.5-5-5L2 17" data-page-node-id="J1pnFttV3BeLiCpAUiwYVQ"/><path d="M16 7h6v6" data-page-node-id="mPPj37QMUivCnGAmLHmWvr"/></svg>
+        <span data-page-node-id="UzCLcwUuL61lp87MZK9cBL">指标库</span>
+      </button>
+      <button class="menu-item" data-view="calendar" data-page-node-id="OVQ7OFMm3SUntAGayuU8Vg">
+        <svg viewBox="0 0 24 24" data-page-node-id="1jSlcQljQBKQ5aL3JZ1vAt"><rect x="3" y="4" width="18" height="18" rx="2" data-page-node-id="4jKxs30cTXCcgxKaQVJbkJ"/><path d="M16 2v4M8 2v4M3 10h18" data-page-node-id="XuTlPhHLudbuv0Xj4dAXB0"/></svg>
+        <span data-page-node-id="BD2IUVNqVgHM9S5dLM1Tao">发布日历</span>
+      </button>
+      <button class="menu-item" data-view="settings" data-page-node-id="4c6N07JiRxqxnPnGjseD0k">
+        <svg viewBox="0 0 24 24" data-page-node-id="fy3WfPCdcx2XA0op2nN78U"><circle cx="12" cy="12" r="3" data-page-node-id="TPoPhUytUcmAYSxTMLRzFA"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" data-page-node-id="gtNYFmysj5XqcrcXhDhlxu"/></svg>
+        <span data-page-node-id="IQgIEjOvAIbNBDlnBrlAfv">设置</span>
+      </button>
+    </div>
+
+    <div class="sidebar-foot" data-page-node-id="owcA2mGLFsZFoxbgayqGAQ">
+      数据源 <b data-page-node-id="PMRIiZQXtNk6OMt8kvYTP8">2/2 正常</b><br data-page-node-id="su4D2k2t5TSlnRU5SN69XC">最近抓取 17:50
+    </div>
+  </div>
+
+  <!-- 主区 -->
+  <div class="main" data-page-node-id="DnYaXR6jgHxyWgS7OOtSFb">
+    <div class="topbar" data-page-node-id="x71HZFkVwYiLz46BEkzmta">
+      <h1 class="page-heading" id="pageHeading" data-page-node-id="uDn98v1nBbBAXJY4UeqQa5">概览</h1>
+      <p class="page-subtitle" id="pageSubtitle" data-page-node-id="HC6AWxlAxG9ZJ68i6vnuCU">今天国家公布/播出了什么，数字是多少，原文在哪</p>
+    </div>
+
+    <div class="content" data-page-node-id="A2DarCADPhhybiSud54G0m">
+
+      <!-- ═══════════ 概览 ═══════════ -->
+      <div class="view active" id="view-dashboard" data-page-node-id="Cl92W4oFtS478mL57QglGm">
+        <div class="card dashboard-header" data-page-node-id="VvcGRuH2NCkF99Rk4bFTCg">
+          <div data-page-node-id="ZKzzeD466PHEq42pEMyVth">
+            <div class="dashboard-title" data-page-node-id="1LjQrtsGzWCkVgRxMO44uG"><span class="dashboard-pulse" data-page-node-id="WJYRjF9uFwXjfJr2YxO6AZ"></span>今日概览</div>
+            <div class="dashboard-meta" data-page-node-id="MvN3l5VpGvLjLRS1cjaQ5u">
+              <span data-page-node-id="srKQRdsb7f0z7u135llaEB">数据截至 2026-10-24 17:50</span>
+              <span data-page-node-id="yU2L6gMBXSeOoioDfd4QLz">央视网 正常</span>
+              <span data-page-node-id="VL5p6QH43Z2H0GSrnyt6rN">国家统计局 正常</span>
+            </div>
+          </div>
+          <div class="dashboard-actions" data-page-node-id="IKHTPsCulkFvin4tAjgrXm">
+            <button class="btn" data-page-node-id="H1JKEI9LwXxZ0NLjmZolXG">回补历史</button>
+            <button class="btn btn-primary" data-page-node-id="lOaEgJYgWbQm7a2IUpk9hD">立即抓取</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" data-page-node-id="JiDaQQKdnVNg6LZBN2kYYo">
+          <div class="stat-card" data-page-node-id="yU8GqKB0m7uuvzxGfNhUNW">
+            <div class="stat-num" data-page-node-id="Yjrdtz3dlADgn3sN4tUlFQ">13<small data-page-node-id="8Ajc0EH6aiAS9YABJZqCt8">条</small></div>
+            <div class="stat-label" data-page-node-id="S3Bdh9JWBMdkfT3IpV9S8j">今日新闻联播</div>
+            <div class="stat-sub" data-page-node-id="YxFfbYdj3seLzjO4hOeAiN">2026-10-23 期</div>
+          </div>
+          <div class="stat-card" data-page-node-id="sJYMCQ9V5m9SS0CPBooWOA">
+            <div class="stat-num" data-page-node-id="Nu25UzaWWF7nO6HYQN5eu5">11<small data-page-node-id="LA1oLjMQqJpwjkHCbJ4nPt">篇</small></div>
+            <div class="stat-label" data-page-node-id="CT7cAJaBovRCRAMZwA4mQX">近 7 天数据发布</div>
+            <div class="stat-sub" data-page-node-id="Btpw2yZrJNSMQCEyLVznDC">最新 10-24</div>
+          </div>
+          <div class="stat-card" data-page-node-id="UjSdLuxcH5qSufiJq57nk4">
+            <div class="stat-num" data-page-node-id="U5QEwcMv4VxixI1bZMiYdF">9<small data-page-node-id="FRAEhAuIGBCTH2j0VJ8zzV">项</small></div>
+            <div class="stat-label" data-page-node-id="25YfIupjdF4FNZyi687idZ">指标库指标</div>
+            <div class="stat-sub" data-page-node-id="HuPgt9iF91SUsHp0mczSlF">含 1 项年度人口</div>
+          </div>
+          <div class="stat-card" data-page-node-id="5ZgwDjEZ9hT15V3HuNSZBr">
+            <div class="stat-num" data-page-node-id="H63xsSFE7Ij9GuzGPyYaLi">2<small data-page-node-id="W86HurWLdw85wm9B2TguMT">/2</small></div>
+            <div class="stat-label" data-page-node-id="qIMmhJNcyoxdPYKLK6fZzh">数据源状态</div>
+            <div class="stat-sub" data-page-node-id="gVDKkbnRIPFrp0fU8XgTk4">央视网 · 国家统计局</div>
+          </div>
+        </div>
+
+        <div class="ev-sched-bar" data-page-node-id="3rBBPFm4OfSsjHfJEJIOdZ">
+          <div class="ev-sched-label" data-page-node-id="FaBVpGC2FvdP5AQf9COnov">
+            <svg viewBox="0 0 24 24" data-page-node-id="DHJuX6dO1J5kW9IB2T1ZSG"><rect x="3" y="4" width="18" height="18" rx="2" data-page-node-id="lCL8m730c6U4qQkQEESSuc"/><path d="M16 2v4M8 2v4M3 10h18" data-page-node-id="LKm7L7LMwhpMn3Qb53EbU5"/></svg>
+            发布日程
+          </div>
+          <div class="ev-sched-item" data-page-node-id="a1DgC7P8EElDtmnGFWMrf9"><span class="dot-none" data-page-node-id="sjAju5ml6sZSkgVIjIvdkP"></span>今日 <b data-page-node-id="3Cz5Hsw60Vo0jPM6yhm6tb">10-24</b> 无数据发布</div>
+          <div class="ev-sched-item" data-page-node-id="oBuhyn3ILggPDrFxQBGMHN"><span class="dot-none" data-page-node-id="sFR7NBmRbLvY4RMqZ3nUzh"></span>明日 <b data-page-node-id="ACdoavoThDAezktpeFr7iD">10-25</b> 无数据发布</div>
+          <div class="ev-sched-hint" data-page-node-id="nhNxNIpxwIxbvXGNGHj8Wf">来源：国家统计局「国家数据」首页 · 每日 09:00 同步</div>
+        </div>
+
+        <div class="ev-two-col" data-page-node-id="lQBEbnJ6VLTFcs0eCHHVZB">
+          <div class="card" data-page-node-id="EpShTMJb2ujmcJ0FOUgT51">
+            <div class="card-title" data-page-node-id="5nTZzBYOvCRi3qBRSypFsx">
+              <span data-page-node-id="IdjbzN3gPapOiy26yJRKln">今日新闻联播</span>
+              <span class="ct-sub" data-page-node-id="44IfLPiSxX5LozGsnwe3yU">2026-10-23 · 13 条</span>
+            </div>
+
+            <div class="ev-xwlb-item" data-page-node-id="ErOIsvPvlEa858w1J7Pj75">
+              <span class="ev-xwlb-idx" data-page-node-id="COGywdYjTmARwJsvWyoV0D">1</span>
+              <span class="ev-xwlb-title" data-page-node-id="nK0H23DTxaNnM2E3vRXWqC">中共中央政治局召开会议 审议《关于二十届中央第七轮巡视情况的综合报告》 中共中央总书记习近平主持会议</span>
+              <span class="ev-xwlb-dur" data-page-node-id="P8T0WdVV3o76VVLdGqj1Pf">01:47</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="OzX3aBDbcUwgi7W7gNf6SE">
+              <span class="ev-xwlb-idx" data-page-node-id="Cg7MprIgkIOfEWqKoLCC4n">2</span>
+              <span class="ev-xwlb-title" data-page-node-id="F5cKjO7XQjm1HVsx1VDAo8">习近平对西藏那曲市巴青县7.0级地震作出重要指示强调 全力开展人员搜救 妥善安置受灾群众 切实保障人民群众生命财产安全 李强作出批示</span>
+              <span class="ev-xwlb-dur" data-page-node-id="zA6tFOy3L0EAobqYhkPVtM">01:50</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="skxPAZkmyxCT6j5jsx6ik3">
+              <span class="ev-xwlb-idx" data-page-node-id="42imDMtrf0DbFn7ag5WpIk">3</span>
+              <span class="ev-xwlb-title" data-page-node-id="isAvMWXlDHs3vMeqGLRIDi">应习近平邀请 德国总统将访华</span>
+              <span class="ev-xwlb-dur" data-page-node-id="3dn8RVoHWrFUqQA8Z2bqKU">00:11</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="cEATF1Z7NXb6dhmNMwCU9j">
+              <span class="ev-xwlb-idx" data-page-node-id="JyOT6d5aqQ7mngElptNVvK">4</span>
+              <span class="ev-xwlb-title" data-page-node-id="6BrSsAFWVFmqHgC6NGygvd">在新的长征路上奋力创造新的辉煌——习近平总书记在纪念中国工农红军长征胜利90周年大会上的重要讲话引发热烈反响</span>
+              <span class="ev-xwlb-dur" data-page-node-id="hFOKsMXDscT7NO87yuK9DL">07:27</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="4qXDLRAKB3ab6D5enl6PEE">
+              <span class="ev-xwlb-idx" data-page-node-id="S74Ozq090Drq5WkXHhb3FZ">5</span>
+              <span class="ev-xwlb-title" data-page-node-id="pBW8rDtJHKLoetJ3uADaed">李强主持召开国务院常务会议</span>
+              <span class="ev-xwlb-dur" data-page-node-id="LTXqd8D3azLwYJY0JDGk0e">02:33</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="H8TUIV2UTVxYxX9jFRQCDM">
+              <span class="ev-xwlb-idx" data-page-node-id="6OkFkmFdrwF0g6o68jLSnt">6</span>
+              <span class="ev-xwlb-title" data-page-node-id="Ppmmqma2yK0WqnNLh4CLmu">前三季度我国财政运行总体平稳</span>
+              <span class="ev-xwlb-dur" data-page-node-id="RPePvDwOyncg707b5vktRJ">01:37</span>
+            </div>
+            <div style="margin-top:12px;" data-page-node-id="phl0GyB7gTvMjMBOqdh44f">
+              <button class="btn btn-sm" onclick="go('xwlb')" data-page-node-id="z8zDNQwYTOHoPmfBEVbod3">查看全部 13 条 →</button>
+            </div>
+          </div>
+
+          <div class="card" data-page-node-id="fbLoztvC22rFlupnT8kWsk">
+            <div class="card-title" data-page-node-id="BGzhdn2h8ZddBZgX4kqMSw">
+              <span data-page-node-id="4GSRA4FOjLaQC8Ok0jOFAP">最新发布 · 国家统计局</span>
+              <span class="ct-sub" data-page-node-id="q3oPUqhu7LJM4wn0BfNLq0">10-24 更新</span>
+            </div>
+            <div class="ev-rel-row" data-page-node-id="vmBT1qetmTqjpCC2dogY8F">
+              <span class="ev-rel-date" data-page-node-id="F2w0uK3ib6FZfd36oDeV65">10-24</span>
+              <span class="ev-rel-title" data-page-node-id="0w9dvIin997hJ9yRJDBCQj">2026年10月中旬流通领域重要生产资料市场价格变动情况</span>
+              <span class="ev-tag m" data-page-node-id="u4DqhFc9uVn8zVgc5BhGwQ">价格</span>
+            </div>
+            <div class="ev-rel-row" data-page-node-id="Vb30JdFWAvdj1cAVhJ0O08">
+              <span class="ev-rel-date" data-page-node-id="H3xBY9LXemn7CndC1BNpcF">10-23</span>
+              <span class="ev-rel-title" data-page-node-id="EXmJNUvXuq0lOxziJ4ROC5">2025年中国创新指数比上年增长6.4%</span>
+              <span class="ev-tag p" data-page-node-id="jst9H4iviBWYP0s6g6Q8bg">公报</span>
+            </div>
+            <div class="ev-rel-row" data-page-node-id="0dZlnxvIFWOhUXmU52ItNT">
+              <span class="ev-rel-date" data-page-node-id="Lk2GS00u79wlfEAugtLOTh">10-20</span>
+              <span class="ev-rel-title" data-page-node-id="kabTF5EYh3k8xBUrMFG6XC">2026年三季度国内生产总值初步核算结果</span>
+              <span class="ev-tag" data-page-node-id="XOBdEorF1rGbEsKILa5Kb2">GDP</span>
+            </div>
+            <div class="ev-rel-row" data-page-node-id="FHkcCF1jiEIJupRK8wM7xI">
+              <span class="ev-rel-date" data-page-node-id="m78NNiKBeRZjz4cATE5ZTz">10-19</span>
+              <span class="ev-rel-title" data-page-node-id="f2D5gOBcwNBIHrvhhUZQml">2026年前三季度居民收入和消费支出情况</span>
+              <span class="ev-tag g" data-page-node-id="bo1B8JJcUBqd5b8ZAoNTBW">收入</span>
+            </div>
+            <div class="ev-rel-row" data-page-node-id="XUrc7XgALx8tFvamdCnzxl">
+              <span class="ev-rel-date" data-page-node-id="L3kGx0IFHlGbkBPPSd0D3H">10-19</span>
+              <span class="ev-rel-title" data-page-node-id="rzpG0qp29LkQKxYxgZZY1o">2026年9月份规模以上工业增加值增长5.5%</span>
+              <span class="ev-tag o" data-page-node-id="6aUxLOse9YGJo7MZSIJqSH">工业</span>
+            </div>
+            <div class="ev-rel-row" data-page-node-id="6uYRbo5s0qsjfHr5AxjRuN">
+              <span class="ev-rel-date" data-page-node-id="Cy7QIiOqCsdS6Za65fKoBo">10-14</span>
+              <span class="ev-rel-title" data-page-node-id="o0t6RCsBQWob87TyDNaac5">2026年9月份居民消费价格同比上涨0.9%</span>
+              <span class="ev-tag" data-page-node-id="pMU4FRKAHhwRykLbdQK1X2">CPI</span>
+            </div>
+            <div style="margin-top:12px;" data-page-node-id="5XkBWlKZHVxGiFVnK7ZHjB">
+              <button class="btn btn-sm" onclick="go('releases')" data-page-node-id="m7kRyHgTp15Kfl6j4ywNY2">查看全部发布 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-page-node-id="9SYjqVkGCUJaRPieXFwNdD">
+          <div class="card-title" data-page-node-id="rZ0NKdUdPMQmMLgt5QLMA2">
+            <span data-page-node-id="3V9KdXdgzsey7SUyYE7gKZ">核心指标</span>
+            <span class="ct-sub" data-page-node-id="WiH29kkqI0Z3UoTUpjNkQ7">数值来自官方原文，悬停看原文句子</span>
+          </div>
+          <div class="ev-metric-strip" data-page-node-id="Xp4lDKRtki3UdWXS7CSKqA">
+            <div class="ev-metric" data-page-node-id="vndK9qFTuykyLCh7N13CXW">
+              <div class="ev-metric-name" data-page-node-id="GlCFL4bukiJZKmyprQFVdH">CPI 同比</div>
+              <div class="ev-metric-val" data-page-node-id="vjjRSQciKcTClXfcFHcxi7">0.9<span style="font-size:14px;font-weight:700;color:var(--text-soft);" data-page-node-id="KaaJKCh45eIkeZBwoP38nL">%</span></div>
+              <div class="ev-metric-period" data-page-node-id="YWGD0O1ECAgJ324Bdy4CBc"><span class="ev-src-dot" data-page-node-id="fdzBlR5rs14co1Xch12CkZ"></span>2026-09 · 统计局</div>
+            </div>
+            <div class="ev-metric" data-page-node-id="qEIta5FbTLczcRM1dFhM7P">
+              <div class="ev-metric-name" data-page-node-id="GlX4yf1VfMvR6uy5OolhP7">PPI 同比</div>
+              <div class="ev-metric-val" data-page-node-id="OEI5YnQqKgC49YwXYEyDa8">5.0<span style="font-size:14px;font-weight:700;color:var(--text-soft);" data-page-node-id="mNJKKUARVnEbji75poCgdG">%</span></div>
+              <div class="ev-metric-period" data-page-node-id="MP9hIftnWNRwJXZOWQRlLA"><span class="ev-src-dot" data-page-node-id="a0si6ZqXzEVPCZBbOMn9mP"></span>2026-09 · 环比 +1.2%</div>
+            </div>
+            <div class="ev-metric" data-page-node-id="wnYjHs4qdWGijs1OjHGWQd">
+              <div class="ev-metric-name" data-page-node-id="VH6qqCA7xPlQG7hKGJhq2o">规上工业增加值 同比</div>
+              <div class="ev-metric-val" data-page-node-id="fW4NZD7zGFLPu0w1KiHz07">5.5<span style="font-size:14px;font-weight:700;color:var(--text-soft);" data-page-node-id="zbFkodRHoQQD9ce7CrATW4">%</span></div>
+              <div class="ev-metric-period" data-page-node-id="0D0UdUbEgiq8ed1E7dswAL"><span class="ev-src-dot" data-page-node-id="WNHx69bSNXB1o5xZFT4ELJ"></span>2026-09 · 统计局</div>
+            </div>
+            <div class="ev-metric" data-page-node-id="ngKtPwalO3fLhs5eZDJQlH">
+              <div class="ev-metric-name" data-page-node-id="JTf7oqj7x2YNSBv7nfeirr">社会消费品零售总额 同比</div>
+              <div class="ev-metric-val" data-page-node-id="9ASj8VTvg9RkBQgiGLLRdI">1.1<span style="font-size:14px;font-weight:700;color:var(--text-soft);" data-page-node-id="YYik0J5DnNM8dYYF6N5Ze7">%</span></div>
+              <div class="ev-metric-period" data-page-node-id="7u6z8FnC2sxCoMobwXvv9R"><span class="ev-src-dot" data-page-node-id="mlcKFJbh1MhHfl8ZstggI6"></span>2026年1—9月 · 统计局</div>
+            </div>
+            <div class="ev-metric" data-page-node-id="RmF5pcOVIP3vD1oZUfuQln">
+              <div class="ev-metric-name" data-page-node-id="ChWUz7iqDyicJhhYLE3PLY">规上工业产能利用率</div>
+              <div class="ev-metric-val" data-page-node-id="Lrcx8m0PH9z6nGSIKmPnEh">73.1<span style="font-size:14px;font-weight:700;color:var(--text-soft);" data-page-node-id="7YgqB0PdVs1lzCQnWZPR2g">%</span></div>
+              <div class="ev-metric-period" data-page-node-id="8wbZRuW3r0nMnwCdWWIPE8"><span class="ev-src-dot" data-page-node-id="NInDqm2QWzsT69nHJu9lW3"></span>2026Q3 · 统计局</div>
+            </div>
+            <div class="ev-metric" data-page-node-id="EA6llLpgkrD8GWYuT9Y5XU">
+              <div class="ev-metric-name" data-page-node-id="b6ni2fCeTWKAwaPNxPP6ri">居民人均可支配收入</div>
+              <div class="ev-metric-val" data-page-node-id="bpo815Zi9tkLuWxGHNvh2t">34230<span style="font-size:13px;font-weight:700;color:var(--text-soft);" data-page-node-id="j92l5MP2uuE4DxR1sCyFWQ">元</span> <span class="up" style="font-size:13px;" data-page-node-id="XcEOoJp0Xrq7BoeUgyXkwL">+5.3%</span></div>
+              <div class="ev-metric-period" data-page-node-id="Bg1JiFpJFVfKB4RSKlfeEa"><span class="ev-src-dot" data-page-node-id="HR2JmFmY37rrwGzHlVx9FF"></span>2026年1—9月 · 名义增速</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ 新闻联播 ═══════════ -->
+      <div class="view" id="view-xwlb" data-page-node-id="d4yRlzhk2SiIdtBzlJZlgb">
+        <div class="ev-xwlb-wrap" data-page-node-id="PHQ2eYmPuvqOS9AYfWFrZd">
+          <div class="ev-date-rail" data-page-node-id="CXoBxJn5AbXeygzQ5PgZXf">
+            <div class="ev-date-item active" data-page-node-id="Yq6mUGL2nWoCWKpINAAzgH"><span data-page-node-id="L1wC0t0ICGF2O1A7mXgVXP">10-23</span><span class="ev-date-w" data-page-node-id="IENjZNhmCHiYlSAxXbBLYR">周五</span></div>
+            <div class="ev-date-item" data-page-node-id="QGtN7IDSmJXDupJ5rSvnlP"><span data-page-node-id="jecrsDiHc7ziiAGawJxFAV">10-22</span><span class="ev-date-w" data-page-node-id="ZKi9UKiCFdr7q5ZD3K4mtD">周四</span></div>
+            <div class="ev-date-item" data-page-node-id="w0IC3KDRkRICVUp2XRe6si"><span data-page-node-id="m84GUw7briURk2NCc3snIC">10-21</span><span class="ev-date-w" data-page-node-id="TCVeyeMEpWDgZyJ8miWmjt">周三</span></div>
+            <div class="ev-date-item" data-page-node-id="ME5GbbpiYgGW8zxjoQjJDJ"><span data-page-node-id="bOJp8qd7yDE6LLdUbQ5q4S">10-20</span><span class="ev-date-w" data-page-node-id="b06qpaQ2AWD7HKtpbN00ql">周二</span></div>
+            <div class="ev-date-item" data-page-node-id="bkxbBtzU8CnLY62wsmhmDs"><span data-page-node-id="5FFd3jPLK6yDUjYboSUkKr">10-19</span><span class="ev-date-w" data-page-node-id="rpZqJ0Yz0QPcRUuqeL0BZg">周一</span></div>
+            <div class="ev-date-item" data-page-node-id="Ukj1wZQ4FKzYfWVfl0UT5W"><span data-page-node-id="1Zo9dTDMcmqnCsFJoYSJdB">10-18</span><span class="ev-date-w" data-page-node-id="sn9jFD6GNiGaxsvALO1HbI">周日</span></div>
+            <div class="ev-date-item" data-page-node-id="JcrqqZSZyfu0SA5RFDS5Ia"><span data-page-node-id="2Anr0gxUIF2ae830XJrhyk">10-17</span><span class="ev-date-w" data-page-node-id="WnVPEiohnhJjAzB1HZtP6Y">周六</span></div>
+            <div class="ev-date-item" data-page-node-id="GSWCbyhh6GlcyKgBLNI3sr"><span data-page-node-id="IhDC0rzp1D44dfsm6Y6aM2">10-16</span><span class="ev-date-w" data-page-node-id="c39TyTM5bHQmmaxCUkL3vy">周五</span></div>
+            <div class="ev-date-item" data-page-node-id="AMWzAOdTLidL0NmyyB6nSp"><span data-page-node-id="vI2HtKUdsP26KjFNjJcGfd">10-15</span><span class="ev-date-w" data-page-node-id="zYMr7OirGB7OuNJGAJNLi2">周四</span></div>
+            <div class="ev-date-item" data-page-node-id="nKfX9o4DTCScrGOlnAS0Mu"><span data-page-node-id="FBKX6JiaiMrlzMIE1tG15t">10-14</span><span class="ev-date-w" data-page-node-id="hAAbynRPXj1GSSP4epyt6L">周三</span></div>
+            <div class="ev-date-item" data-page-node-id="m4fX5uXez498RJNWsGlCuB"><span data-page-node-id="IlPJlGUjfp5VgaDdJYY7R6">10-13</span><span class="ev-date-w" data-page-node-id="niMEF4p9grKtzcRODbRWb4">周二</span></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;" data-page-node-id="ZMS13Tj0YAnhH0u8FTfIlR">
+            <div class="ev-xwlb-head" data-page-node-id="wDjltOlr2uVE1wrWqbO3zP">
+              <span class="ev-xwlb-head-date" data-page-node-id="dGtKBKVfx8PpuPq72Rl7hD">2026年10月23日 星期五</span>
+              <span class="ev-xwlb-head-meta" data-page-node-id="DZJhBuetMAJYyneHr54ob3">19:00 播出 · 正片 13 条 · 时长 30:01</span>
+              <a class="ev-link" href="#" style="margin-left:auto;font-size:12.5px;" data-page-node-id="BFTDX5RmMjRiHY8ZLCR2A1">央视网原页 ↗</a>
+            </div>
+
+            <div class="ev-xwlb-full" data-page-node-id="VPev6w82GCw0L315tPeCRn">
+              <span class="ev-xwlb-thumb" data-page-node-id="rJHsc6x2QF3PNk0mZXWfj0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" data-page-node-id="EfVsALqHSKUHELSO2OCQZV"><path d="m9 6 9 6-9 6z" data-page-node-id="OpnuCA6bGZoAWL3AVnnBsG"/></svg></span>
+              <span data-page-node-id="Ej8iqC47V931OsExjInZX6">完整版《新闻联播》20261023 19:00</span>
+              <span class="ev-xwlb-dur" style="margin-left:auto;" data-page-node-id="WHShNjtZWoYJSu6sirLy9q">30:01</span>
+            </div>
+
+            <div class="ev-xwlb-item" data-page-node-id="Q1fENGsWW7eYGV9tODZJlp">
+              <span class="ev-xwlb-idx" data-page-node-id="4QiiIHePJpRLetBGYeCV93">1</span>
+              <span class="ev-xwlb-title" data-page-node-id="XzE2ezk7HDg3U6yhl1iiEi"><span style="color:var(--muted);font-weight:600;" data-page-node-id="OIugFK1UmWvDL5t4vwBfKf">[视频]</span>中共中央政治局召开会议 审议《关于二十届中央第七轮巡视情况的综合报告》 中共中央总书记习近平主持会议</span>
+              <span class="ev-xwlb-dur" data-page-node-id="fIBXyafw9mBaGkFg4b2O4R">01:47</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="81sccx4q68XUJusWm8JBSh">
+              <span class="ev-xwlb-idx" data-page-node-id="0isVNg4ceOviOIduA4Xhwt">2</span>
+              <span class="ev-xwlb-title" data-page-node-id="FIaKXD3fthfGbVoAuRludJ"><span style="color:var(--muted);font-weight:600;" data-page-node-id="LEA8vOw33Ac1TnUNs9hQQu">[视频]</span>习近平对西藏那曲市巴青县7.0级地震作出重要指示强调 全力开展人员搜救 妥善安置受灾群众 切实保障人民群众生命财产安全 李强作出批示</span>
+              <span class="ev-xwlb-dur" data-page-node-id="07DKGEQA07OkwHEcwuXUMc">01:50</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="5VjSl9ZvqWjK9IOEqvBMqs">
+              <span class="ev-xwlb-idx" data-page-node-id="kfUStzbbQzHAE374DZhptU">3</span>
+              <span class="ev-xwlb-title" data-page-node-id="AAtXHVmkKM3P18EAkFfI0k"><span style="color:var(--muted);font-weight:600;" data-page-node-id="PJPUqzU7RAis3diWpsNXxU">[视频]</span>应习近平邀请 德国总统将访华</span>
+              <span class="ev-xwlb-dur" data-page-node-id="fHBRrEgjTDx9UJgxKd6WOi">00:11</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="PW9dOJaE3oKg9SxPcudD2B">
+              <span class="ev-xwlb-idx" data-page-node-id="EN4CYhRMBjBrHE9Cgy6gWP">4</span>
+              <span class="ev-xwlb-title" data-page-node-id="G8ihNxHNMrbEOC2j7W1IEo"><span style="color:var(--muted);font-weight:600;" data-page-node-id="TEiVaTzd2xmdOsuFF9IP7C">[视频]</span>在新的长征路上奋力创造新的辉煌——习近平总书记在纪念中国工农红军长征胜利90周年大会上的重要讲话引发热烈反响</span>
+              <span class="ev-xwlb-dur" data-page-node-id="RFTUsRSAoWHSTIAEclaorg">07:27</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="rDsOOKwuk3WoHWUmbe1gK6">
+              <span class="ev-xwlb-idx" data-page-node-id="tbadxV3WwER3u6JSDyjXSf">5</span>
+              <span class="ev-xwlb-title" data-page-node-id="HJKYmcPEDdkHptG97iLilw"><span style="color:var(--muted);font-weight:600;" data-page-node-id="NgZuhrTp7eTtkl564Xw96z">[视频]</span>李强主持召开国务院常务会议</span>
+              <span class="ev-xwlb-dur" data-page-node-id="IELhS4w8y499vMFGGqVaOF">02:33</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="VCPYw97FoWDmSTj2brlf0v">
+              <span class="ev-xwlb-idx" data-page-node-id="frpCF0R3hjkGCA8o1fEeRk">6</span>
+              <span class="ev-xwlb-title" data-page-node-id="pdeliH3IjT1aEcQFrtsdJV"><span style="color:var(--muted);font-weight:600;" data-page-node-id="r3zyeUMifZGZB5BYuHknXt">[视频]</span>西藏那曲市巴青县7.0级地震抢险救援工作抓紧进行</span>
+              <span class="ev-xwlb-dur" data-page-node-id="rUCUuNsfPgP0P1gGlhF4by">02:43</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="Aw7tUBtfBkVWXNl2sovjRv">
+              <span class="ev-xwlb-idx" data-page-node-id="Qj5o6vdcUzl4GGlwVMrjl3">7</span>
+              <span class="ev-xwlb-title" data-page-node-id="7nCM6D9HORh0RVTJ5qWDAU"><span style="color:var(--muted);font-weight:600;" data-page-node-id="F4YDFDDkAg8xEr42rlDkEx">[视频]</span>中央组织部从代中央管理党费中划拨2500万元用于支持西藏抗震救灾工作</span>
+              <span class="ev-xwlb-dur" data-page-node-id="u8M8L1hhUYc9rFanENlP7j">00:15</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="m7mvEOSDTR4JvA0X0ojFHu">
+              <span class="ev-xwlb-idx" data-page-node-id="6MZw7OpIJqIJY81Nt4wCFN">8</span>
+              <span class="ev-xwlb-title" data-page-node-id="59CKntcHZ1HJLFrTQHUnIB"><span style="color:var(--muted);font-weight:600;" data-page-node-id="BA2mpFPfKm3S6SrJUQlvdt">[视频]</span>前三季度我国财政运行总体平稳</span>
+              <span class="ev-xwlb-dur" data-page-node-id="OJgyYFJ6SGV5ErT5PiBUqs">01:37</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="wsj0jEV6E0uChmzFLLSveR">
+              <span class="ev-xwlb-idx" data-page-node-id="yHyfudWMKqBoPAWyxsGWGw">9</span>
+              <span class="ev-xwlb-title" data-page-node-id="rH2fw4sg2BssVnD5xlBkfl"><span style="color:var(--muted);font-weight:600;" data-page-node-id="4w4H0ihOcTqcehrp1GHvKC">[视频]</span>第140届广交会第二期今天开展</span>
+              <span class="ev-xwlb-dur" data-page-node-id="nHOk3SYfXf9lCNqRwTVWoB">01:27</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="IAiCYQ1X8EXsTDPEv2H18q">
+              <span class="ev-xwlb-idx" data-page-node-id="3J0enNQT3BZOU3wEHOrS8G">10</span>
+              <span class="ev-xwlb-title" data-page-node-id="SGU6HFAgF6P94wUy9FfC5v"><span style="color:var(--muted);font-weight:600;" data-page-node-id="Or3QOrMpg1PPYrIhM0WxfF">[视频]</span>国内联播快讯</span>
+              <span class="ev-xwlb-dur" data-page-node-id="6CZ4K64BEtGDZgywol2yqI">02:07</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="1Fs5mZeLiWOXVNyZaiEn4M">
+              <span class="ev-xwlb-idx" data-page-node-id="SusA0QMUwVfpzy3Y2mBlPl">11</span>
+              <span class="ev-xwlb-title" data-page-node-id="VUXp7ngkJGY5obVQazREHF"><span style="color:var(--muted);font-weight:600;" data-page-node-id="N1MSFyxUkMNITrEulapMH3">[视频]</span>国际人士高度评价习近平主席在纪念中国工农红军长征胜利90周年大会上的重要讲话</span>
+              <span class="ev-xwlb-dur" data-page-node-id="3Xkv8foHIIoUPJebb0jsKQ">03:17</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="7Ultr0rfirwqFaF9U8nDGC">
+              <span class="ev-xwlb-idx" data-page-node-id="d2txI2Dti9wMugcgHWJRo4">12</span>
+              <span class="ev-xwlb-title" data-page-node-id="vExHIOySj1y2CDVDGEqDDm"><span style="color:var(--muted);font-weight:600;" data-page-node-id="2ZD0yp1oSh3EBnVRFnXEP1">[视频]</span>国际联播快讯</span>
+              <span class="ev-xwlb-dur" data-page-node-id="Icqy88jkHn3I0DlJ919i4F">01:46</span>
+            </div>
+            <div class="ev-xwlb-item" data-page-node-id="F5WfTjjoCgvCyyfoCPqC72">
+              <span class="ev-xwlb-idx" data-page-node-id="0yj5UtojMsSD5Gr8aV2pG9">13</span>
+              <span class="ev-xwlb-title" data-page-node-id="ovoqclY4T8EOBH15XgtWb6"><span style="color:var(--muted);font-weight:600;" data-page-node-id="RaWf7Qscf0qtqU9cuT3hWp">[视频]</span>二十四节气·霜降</span>
+              <span class="ev-xwlb-dur" data-page-node-id="dcLYXPvjTBrdQ2kEufFGYn">01:21</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ 数据发布 ═══════════ -->
+      <div class="view" id="view-releases" data-page-node-id="UWUZjYr3Pk39JyROUmxMSL">
+        <div class="ev-toolbar" data-page-node-id="TTHmb2heV0tEayoTz5EWQU">
+          <div class="segmented" data-page-node-id="W8NLmY9WSQoyBDHG3xtn1z">
+            <button class="segment active" data-page-node-id="aBuO2EaEun0D9ihImsvd7Y">全部</button>
+            <button class="segment" data-page-node-id="qh9uz4nM8pNGADYOYTxTAi">月度</button>
+            <button class="segment" data-page-node-id="vbKvqSJOCrVGXANIK3vfd5">季度</button>
+            <button class="segment" data-page-node-id="5ftrXDE7FBs9dkCJ26q3MF">年度·公报</button>
+            <button class="segment" data-page-node-id="d9EqREZFUGi4YW7HTxow5X">人口</button>
+          </div>
+          <input class="ev-search" placeholder="搜索标题或正文…" data-page-node-id="D12ZYIkPKibAinG2XyqFDk" />
+          <button class="btn" style="margin-left:auto;" data-page-node-id="8eze9qwItauX40L8FDlUru">仅看未读</button>
+        </div>
+
+        <div class="card" data-page-node-id="7pfEsEyfxx9AujJnZdgs5j">
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="NrbecMheNfOwYmhL8vdCSC">
+            <span class="ev-rel-date" data-page-node-id="cghA936Ch3gfpsf4NBB4d1">10-24</span>
+            <span class="ev-rel-title" data-page-node-id="mirGg7hPFo10e8Q5YhpCzE">2026年10月中旬流通领域重要生产资料市场价格变动情况</span>
+            <span class="ev-tag m" data-page-node-id="GD12DtAYCeNje9nkv6GmTK">价格</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="suRx4sxzKmKW3iEOxNOwAy">
+            <span class="ev-rel-date" data-page-node-id="12JHEhQtpUoBuUphzdV4qS">10-23</span>
+            <span class="ev-rel-title" data-page-node-id="GeYhuuMS8CCuJYwQEjlLA6">2025年中国创新指数比上年增长6.4%</span>
+            <span class="ev-tag p" data-page-node-id="oRhmKlfNOEsIYle43fUPbb">公报</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="KffBRszFScfIvW2Yv9BXoF">
+            <span class="ev-rel-date" data-page-node-id="KJ12YffowIO8ZaGrJgHTew">10-20</span>
+            <span class="ev-rel-title" data-page-node-id="jJzNUNfyUCXvoszAwtyXDV">2026年三季度国内生产总值初步核算结果</span>
+            <span class="ev-tag" data-page-node-id="w0FPdmnGxLU5HDkLG2tCb9">GDP</span>
+          </div>
+
+          <!-- 展开态（真实正文首段） -->
+          <div class="ev-rel-row" style="align-items:flex-start;border-bottom:none;" data-page-node-id="JDdCoPi3wdBOwnxRrX2ade">
+            <span class="ev-rel-date" data-page-node-id="SKQSOACquFowE0CDah9RZP">10-19</span>
+            <span class="ev-rel-title" style="color:var(--primary);font-weight:650;" data-page-node-id="kwgWmhzPdZ0ugRseFiXfRw">2026年前三季度居民收入和消费支出情况</span>
+            <span class="ev-tag g" data-page-node-id="xPMgOcANBTkxMWAB48l3ZN">收入</span>
+          </div>
+          <div class="ev-rel-open" data-page-node-id="TDgLfNouZWatthJ9zEzv1p">
+            <h4 data-page-node-id="RzNVYV2ubEbu9My3PIX6uX">2026年前三季度居民收入和消费支出情况</h4>
+            <p data-page-node-id="DPkdUZ4DJrmfKAwboBz9Sj">一、居民收入情况</p>
+            <p data-page-node-id="xDeCobpttWA6RNd68vpx7F">前三季度，全国居民人均可支配收入34230元，比上年同期名义增长5.3%，扣除价格因素，实际增长4.4%。分城乡看，城镇居民人均可支配收入44945元，增长4.5%，扣除价格因素，实际增长3.6%；农村居民人均可支配收入18809元，增长6.3%，扣除价格因素，实际增长5.6%。</p>
+            <table class="ev-table" data-page-node-id="H0Cqx2nr2sQoeo7e905hje">
+              <thead data-page-node-id="J3hQqKkWWKWvABg2VsdFCG">
+                <tr data-page-node-id="7p9q2czs6uaVdv3muthaeM"><th data-page-node-id="RX9al68rkybPTILfvBxDp9">指标</th><th style="text-align:right;" data-page-node-id="r5OPBYDQ4zNPy24C8CXlyb">绝对量（元）</th><th style="text-align:right;" data-page-node-id="wrWCflTQNm6SJEnJQUecGP">同比增长（%）</th></tr>
+              </thead>
+              <tbody data-page-node-id="w9fLA7LBulXOqDMJQyEWaf">
+                <tr data-page-node-id="wtmQVEgSd90BCsnVTH6Zq9"><td data-page-node-id="hxWJi4X9wvNmGLVj7zoIv6">（一）全国居民人均可支配收入</td><td class="num" data-page-node-id="dUQqrE6HcFXmEp7FzJaTaC">34230</td><td class="num" data-page-node-id="Rrx3PLv2Cz5iCt0ZO57ftq">5.3（4.4）</td></tr>
+                <tr data-page-node-id="P1vui79f1Ae6ixQRVVCjW4"><td data-page-node-id="VPjxcWWogyP5dhf1S0oJav">　城镇居民</td><td class="num" data-page-node-id="Hpvpo0L02dDaO96MFCG8nl">44945</td><td class="num" data-page-node-id="acxA3AsL5myDg9ubyS8lV5">4.5（3.6）</td></tr>
+                <tr data-page-node-id="kJO1hlfVI8zKdkUUda881n"><td data-page-node-id="jxmXZ7Miq348jEA6FNluww">　农村居民</td><td class="num" data-page-node-id="mubYIQtlrwIb5qFXvA2Cp9">18809</td><td class="num" data-page-node-id="FtFKxDQOWuCK2XLbiF5t2X">6.3（5.6）</td></tr>
+                <tr data-page-node-id="O21oCk9NG2DcG2BDDFQrlK"><td data-page-node-id="Gv1c0bP9HgwbiIxQaUBMo8">（二）全国居民人均可支配收入中位数</td><td class="num" data-page-node-id="KF39ABkVRmuIngejvf8hZ1">28388</td><td class="num" data-page-node-id="Mdtm9W9Vc910LC9tHYu9mK">4.6</td></tr>
+                <tr data-page-node-id="2RaWEF1lE8bvRDpPt0fq4I"><td data-page-node-id="dWibBSXEzfxc8NE9CHBlDP">（三）全国居民人均消费支出</td><td class="num" data-page-node-id="GLhk0otSnxriS5j3j4woaz">22354</td><td class="num" data-page-node-id="kM4HwuCAyMAR1PLp1QoX5F">3.6（2.7）</td></tr>
+              </tbody>
+            </table>
+            <p class="ev-cap" data-page-node-id="0Klh6bFXhA2l6QM6oKhujg">表1　2026年前三季度全国居民收支主要数据（括号内为实际增速）</p>
+            <div class="ev-open-foot" data-page-node-id="o3bSc54boaZ5gyOXO50qEH">
+              <a class="ev-link" href="#" data-page-node-id="fsdosyI0EHvjtHgVM2jZ5e">查看原文 ↗</a>
+              <a class="ev-link" href="#" data-page-node-id="wbDirLVC8QUxcj1nsw0s6L">相关数据表下载（.xls）</a>
+              <span style="margin-left:auto;color:var(--muted);font-size:11.5px;" data-page-node-id="GnAJuJNk6G9v8a7mc9I5KY">抓取 2026-10-24 17:50 · 已提取 3 个指标点</span>
+            </div>
+          </div>
+
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="QYeQyD88DDDfO7D0VvRi51">
+            <span class="ev-rel-date" data-page-node-id="6ustdxiFqgbL3Au5XFSVtR">10-19</span>
+            <span class="ev-rel-title" data-page-node-id="RZhA7QBSBm6mulbntMpU3w">2026年9月份规模以上工业增加值增长5.5%</span>
+            <span class="ev-tag o" data-page-node-id="j2azVacBsvCQGeCbEI8bs1">工业</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="pvA9IUWVdQ7CQYIpQFoHA7">
+            <span class="ev-rel-date" data-page-node-id="8r7ydVXXuaBctVN3gBXCFm">10-19</span>
+            <span class="ev-rel-title" data-page-node-id="q7VOWmorQFsMznVNjWrWpZ">2026年1—9月份全国固定资产投资基本情况</span>
+            <span class="ev-tag" data-page-node-id="l5A2EfEm6Ppu0jP2GPIrxs">投资</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="wYJ2756rTGQHJ9BQquLxyw">
+            <span class="ev-rel-date" data-page-node-id="aKvzYGNjz3D7rUVCm2hPio">10-19</span>
+            <span class="ev-rel-title" data-page-node-id="sS7w1MC0r1TRjkGHeOT9rO">2026年1—9月份全国房地产市场基本情况</span>
+            <span class="ev-tag m" data-page-node-id="xfLeXH4QlzjRHkJDuGcRHb">房地产</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="RdQvcjrGY4JbVbprzg1QU2">
+            <span class="ev-rel-date" data-page-node-id="3J0CS56aiMBjG3W7CUEgcH">10-19</span>
+            <span class="ev-rel-title" data-page-node-id="rQjIxBJ3qThwRmN6P6Mqbu">2026年1—9月份社会消费品零售总额增长1.1%</span>
+            <span class="ev-tag g" data-page-node-id="Z0vVDxrOCrwmetpIYJxQR7">消费</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="iTYzkwq9rKUfVxRxVOuKaJ">
+            <span class="ev-rel-date" data-page-node-id="223oex9RWdkQecJ5TUu4Po">10-19</span>
+            <span class="ev-rel-title" data-page-node-id="IxG5MLu7XGtlNht386ylND">2026年三季度全国规模以上工业产能利用率为73.1%</span>
+            <span class="ev-tag o" data-page-node-id="fk12qstMiGH9iFAtnGKPzh">工业</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;" data-page-node-id="Y44HiMbiaeKXomEzr5oBpM">
+            <span class="ev-rel-date" data-page-node-id="2wEHzJGNugmttkLIDU1fpC">10-19</span>
+            <span class="ev-rel-title" data-page-node-id="9lI2lT4sxgyZ3XzD53e3fK">2026年9月份70个大中城市商品住宅销售价格变动情况</span>
+            <span class="ev-tag m" data-page-node-id="EhTdpltEfThFZCx6qrRBoU">房地产</span>
+          </div>
+          <div class="ev-rel-row" style="align-items:flex-start;border-bottom:none;" data-page-node-id="VMQrmGfGCM0GIvyMApQ2xB">
+            <span class="ev-rel-date" data-page-node-id="GqnzS4Ghpmrq8JmRSy7tAA">10-14</span>
+            <span class="ev-rel-title" data-page-node-id="4BUvbD4Sbjl3z6TpYa5RCt">2026年9月份居民消费价格同比上涨0.9%</span>
+            <span class="ev-tag" data-page-node-id="dH3MTsI46gP9THqZJFyZE6">CPI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ 指标库 ═══════════ -->
+      <div class="view" id="view-metrics" data-page-node-id="EhEh3EBexzoByTk4DKc8bB">
+        <div class="ev-pills" data-page-node-id="zCLFGOGQjPKln1yjnai1aB">
+          <button class="ev-pill active" data-page-node-id="OAiHAJWpfBLdzJA90aYbD2">CPI 同比</button>
+          <button class="ev-pill" data-page-node-id="EGndRY8mAeQORGlEWE3y6C">PPI 同比</button>
+          <button class="ev-pill" data-page-node-id="eBGWq3Pf9tgU54iPqfLqi8">GDP 同比</button>
+          <button class="ev-pill" data-page-node-id="3AJjBwtEJxsM9p53SDUciS">规上工业增加值</button>
+          <button class="ev-pill" data-page-node-id="OBhoMzFhwX8lpxauqOcTEe">社零总额</button>
+          <button class="ev-pill" data-page-node-id="PJg0GAExp6NAC7LmwiGIrr">固定资产投资</button>
+          <button class="ev-pill" data-page-node-id="8KP4jxDFWyDQMvziC2We0c">城镇调查失业率</button>
+          <button class="ev-pill" data-page-node-id="7XQjP2K2vmV57RKdcAY4C9">居民人均可支配收入</button>
+          <button class="ev-pill" data-page-node-id="ak1vB5nSFzG4p3kXf2VDfV">人口总量</button>
+        </div>
+
+        <div class="card" data-page-node-id="Vmo0YUI9aMQUbT5iAJ2vr6">
+          <div class="ev-metric-hero" data-page-node-id="wPB4XBEi6TYOAuRIm9fmdD">
+            <div data-page-node-id="j2MhJa92jpDuAxwlY630jw">
+              <div class="ev-hero-name" data-page-node-id="lLetAuIGftWcpnBndScRgB">全国居民消费价格指数 同比</div>
+              <div class="ev-hero-val" data-page-node-id="l0wh6S0S0eNvYttv8XF3HM">0.9<span style="font-size:18px;font-weight:700;color:var(--text-soft);" data-page-node-id="xiaADNAHCkJlho5Y6iUlxZ">%</span></div>
+            </div>
+            <div class="ev-hero-meta" data-page-node-id="OeDF6rBNVIrgPQhqZeHuAS">
+              期次 <b data-page-node-id="aXuc5xuunR25SKIiHKpMQj">2026-09</b>　口径 <b data-page-node-id="PYCXGv8o3edT5lfgDJILIK">全国 · 同比 · 月度</b><br data-page-node-id="6xcgSmjWHEkrjkzcb7ZEAB">
+              来源 <b data-page-node-id="qVgH35XspGRD3FEcBONVxX">国家统计局</b>　发布 <b data-page-node-id="5xFH59VkBoylDBkymzpk4S">2026-10-14</b>
+            </div>
+            <div class="ev-hero-note" data-page-node-id="miVAAuqDs6p7iAj6QP94pm">
+              已收录期次 <b data-page-node-id="eHVmhvNMHBCw9fCH4UeyWr">1</b><br data-page-node-id="zM8lFfEvU1floXdmhjXeNW">最近抓取 2026-10-24 17:50
+            </div>
+          </div>
+
+          <div class="ev-chart-box" data-page-node-id="hmVGLJWT75eC5UCCWL1KIS">
+            <div class="ev-chart-empty" data-page-node-id="39TiVCqOF8qEwao75lKc3v">
+              <b data-page-node-id="DXLAlpB8MKxn98MR48jWiv">暂无历史走势</b>
+              当前仅收录 1 个期次（2026-09），不足以成线。<br data-page-node-id="ELXSdHQymjxCIEWOyK0nHi">
+              在「设置 → 历史回补」抓取往期发布后，这里会显示走势图。
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-page-node-id="x1voBxqkUTiEDwzzSSI9Lu">
+          <div class="card-title" data-page-node-id="VlgA0hfaVYcbzqEBi8mCvC">
+            <span data-page-node-id="vjkl1bYBMRKMUwcYGnPCTv">期次明细</span>
+            <span class="ct-sub" data-page-node-id="d0KCdDE1aUHzwPtQ05Gwub">每行都能点回官方原文</span>
+          </div>
+          <table class="ev-table" data-page-node-id="E471BfXOW2VS22XDgs7MLd">
+            <thead data-page-node-id="GvzKFUqblfzpJWhvA2zQkV">
+              <tr data-page-node-id="XOR4UMCORdO2ovV0pGf3jv"><th data-page-node-id="Bas2EfRiBaJGfMxlbEQ4Cj">期次</th><th style="text-align:right;" data-page-node-id="64jV0Ji9jZc0Lge9M0Omzy">数值</th><th style="text-align:right;" data-page-node-id="8fI7ocqHMDqnR0kM4B4r6d">发布日</th><th data-page-node-id="y0pSu6uYq70aDXsOvDc9NF">来源原文</th></tr>
+            </thead>
+            <tbody data-page-node-id="ud93OS5J2yyx1A1D7lUj1W">
+              <tr data-page-node-id="VZ7vExF2O2Tzun7AgQOx5G">
+                <td data-page-node-id="QPOg2feG3j16z5GP0kVVaW">2026-09</td>
+                <td class="num" data-page-node-id="E3vyy5HDyqenIg0CvAGkSu">0.9%</td>
+                <td class="num" data-page-node-id="iwrnu1eDT6B7dI5c914qVG">2026-10-14</td>
+                <td data-page-node-id="ABT8aUYOfA3GBb9JFKdiEA"><a class="ev-link" href="#" data-page-node-id="1mY6pCm7vtoURvHyozYxAK">2026年9月份居民消费价格同比上涨0.9% ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="ev-cap" data-page-node-id="FRHx62BdZ3UVgv1Jk1EnyH">原文摘录：「2026年9月份居民消费价格同比上涨0.9%」 · 存入时间 2026-10-24 17:50</p>
+        </div>
+      </div>
+
+      <!-- ═══════════ 占位视图 ═══════════ -->
+      <div class="view" id="view-calendar" data-page-node-id="mFEO3mwOVOAvVt9x6646nh">
+        <div class="card" data-page-node-id="tYP5DdlhlvV8HzZvhna8al">
+          <div class="card-title" data-page-node-id="iQ4Vyxgn8yiihmJILRs2LV"><span data-page-node-id="04v1mOKvNvQgBHKJuJOtDa">发布日历</span><span class="ct-sub" data-page-node-id="S4clyLCQIMgCbSTOKCDCUU">二期</span></div>
+          <div class="ev-empty" data-page-node-id="PMCcxsSljl9fBgzFgnL9FO">月历视图待二期：需要统计局发布日程的结构化接口，当前仅验证首页「今日/明日」两格。<br data-page-node-id="Jj4rrSxu44Gz1kkJ3tx0m1">一期用概览页的日程横幅替代。</div>
+        </div>
+      </div>
+
+      <div class="view" id="view-settings" data-page-node-id="AjHasPb1MDfE0TX5lQ8qvu">
+        <div class="card" data-page-node-id="LOXeGtdfRcS92aihRUoAOr">
+          <div class="card-title" data-page-node-id="XzD81yifRO42h62Cf78CK9"><span data-page-node-id="RF7H9xM9TtAsIz8AUUW6cd">抓取设置</span></div>
+          <div class="ev-rel-row" data-page-node-id="Xs3UwRM9y2doB0zDgXY9sp"><span class="ev-rel-title" data-page-node-id="wZ7kPv36dRNEq3qUON4guo">新闻联播（央视网）</span><span class="ev-tag g" data-page-node-id="HjvwxCtpKVsVN6DkLf5WIG">已启用</span></div>
+          <div class="ev-rel-row" data-page-node-id="4oGuvACZ4R0HAjxYux9Ae1"><span class="ev-rel-title" data-page-node-id="mgCTjYiTdQcrNypeILRsjn">数据发布（国家统计局）</span><span class="ev-tag g" data-page-node-id="axPnBaAwOk8qlZTL5MhM8z">已启用</span></div>
+          <div class="ev-rel-row" style="border-bottom:none;" data-page-node-id="0bCWxSTJJkaGiUh40XhJPB"><span class="ev-rel-title" data-page-node-id="KfAF6jjSg2GfoM8fSQ1kYI">指标自动提取</span><span class="ev-tag g" data-page-node-id="TiCOLvWeKNKxWW8TAD6Rd6">已启用</span></div>
+        </div>
+        <div class="card" data-page-node-id="ynLmbbUzDv4IiGbC3OjoqC">
+          <div class="card-title" data-page-node-id="koaFEk9FBESsjrDm3t9J6v"><span data-page-node-id="TkHe6i652NmUYedc9xTCl9">源状态</span></div>
+          <table class="ev-table" data-page-node-id="HVz2zWWCkCcLNbroqdzuZA">
+            <thead data-page-node-id="2Nzuap8S7Idt37dN2Vacuk"><tr data-page-node-id="itaOJlXOKtDpIlIRN7brl9"><th data-page-node-id="5NJauVcqsszb4yTcW9L8rm">源</th><th data-page-node-id="MdmDeTkVsstsL3ZLtotAnG">最近成功</th><th data-page-node-id="FdVqyc02wNOHLMmcWCd1Eb">解析条数</th><th data-page-node-id="SnJAqoXmv6wJhAH4H7Jc6n">状态</th></tr></thead>
+            <tbody data-page-node-id="tWn0PBspYhGOXWhTlsmxQs">
+              <tr data-page-node-id="lNrAOBtDcsqljTJsS3jYo7"><td data-page-node-id="6pI0e2MXKbHfDOAMW5EwjG">央视网 · 新闻联播</td><td data-page-node-id="mGFNKAPkKnhbLaYv4eYd76">10-24 17:50</td><td class="num" data-page-node-id="sPwxAWs5hNRydeLJ83VF4r">13</td><td data-page-node-id="aqKuRAyyU9nOkqbbOPAiGW"><span class="ev-tag g" data-page-node-id="QHA5zlJ6PlCMbalUjHIvOF">正常</span></td></tr>
+              <tr data-page-node-id="cG2f6ZunqM9aN4wD6zhMuH"><td data-page-node-id="c725OgxPDPqBekzqvt4BmF">国家统计局 · 数据发布</td><td data-page-node-id="QIFnADFSGfkCAPJUNc7Ji2">10-24 17:50</td><td class="num" data-page-node-id="xARCnEEuSyCI6qXTHMWoHo">15</td><td data-page-node-id="1yAumBmIarN3DLlEaoc8Qb"><span class="ev-tag g" data-page-node-id="TTebgRMsbfbGl2HoCAV80M">正常</span></td></tr>
+              <tr data-page-node-id="tTOoR3RowkKOnoIaxpcovY"><td data-page-node-id="7cgqv2sEM9bbf83Vwd3g5r">国家统计局 · 发布日程</td><td data-page-node-id="jpustpbGqLGy7CCN6FPomD">10-24 17:50</td><td class="num" data-page-node-id="Hj4qEGry18uRsIlVQtXEI0">2</td><td data-page-node-id="1H5nX6qzfWveT5hddrvJCY"><span class="ev-tag g" data-page-node-id="XjqwblKTwzmSGDztwUh8by">正常</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const META = {
+  dashboard:{h:'概览',s:'今天国家公布/播出了什么，数字是多少，原文在哪'},
+  xwlb:{h:'新闻联播',s:'逐日回看，一天一期 · 来源 央视网'},
+  releases:{h:'数据发布',s:'国家统计局发布的原文流 · 就地展开正文与表格'},
+  metrics:{h:'指标库',s:'核心宏观指标时序 · 每个数字都能点回原文'},
+  calendar:{h:'发布日历',s:'月历视图标出哪天出数'},
+  settings:{h:'设置',s:'抓取开关、源状态、历史回补'}
+};
+function go(key){
+  document.querySelectorAll('.menu-item').forEach(el=>el.classList.toggle('active', el.dataset.view===key));
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  const v=document.getElementById('view-'+key); if(v) v.classList.add('active');
+  document.getElementById('pageHeading').textContent=META[key].h;
+  document.getElementById('pageSubtitle').textContent=META[key].s;
+  document.querySelector('.content').scrollTop=0;
+}
+document.querySelectorAll('.menu-item').forEach(el=>el.addEventListener('click',()=>go(el.dataset.view)));
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>息屏</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden;
+               cursor: none; user-select: none; }
+  /* 全黑图片铺满视口（object-fit 保证任意窗口比例下都无白边） */
+  img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* 仅剩的一点提示光：极暗灰、3 秒后自行熄灭 */
+  .hint { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+          padding-bottom: 7vh; font: 13px/1 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+          color: #1c1c1c; letter-spacing: .35em; pointer-events: none;
+          transition: opacity 1.6s ease; }
+</style>
+</head>
+<body>
+<img src="black.png" alt="">
+<div class="hint">按任意键退出</div>
+<script>
+  // 加载即熄灯：请求工作台铺满视口并隐藏窗口标题栏（不在工作台 iframe 里时忽略）
+  try { window.focus(); } catch (e) {}
+  try {
+    if (window.parent !== window) {
+      parent.postMessage({ type: 'workbench:maximize' }, '*');
+      parent.postMessage({ type: 'workbench:blackout' }, '*');
+    }
+  } catch (e) {}
+  // 稍后把最后一点提示光也熄掉
+  setTimeout(() => {
+    const h = document.querySelector('.hint');
+    if (h) { h.style.opacity = '0'; setTimeout(() => h.remove(), 1700); }
+  }, 2600);
+  // 任意按键退出：嵌在工作台里 → 通知父页面关窗；独立浏览器窗口 → window.close()
+  addEventListener('keydown', () => {
+    try { parent.postMessage({ type: 'workbench:close' }, '*'); } catch (e) {}
+    try { window.close(); } catch (e) {}
+  }, { once: true });
+</script>
+</body>
+</html>

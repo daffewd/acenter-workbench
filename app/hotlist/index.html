@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>热榜聚合</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ctext%20y='52'%20font-size='52'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=8">
+<script src="vendor/vue.global.prod.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <!-- ============ 侧栏（与媒体中心同款外壳） ============ -->
+  <aside class="sidebar" :class="{ 'is-collapsed': sidebarCollapsed }">
+    <div class="sidebar-head">
+      <div class="logo" title="热榜聚合">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.2c3.1 3.5 5.4 6 5.4 9.1a5.4 5.4 0 0 1-10.8 0c0-3.1 2.3-5.6 5.4-9.1Z"/>
+          <path d="M12 12.4c1.2 1.4 1.9 2.3 1.9 3.3a1.9 1.9 0 0 1-3.8 0c0-1 .7-1.9 1.9-3.3Z"/>
+        </svg>
+      </div>
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-name">热榜聚合</div>
+        <div class="sidebar-brand-sub">实时热点 · 只读</div>
+      </div>
+      <button type="button" class="sidebar-toggle"
+              :title="sidebarCollapsed ? '展开侧栏' : '收起侧栏'"
+              @click="toggleSidebar">
+        <span class="sidebar-toggle-icon" :class="{ flip: sidebarCollapsed }">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m14 6-6 6 6 6"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button type="button" class="menu-item" :class="{ active: mode === 'single' }"
+              title="单源热榜" @click="setMode('single')">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.6" y="4.4" width="16.8" height="15.2" rx="4"/>
+            <path d="M7.6 9.4h8.8M7.6 13.2h8.8M7.6 17h5.2"/>
+          </svg>
+        </span>
+        <span class="menu-label">单源热榜</span>
+      </button>
+      <button type="button" class="menu-item" :class="{ active: mode === 'merge' }"
+              title="多源聚合" @click="setMode('merge')">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.6" y="3.6" width="7.2" height="7.2" rx="2.2"/>
+            <rect x="13.2" y="3.6" width="7.2" height="7.2" rx="2.2"/>
+            <rect x="3.6" y="13.2" width="7.2" height="7.2" rx="2.2"/>
+            <rect x="13.2" y="13.2" width="7.2" height="7.2" rx="2.2"/>
+          </svg>
+        </span>
+        <span class="menu-label">多源聚合</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="src-badge" :class="srcClass" :title="srcTitle">{{ srcText }}</span>
+      <div class="sidebar-foot-sub">
+        <span v-if="sources.length">{{ visibleSources.length }} 个热榜源</span>
+        <span v-else>加载源清单…</span>
+        <span class="sep">·</span>
+        <span>{{ statusApiBase }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 榜单列：所有榜单名竖排，可滚动 ============ -->
+  <aside class="source-panel" :class="{ 'is-open': sourcePanelOpen }">
+    <div class="panel-head">
+      <span class="panel-title">榜单</span>
+      <span class="panel-count" v-if="visibleSources.length">{{ visibleSources.length }}</span>
+      <div class="grow"></div>
+      <button type="button" class="panel-close" title="收起榜单" @click="sourcePanelOpen = false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="panel-tools" v-if="mode === 'merge'">
+      <span class="hint">已选 <b>{{ pick.length }}</b></span>
+      <button class="link" @click="pickSet(popular)">常用源</button>
+      <button class="link" @click="pickSet(plainIds)">全选</button>
+      <button class="link" @click="pick = []">清空</button>
+    </div>
+
+    <div class="panel-list">
+      <template v-for="g in groupedSources" :key="g.id">
+        <div class="panel-group">{{ g.label }}</div>
+        <button type="button" v-for="s in g.items" :key="s.id"
+                class="src-item"
+                :class="{ active: mode === 'single' ? (activeId === s.id) : pick.includes(s.id) }"
+                :disabled="s.disabled"
+                :title="s.label + (s.disabled ? '（NewsNow 标记不可用）' : '')"
+                @click="pickSource(s)"
+                @mouseenter="mode === 'single' ? (hoverId = s.id) : null"
+                @mouseleave="mode === 'single' ? (hoverId = '') : null">
+          <span class="src-check" v-if="mode === 'merge'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 12.5 4.4 4.4L19 7.4"/>
+            </svg>
+          </span>
+          <img :src="s.icon_url" alt="" loading="lazy" @error="onIconError">
+          <span class="src-name">{{ s.name }}</span>
+          <em v-if="s.title">{{ s.title }}</em>
+        </button>
+      </template>
+    </div>
+
+    <div class="panel-foot">
+      <label class="ck" v-if="mode === 'single'">
+        <input type="checkbox" v-model="showAlias"> 显示别名源（redirect）
+      </label>
+      <button v-else type="button" class="btn btn-primary btn-block"
+              :disabled="!pick.length || merging" @click="doMerge">
+        {{ merging ? '合并中…' : '合并查看' }}
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 主内容 ============ -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-main">
+        <h1 class="page-heading">{{ pageHeading }}</h1>
+        <p class="page-subtitle">{{ pageSubtitle }}</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost panel-toggle" @click="sourcePanelOpen = !sourcePanelOpen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          榜单
+        </button>
+        <div class="seg" v-if="mode === 'merge'">
+          <button :class="{ active: sortMode === 'rank' }" @click="sortMode = 'rank'" title="各源 #1 先排，多源混合时最公平">按名次</button>
+          <button :class="{ active: sortMode === 'heat' }" @click="sortMode = 'heat'" title="有真实热度的源排前面（不同源量纲不可比）">按热度</button>
+        </div>
+        <span class="meta-chip" v-if="updatedLabel">更新 {{ updatedLabel }}</span>
+        <div class="searchwrap">
+          <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/>
+          </svg>
+          <input class="search" v-model="keyword" type="search" placeholder="搜索标题…">
+          <button v-if="keyword" class="clear" @click="keyword = ''" title="清空">×</button>
+        </div>
+        <button class="btn btn-primary" @click="refresh" :disabled="loading || booting">
+          {{ (loading || merging) ? '刷新中…' : '刷新' }}
+        </button>
+        <button class="icon-btn" @click="toggleTheme" :title="theme === 'dark' ? '切换到浅色' : '切换到深色'">
+          <svg v-if="theme === 'dark'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"/>
+          </svg>
+          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- 数据源未就绪 -->
+      <div v-if="booting" class="boot">
+        <span class="spinner"></span>
+        <div class="boot-txt">
+          <b>数据源正在启动</b>
+          <span>{{ bootHint }} 已等待 {{ waited }}s</span>
+        </div>
+        <button class="btn btn-ghost" @click="kick" :disabled="kicking">{{ kicking ? '启动中…' : '立即唤醒' }}</button>
+      </div>
+
+      <!-- ============ 列表 ============ -->
+      <section class="card list-card">
+        <div class="list-head">
+          <span class="list-title">{{ listTitle }}</span>
+          <span class="list-meta" v-if="mergeMeta">{{ mergeMeta }}</span>
+          <span class="list-meta" v-else-if="items.length">共 {{ shown.length }} 条<template v-if="keyword.trim()">（筛选自 {{ items.length }}）</template></span>
+          <div class="grow"></div>
+          <button class="mini" v-if="shown.length" @click="copyAll">复制标题</button>
+        </div>
+
+        <div v-if="booting" class="empty">等待数据源就绪…</div>
+        <div v-else-if="loading && !items.length" class="empty">加载中…</div>
+        <div v-else-if="!items.length" class="empty">{{ emptyHint }}</div>
+        <div v-else-if="!shown.length" class="empty">没有匹配「{{ keyword }}」的条目</div>
+        <ol v-else class="list">
+          <li v-for="h in shown" :key="h.id" class="item">
+            <span class="rank" :class="rankClass(h.rank)">{{ h.rank }}</span>
+            <div class="body">
+              <a class="title" :href="h.url" target="_blank" rel="noopener noreferrer"
+                 :title="h.desc || h.title">
+                <template v-for="(seg, si) in segments(h.title)" :key="si"
+                  ><mark v-if="seg.hit">{{ seg.text }}</mark><template v-else>{{ seg.text }}</template></template>
+              </a>
+              <div class="meta">
+                <span class="src" v-if="mode === 'merge' || h.source_id !== activeId">{{ h.source_label }}</span>
+                <span class="heat" v-if="h.heat_text">{{ h.heat_text }}</span>
+                <span class="desc" v-if="h.desc">{{ h.desc }}</span>
+              </div>
+            </div>
+            <div class="ops">
+              <button class="mini" @click="copyOne(h)">复制</button>
+              <a class="mini" :href="h.url" target="_blank" rel="noopener noreferrer" v-if="h.url">打开</a>
+            </div>
+          </li>
+        </ol>
+        <div class="list-foot" v-if="items.length && mode === 'single'">
+          数据来自 NewsNow · 本页只读，不含任何发布动作
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast" v-if="toast">{{ toast }}</div>
+</div>
+
+<script src="app.js?v=5"></script>
+</body>
+</html>

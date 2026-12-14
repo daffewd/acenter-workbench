@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公考错题 · 电视</title>
+<style>
+  :root {
+    --bg: #0b0f16;
+    --panel: #151b26;
+    --panel-2: #1c2432;
+    --line: #2a3444;
+    --text: #eef2f8;
+    --soft: #b3bfd0;
+    --muted: #7c8aa0;
+    --accent: #4f8cff;
+    --ok: #22c55e;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    overflow: hidden; }
+
+  .wrap { display: flex; flex-direction: column; height: 100vh; }
+
+  header {
+    flex: none; display: flex; align-items: center; gap: 1.4vw;
+    padding: 1.5vh 2vw; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  .brand { font-size: clamp(18px, 1.65vw, 34px); font-weight: 800; letter-spacing: .04em; }
+  .brand span { color: var(--accent); }
+  .stats { display: flex; gap: 1.6vw; margin-left: auto; color: var(--soft);
+    font-size: clamp(12px, 1.15vw, 23px); }
+  .stats b { color: var(--text); font-size: clamp(15px, 1.4vw, 28px); }
+
+  main { flex: 1; display: flex; min-height: 0; gap: 1.5vw; padding: 1.8vh 2vw; }
+  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.1vh;
+    justify-content: flex-start; padding-top: 1.2vh; }
+  .right { flex: 1.05; min-width: 0; display: flex; flex-direction: column; gap: 1vh; }
+
+  .meta { display: flex; flex-wrap: wrap; gap: .7vw; font-size: clamp(11px, 1.05vw, 21px);
+    color: var(--muted); }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: .3vh .9vw;
+    background: var(--panel-2); }
+
+  .material {
+    flex: none; max-height: 46vh; overflow-y: auto; padding: 1.4vh 1.3vw;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    font-size: clamp(14px, 1.45vw, 30px); line-height: 1.7; color: var(--soft);
+    white-space: pre-wrap; word-break: break-word; scrollbar-width: thin;
+  }
+  /* 带图表的材料（资料分析）多给点高度：一张图就有 300px，46vh 连一张半都放不下 */
+  body.has-fig .material { max-height: 60vh; }
+  .material:empty { display: none; }
+  .material:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* 还有内容没显示时底部渐隐，提示「下面还有」 */
+  /* 材料里的图表：粉笔的图是白底 PNG，给个白底圆角才不会在深色页上糊掉 */
+  .material img.fig, .stem img.fig, .explain img.fig, .opt img.fig {
+    display: block; max-width: 100%; height: auto; margin: 1.2vh 0;
+    border-radius: 8px; background: #fff; }
+  .opt img.fig { margin: .6vh 0; }
+  .fig-err { display: inline-block; margin: 1vh 0; padding: .6vh 1vw;
+    border: 1px dashed var(--line); border-radius: 8px; color: var(--muted);
+    font-size: .8em; }
+  .material.ovf, .explain.ovf {
+    -webkit-mask-image: linear-gradient(#000 86%, rgba(0,0,0,.15) 100%);
+    mask-image: linear-gradient(#000 86%, rgba(0,0,0,.15) 100%);
+  }
+
+  .stem { flex: 0 1 auto; overflow-y: auto; font-size: clamp(16px, 1.92vw, 40px);
+    line-height: 1.62; white-space: pre-wrap; word-break: break-word; padding-right: .4vw; }
+  body.no-mat .stem { font-size: clamp(18px, 2.15vw, 44px); }
+  /* 没有材料时整列垂直居中：否则短题干顶在上沿，1080p 下底部要空掉三分之一屏 */
+  body.no-mat .left { justify-content: center; }
+  .stem:focus { outline: none; }
+
+  /* 选项列撑满右列并居中；选项按内容高度，不硬拉伸（4 个选项拉满会变成空盒子） */
+  #opts { flex: 1; min-height: 0; justify-content: center; }
+  body.answered #opts { flex: 0 0 auto; justify-content: flex-start; }
+
+  /* 作答后把选项压紧，把空间让给解析 */
+  body.answered .opt { font-size: clamp(13px, 1.44vw, 30px); padding: 1.05vh 1.1vw;
+    border-radius: 12px; }
+  body.answered .opt b { width: 1.42em; height: 1.42em; }
+  body.answered #opts { gap: .7vh !important; }
+
+  .opt {
+    display: flex; align-items: flex-start; gap: 1vw; width: 100%; text-align: left;
+    padding: 1.7vh 1.3vw; border-radius: 14px; cursor: pointer;
+    background: var(--panel); border: 2px solid var(--line); color: var(--text);
+    font: inherit; font-size: clamp(15px, 1.75vw, 36px); line-height: 1.48;
+    transition: border-color .12s, background .12s, transform .12s;
+  }
+  .opt b { flex: none; width: 1.55em; height: 1.55em; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--panel-2); border: 1px solid var(--line); font-size: .9em; }
+  .opt span { min-width: 0; word-break: break-word; }
+  .opt:focus { outline: none; border-color: var(--accent); background: #1b2740;
+    transform: scale(1.01); }
+  .opt:focus b { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt.picked { border-color: var(--accent); }
+  .opt.right { border-color: var(--ok); background: #10251a; }
+  .opt.right b { background: var(--ok); border-color: var(--ok); }
+  .opt.wrong { border-color: var(--bad); background: #2a1214; }
+  .opt.wrong b { background: var(--bad); border-color: var(--bad); }
+  .opt.dim { opacity: .5; }
+
+  .verdict { display: flex; align-items: center; flex-wrap: wrap; gap: .8vw;
+    font-size: clamp(18px, 1.75vw, 36px); font-weight: 800; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.bad { color: var(--bad); }
+  .verdict em { font-style: normal; font-size: .62em; font-weight: 600; color: var(--soft); }
+
+  .explain {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 1.4vh 1.3vw;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    font-size: clamp(13px, 1.35vw, 28px); line-height: 1.7; color: var(--soft);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .explain:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .next {
+    flex: none; padding: 1.9vh 1.2vw; border-radius: 14px; border: 2px solid var(--accent);
+    background: #16233a; color: var(--text); cursor: pointer;
+    font: inherit; font-size: clamp(16px, 1.55vw, 31px); font-weight: 700;
+  }
+  .next:focus { outline: none; background: var(--accent); }
+
+  footer { flex: none; padding: 1.2vh 2vw; border-top: 1px solid var(--line);
+    background: var(--panel); color: var(--muted);
+    font-size: clamp(12px, 1.05vw, 21px); display: flex; gap: 2vw; align-items: center; }
+  footer b { color: var(--soft); }
+
+  .empty { position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; color: var(--soft);
+    font-size: clamp(16px, 1.6vw, 32px); line-height: 1.8; background: var(--bg); }
+  .empty small { display: block; color: var(--muted);
+    font-size: clamp(12px, 1.1vw, 22px); margin-top: 1.6vh; }
+  .hide { display: none !important; }
+
+  /* 表头的模块按钮 */
+  .modbtn { flex: none; margin-left: 1.6vw; padding: 1vh 1.2vw; border-radius: 999px;
+    border: 2px solid var(--line); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: clamp(13px, 1.25vw, 26px); font-weight: 700; cursor: pointer; }
+  .modbtn:focus { outline: none; border-color: var(--accent); background: #1b2740; }
+  body.answered .modbtn { opacity: .45; }
+
+  /* 模块浮层 */
+  .modal { position: fixed; inset: 0; background: rgba(4, 7, 12, .82);
+    display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .mbox { width: min(72vw, 1100px); max-height: 82vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+    padding: 3vh 3vw; }
+  .mtitle { font-size: clamp(16px, 1.6vw, 32px); font-weight: 800; margin-bottom: 2vh; }
+  .mlist { display: flex; flex-direction: column; gap: 1vh; }
+  .mopt { display: flex; align-items: center; justify-content: space-between; gap: 1vw;
+    width: 100%; text-align: left; padding: 1.6vh 1.4vw; border-radius: 12px;
+    border: 2px solid var(--line); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: clamp(14px, 1.45vw, 30px); cursor: pointer; }
+  .mopt em { font-style: normal; color: var(--muted); font-size: .78em; }
+  .mopt:focus { outline: none; border-color: var(--accent); background: #1b2740; }
+  .mopt.on { border-color: var(--accent); }
+  .mopt.on em { color: var(--accent); }
+  .mhint { margin-top: 2vh; color: var(--muted); font-size: clamp(11px, 1.05vw, 21px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">公考<span>错题</span></div>
+    <button class="modbtn" id="modbtn" tabindex="0">模块：全部 ▾</button>
+    <div class="stats">
+      <div>待复习 <b id="s-total">—</b></div>
+      <div>今日 <b id="s-today">—</b></div>
+      <div>正确率 <b id="s-acc">—</b></div>
+      <div>第 <b id="s-idx">—</b> 题</div>
+    </div>
+  </header>
+
+  <!-- 模块筛选：电视上没有地址栏，换模块只能靠页面里这个浮层 -->
+  <div class="modal hide" id="module-modal">
+    <div class="mbox">
+      <div class="mtitle">按模块练</div>
+      <div class="mlist" id="mlist"></div>
+      <div class="mhint">↑↓ 选择 · OK 切换 · 选「取消」或再按一次左上角模块按钮退出</div>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="left">
+      <div class="meta" id="meta"></div>
+      <div class="material" id="material" tabindex="0"></div>
+      <div class="stem" id="stem" tabindex="0"></div>
+    </div>
+    <div class="right">
+      <div id="opts" style="display:flex;flex-direction:column;gap:1vh;"></div>
+      <div id="result" class="hide" style="display:flex;flex-direction:column;gap:1vh;min-height:0;flex:1;"></div>
+    </div>
+  </main>
+
+  <footer>
+    <span><b>↑ ↓ ← →</b> 移动</span>
+    <span><b>OK</b> 作答 / 下一题</span>
+    <span id="tip" style="margin-left:auto;"></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var K = new URLSearchParams(location.search).get('k') || '';
+  var MOD = new URLSearchParams(location.search).get('m') || '';
+  var I0 = Math.max(0, parseInt(new URLSearchParams(location.search).get('i') || '0', 10) || 0);
+  var FIRST_LOAD = true;
+  function api(p) { return p + (p.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(K); }
+
+  var QS = [], IDX = 0, ANSWERED = false, START = 0, TODAY = {}, DONE = {};
+  var el = {};
+  ['s-total', 's-today', 's-acc', 's-idx', 'meta', 'material', 'stem', 'opts', 'result', 'tip', 'main']
+    .forEach(function (id) { el[id.replace('s-', 's_')] = document.getElementById(id); });
+  el.modbtn = document.getElementById('modbtn');
+
+  /* ---------- 模块筛选浮层 ----------
+     电视上没有地址栏（壳子是固定 URL），换模块只能靠页面自己给入口。
+     模块名和题量直接来自 /api/bootstrap 的 by_module，不在这里硬编码。 */
+  var MODAL_OPEN = false, BY_MODULE = [];
+  var MOD_NAMES = {};   // 当前 URL 的 ?m=，中文原值
+
+  function openModuleModal() {
+    var box = document.getElementById('mlist');
+    box.innerHTML = '';
+    var items = [{ name: '', label: '全部模块', n: 0 }];
+    BY_MODULE.forEach(function (x) { items.push({ name: x.module, label: x.module, n: x.n }); });
+    var total = BY_MODULE.reduce(function (a, b) { return a + (b.n || 0); }, 0);
+    items[0].n = total;
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'mopt' + ((it.name || '') === (MOD || '') ? ' on' : '');
+      b.innerHTML = '<span>' + esc(it.label) + '</span><em>' + it.n + ' 题</em>';
+      b.addEventListener('click', function () { setModule(it.name); });
+      box.appendChild(b);
+    });
+    var cancel = document.createElement('button');
+    cancel.className = 'mopt mcancel';
+    cancel.innerHTML = '<span>取消</span><em>返回</em>';
+    cancel.addEventListener('click', closeModuleModal);
+    box.appendChild(cancel);
+    document.getElementById('module-modal').classList.remove('hide');
+    MODAL_OPEN = true;
+    var first = (box.querySelector('.mopt.on') || box.querySelector('.mopt'));
+    if (first) first.focus();
+  }
+
+  function closeModuleModal() {
+    document.getElementById('module-modal').classList.add('hide');
+    MODAL_OPEN = false;
+    el.modbtn.focus();
+  }
+
+  function setModule(name) {
+    MOD = name || '';
+    // 只改地址栏参数、不整页刷新，避免 WebView 重新白屏一次
+    try {
+      var u = new URL(location.href);
+      if (MOD) u.searchParams.set('m', MOD); else u.searchParams.delete('m');
+      history.replaceState(null, '', u.toString());
+    } catch (e) { /* 老 WebView 不支持 URL 构造就忽略，功能不受影响 */ }
+    closeModuleModal();
+    updateModLabel();
+    reload();
+  }
+
+  function updateModLabel() {
+    el.modbtn.textContent = '模块：' + (MOD || '全部') + ' ▾';
+    el.modbtn.classList.toggle('on', !!MOD);
+  }
+
+  function setStats(d) {
+    if (d.total != null) el.s_total.textContent = d.total;
+    if (d.today) {
+      TODAY = d.today;
+      var ans = TODAY.answered || 0, cor = TODAY.correct || 0;
+      el.s_today.textContent = ans;
+      el.s_acc.textContent = ans ? Math.round(cor * 100 / ans) + '%' : '—';
+    }
+  }
+
+  function renderEmpty(msg, sub) {
+    el.opts.innerHTML = '';
+    el.opts.classList.add('hide');
+    el.result.classList.add('hide');
+    el.result.innerHTML = '';
+    el.material.textContent = '';
+    el.material.classList.add('hide');
+    el.stem.textContent = '';
+    el.meta.innerHTML = '';
+    var box = document.getElementById('empty');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'empty';
+      box.className = 'empty';
+      document.body.appendChild(box);
+    }
+    box.innerHTML = msg + (sub ? '<small>' + sub + '</small>' : '');
+    box.classList.remove('hide');
+    el.s_idx.textContent = '—';
+  }
+
+  function render() {
+    var q = QS[IDX];
+    if (!q) { renderEmpty('这批题做完了', '回电视桌面歇会儿，或到工作台再放一批'); return; }
+    ANSWERED = false;
+    START = Date.now();
+    el.s_idx.textContent = (IDX + 1);
+
+    var meta = [];
+    if (q.module) meta.push('<span class="chip">' + esc(q.module) + '</span>');
+    if (q.knowledge) meta.push('<span class="chip">' + esc(String(q.knowledge)) + '</span>');
+    if (q.paper) meta.push('<span class="chip">' + esc(q.paper) + '</span>');
+    if (q.count > 1) meta.push('<span class="chip">错过 ' + q.count + ' 次</span>');
+    el.meta.innerHTML = meta.join('');
+
+    var box = document.getElementById('empty');
+    if (box) box.classList.add('hide');
+    el.material.classList.remove('hide');
+    el.material.innerHTML = md(q.material || '');
+    document.body.classList.toggle('no-mat', !q.material);
+    el.material.dataset.scroll = '1';
+    el.stem.innerHTML = md(q.stem || '');
+    document.body.classList.toggle('has-fig', !!el.material.querySelector('img.fig'));
+    wireFigs(el.material);
+    wireFigs(el.stem);
+
+    el.result.classList.add('hide');
+    el.result.innerHTML = '';
+    el.opts.classList.remove('hide');
+    el.opts.innerHTML = '';
+    document.body.classList.remove('answered');
+    (q.options || []).forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.className = 'opt';
+      b.dataset.k = o.key || String.fromCharCode(65 + i);
+      b.innerHTML = '<b>' + esc(b.dataset.k) + '</b><span>' + md(o.text || '') + '</span>';
+      b.addEventListener('click', function () { pick(b.dataset.k); });
+      el.opts.appendChild(b);
+    });
+    el.tip.textContent = '';
+    var first = el.opts.querySelector('.opt');
+    if (first) first.focus();
+
+    // 材料放不下一屏时，明确告诉用户怎么滚（电视上看不到滚动条）
+    requestAnimationFrame(function () {
+      var m = el.material;
+      if (m.textContent && m.scrollHeight > m.clientHeight + 8) {
+        el.tip.textContent = '材料较长 · 按 ← 移到材料区，↑↓ 翻看';
+        markOverflow(m);
+      } else {
+        m.classList.remove('ovf');
+      }
+    });
+  }
+
+  function markOverflow(node) {
+    function upd() {
+      var rest = node.scrollHeight - node.scrollTop - node.clientHeight;
+      node.classList.toggle('ovf', rest > 8);
+    }
+    if (!node.dataset.ovfBound) {
+      node.dataset.ovfBound = '1';
+      node.addEventListener('scroll', upd);
+    }
+    upd();
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* 粉笔的资料分析题把图表放在材料里，原文是 markdown 图片 `![x](url)`。
+     当纯文本显示就只剩一串链接，题根本没法做。
+     图片一律走本地 /img 代理：电视不必直连粉笔图床（它没有我们的代理/登录态），
+     第二次打开直接命中本机磁盘缓存。 */
+  var IMG_RE = /!\[[^\]]*\]\(\s*(https?:\/\/[^\s)]+)\s*\)/g;
+  function md(s) {
+    s = String(s == null ? '' : s);
+    var out = '', last = 0, m;
+    IMG_RE.lastIndex = 0;
+    while ((m = IMG_RE.exec(s)) !== null) {
+      out += esc(s.slice(last, m.index));
+      out += '<img class="fig" loading="lazy" alt="图表" src="' +
+        esc(api('/img?u=' + encodeURIComponent(m[1]))) + '">';
+      last = m.index + m[0].length;
+    }
+    return out + esc(s.slice(last));
+  }
+
+  /* 图片是异步加载的：加载完要重算「还能不能滚」，否则 ovf 渐隐提示会错。
+     顺带兜住下载失败（图床挂了/没网），别在电视上留个破图图标。 */
+  function wireFigs(node) {
+    [].forEach.call(node.querySelectorAll('img.fig'), function (im) {
+      im.addEventListener('load', function () {
+        markOverflow(node);
+        // 图是异步来的：材料「放不放得下」必须等图加载完再判，否则长材料不给提示
+        if (node === el.material) checkMatFit();
+      });
+      im.addEventListener('error', function () {
+        var d = document.createElement('div');
+        d.className = 'fig-err';
+        d.textContent = '图表加载失败';
+        im.parentNode.replaceChild(d, im);
+        markOverflow(node);
+        if (node === el.material) checkMatFit();
+      });
+    });
+    markOverflow(node);
+  }
+
+  /* 材料放不下一屏时，明确告诉用户怎么滚（电视上看不到滚动条） */
+  var MAT_HINT = '材料较长 · 按 ← 移到材料区，↑↓ 翻看';
+  function checkMatFit() {
+    var m = el.material;
+    if (!m) return;
+    if (m.innerHTML && m.scrollHeight > m.clientHeight + 8) {
+      if (!ANSWERED) el.tip.textContent = MAT_HINT;   // 别把「答对会移出错题本」盖掉
+      markOverflow(m);
+    } else {
+      if (el.tip.textContent === MAT_HINT) el.tip.textContent = '';
+      m.classList.remove('ovf');
+    }
+  }
+
+  function pick(key) {
+    if (ANSWERED) return;
+    var q = QS[IDX];
+    if (!q) return;
+    ANSWERED = true;
+    var ms = Date.now() - START;
+    el.tip.textContent = '判分中…';
+
+    fetch(api('/api/answer'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ qid: q.id, choice: key, elapsed_ms: ms })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { el.tip.textContent = d.detail || '提交失败'; ANSWERED = false; return; }
+      DONE[q.id] = true;
+      showResult(q, key, d);
+      setStats({ total: d.wrong_count, today: d.today });
+    }).catch(function (e) {
+      el.tip.textContent = '网络异常：' + e;
+      ANSWERED = false;
+    });
+  }
+
+  function showResult(q, key, d) {
+    var right = (d.answer || '').toUpperCase();
+    document.body.classList.add('answered');
+    [].forEach.call(el.opts.querySelectorAll('.opt'), function (b) {
+      var k = b.dataset.k;
+      b.classList.add('dim');
+      if (k === right) { b.classList.remove('dim'); b.classList.add('right'); }
+      else if (k === key) { b.classList.remove('dim'); b.classList.add('wrong'); }
+      b.disabled = true;
+    });
+
+    el.result.classList.remove('hide');
+    var v = document.createElement('div');
+    v.className = 'verdict ' + (d.correct ? 'ok' : 'bad');
+    v.innerHTML = (d.correct ? '✔ 正确' : '✘ 答错') +
+      '<em>正确答案 ' + esc(right) + ' · 你选 ' + esc(key) +
+      (q.your_answer && q.your_answer !== key ? ' · 上次选 ' + esc(q.your_answer) : '') + '</em>';
+    el.result.appendChild(v);
+
+    var ex = document.createElement('div');
+    ex.className = 'explain';
+    ex.tabIndex = 0;
+    ex.dataset.scroll = '1';
+    ex.innerHTML = md(d.explanation || '（这道题暂时没有解析）');
+    el.result.appendChild(ex);
+    requestAnimationFrame(function () { wireFigs(ex); });
+
+    var nx = document.createElement('button');
+    nx.className = 'next';
+    nx.textContent = '下一题  ▶';
+    nx.addEventListener('click', next);
+    el.result.appendChild(nx);
+    el.tip.textContent = '答对会移出错题本';
+
+    setTimeout(function () { nx.focus(); }, 30);
+  }
+
+  function next() {
+    IDX++;
+    if (IDX >= QS.length) reload();
+    else render();
+  }
+
+  function reload() {
+    var u = '/api/bootstrap?n=30' + (MOD ? '&m=' + encodeURIComponent(MOD) : '');
+    fetch(api(u)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { renderEmpty('加载失败', d.detail || ''); return; }
+      QS = (d.questions || []).filter(function (q) { return !DONE[q.id]; });
+      IDX = FIRST_LOAD ? Math.min(I0, Math.max(0, QS.length - 1)) : 0;
+      FIRST_LOAD = false;
+      BY_MODULE = d.by_module || [];
+      setStats({ total: d.total, today: d.today });
+      if (!QS.length) renderEmpty('错题本空了 🎉', '去电脑端公考助手导入新错题再来');
+      else render();
+    });
+  }
+
+  /* ---------- 遥控器：D-pad 可能不派发 keydown，所以两条路都兜住 ---------- */
+  /* 顺序 = 阅读顺序：材料/解析 → 选项 → 下一题。
+     材料放最前，是因为它与题干预判在左栏、选项在右栏，从上往下读就是先材料后选项。 */
+  function focusables() {
+    // 模块浮层打开时，焦点只在浮层里循环，免得跑到底下的选项上
+    if (MODAL_OPEN) return [].slice.call(document.querySelectorAll('#mlist .mopt, #mlist .mcancel'));
+    var list = [el.modbtn];
+    var m = document.getElementById('material');
+    var e = document.querySelector('#result .explain');
+    if (e && !el.result.classList.contains('hide')) list.push(e);
+    else if (m && m.innerHTML) list.push(m);
+    [].forEach.call(document.querySelectorAll('#opts .opt'), function (b) { list.push(b); });
+    var nx = document.querySelector('#result .next');
+    if (nx) list.push(nx);
+    return list;
+  }
+
+  function moveFocus(step) {
+    var list = focusables();
+    if (!list.length) return;
+    var cur = document.activeElement, i = list.indexOf(cur);
+    if (i < 0) { list[0].focus(); return; }
+    var n = (i + step + list.length) % list.length;
+    list[n].focus();
+  }
+
+  /* 电视容器（源码 _scan/tvapps/tvweb）会把方向键吃掉，转成 window.__tvnav(dir)。
+     它的实现是按屏幕坐标猜最近元素：实测从 A 按 ↓ 会直接跳到 C（漏掉 B），
+     而且材料区的内部滚动完全触发不了（视频/图表题就没法看全）。
+     容器只在 window.__tvnavInstalled 未设置时才注入它自己那套，所以这里抢先占位：
+     换成「按阅读顺序走 + 焦点在可滚区时先滚动」的确定性导航。 */
+  function tvScrollable(n) {
+    return !!n && n.scrollHeight > n.clientHeight + 4;
+  }
+  window.__tvnavInstalled = true;
+  window.__tvnav = function (dir) {
+    var list = focusables();
+    if (!list.length) return;
+    var cur = document.activeElement, i = list.indexOf(cur);
+    if (dir === 'click') {
+      if (cur && cur.classList && (cur.classList.contains('opt') || cur.classList.contains('next')
+          || cur.classList.contains('modbtn') || cur.classList.contains('mopt'))) {
+        cur.click();
+      }
+      return;
+    }
+    // 焦点在材料/解析里且还有内容没显示：方向键先滚它，别跳走
+    if (cur && cur.dataset && cur.dataset.scroll === '1' && tvScrollable(cur)) {
+      var step = Math.round(cur.clientHeight * 0.7);
+      if (dir === 'down') { cur.scrollTop += step; markOverflow(cur); return; }
+      if (dir === 'up') { cur.scrollTop -= step; markOverflow(cur); return; }
+    }
+    if (dir === 'up' || dir === 'left') {
+      if (i < 0) list[0].focus(); else if (i > 0) list[i - 1].focus();
+      return;
+    }
+    if (dir === 'down' || dir === 'right') {
+      if (i < 0) list[0].focus(); else if (i < list.length - 1) list[i + 1].focus();
+      return;
+    }
+  };
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    var a = document.activeElement;
+    // 焦点在可滚动区（材料/解析）时，方向键留给浏览器滚动，不抢
+    if (a && a.dataset && a.dataset.scroll === '1' &&
+        (k === 'ArrowDown' || k === 'ArrowUp')) {
+      return;
+    }
+    if (k === 'ArrowDown' || k === 'ArrowRight') { e.preventDefault(); moveFocus(1); return; }
+    if (k === 'ArrowUp' || k === 'ArrowLeft') { e.preventDefault(); moveFocus(-1); return; }
+    if (k === 'Enter' || k === ' ') {
+      if (a && (a.classList.contains('opt') || a.classList.contains('next')
+          || a.classList.contains('modbtn') || a.classList.contains('mopt'))) {
+        e.preventDefault();
+        a.click();
+        return;
+      }
+      if (MODAL_OPEN) { e.preventDefault(); return; }
+      if (ANSWERED) { e.preventDefault(); next(); }
+      return;
+    }
+    if (MODAL_OPEN && k === 'Escape') { e.preventDefault(); closeModuleModal(); return; }
+    // 数字直选
+    var n = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' }[k];
+    if (n && !ANSWERED && !MODAL_OPEN) { e.preventDefault(); pick(n); }
+  });
+
+  // 全局兜底：按 OK 时如果没有焦点（部分电视浏览器焦点在 body），当作答/下一题
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.tagName === 'BODY' && !MODAL_OPEN) {
+      var a = document.querySelector('#opts .opt');
+      if (a && !ANSWERED) a.click();
+      else if (ANSWERED) next();
+    }
+  });
+
+  el.modbtn.addEventListener('click', function () {
+    if (MODAL_OPEN) closeModuleModal(); else openModuleModal();
+  });
+  updateModLabel();
+
+  reload();
+  setInterval(function () {
+    // 每 2 分钟跟一次服务端统计（PC 端也可能在做题）
+    fetch(api('/api/bootstrap?n=0')).then(function (r) { return r.json(); })
+      .then(function (d) { if (d.ok) setStats({ total: d.total, today: d.today }); })
+      .catch(function () {});
+  }, 120000);
+})();
+</script>
+</body>
+</html>

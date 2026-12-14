@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程序启动器</title>
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7.5A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repo" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="7" cy="18" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17" cy="9" r="2.1" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 8.1v7.8M17 11.1c0 2.1-1.5 3-3.5 3.3-1.7.3-3 .7-3.5 1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4l9.5-9.5a2.1 2.1 0 0 0-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reveal" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5A1.5 1.5 0 0 1 18.5 20H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l.8 12.2A1.5 1.5 0 0 0 9.3 20.5h5.4a1.5 1.5 0 0 0 1.5-1.3L17 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.9l5.4-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 0 0-3 18.3c.5.1.6-.2.6-.5v-1.7c-2.4.5-3-1.1-3-1.1-.4-1-1-1.3-1-1.3-.8-.5.1-.5.1-.5.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.3-1.9-.2-3.9-1-3.9-4.2 0-.9.3-1.7.8-2.3-.1-.2-.4-1.1.1-2.3 0 0 .7-.2 2.4.9a8.2 8.2 0 0 1 4.3 0c1.6-1.1 2.3-.9 2.3-.9.5 1.2.2 2.1.1 2.3.5.6.8 1.4.8 2.3 0 3.2-2 4-3.9 4.2.3.3.6.9.6 1.8v2.6c0 .3.2.6.7.5A9.4 9.4 0 0 0 12 2.6z" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="10.5" height="10.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="shell">
+  <!-- ---------------- 左侧栏 ---------------- -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="eyebrow"><span class="dot"></span>LAUNCHER</span>
+      <h1>程序启动器</h1>
+      <p class="brand-sub">扫目录里的程序 · 标注用途 · 一点即启</p>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="side-foot">
+      <button class="ghost" id="btn-dirs">
+        <svg class="gi"><use href="#i-folder"/></svg><span>管理扫描目录</span>
+      </button>
+      <p class="foot-hint" id="foot-hint">加载中…</p>
+    </div>
+  </aside>
+
+  <!-- ---------------- 主区 ---------------- -->
+  <main class="main">
+    <header class="topbar">
+      <label class="search">
+        <svg class="gi"><use href="#i-search"/></svg>
+        <input id="q" type="search" placeholder="搜索程序 / 用途 / 路径" spellcheck="false">
+      </label>
+      <button class="icon-btn" id="btn-refresh" title="重新扫描">
+        <svg class="gi"><use href="#i-refresh"/></svg>
+      </button>
+      <button class="btn-dark" id="btn-add">
+        <svg class="gi"><use href="#i-plus"/></svg>添加文件夹
+      </button>
+    </header>
+
+    <div class="content">
+      <section class="paper">
+        <div class="paper-head">
+          <div class="ph-left">
+            <span class="eyebrow" id="eyebrow">全部程序</span>
+            <h2 id="title">全部程序</h2>
+          </div>
+          <div class="ph-right">
+            <span class="stat" id="stat"></span>
+          </div>
+        </div>
+
+        <ul class="plist" id="list"></ul>
+        <div class="empty" id="empty" hidden>
+          <b>这个范围里没找到程序</b>
+          <span>换个分组、清掉搜索词，或者去「管理扫描目录」把别的文件夹加进来（默认只扫 D:/code/<project>）。</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 目录管理弹层 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>扫描目录</h3>
+      <button class="x" id="m-close">✕</button>
+    </div>
+    <p class="modal-note">这些文件夹下的 <code>.lnk / .exe / .url / .bat / .cmd</code> 会被自动收进列表（最多下钻 3 层）。</p>
+    <ul class="dirs" id="dirs"></ul>
+    <div class="dir-add">
+      <input id="dir-path" type="text" placeholder="C:\Tools   （也支持 %USERPROFILE%\Tools）" spellcheck="false">
+      <button class="btn-dark sm" id="dir-add-btn">添加</button>
+    </div>
+    <div class="modal-foot">
+      <span class="dim">改完自动重新扫描</span>
+      <button class="ghost" id="m-done">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js?v=12"></script>
+</body>
+</html>

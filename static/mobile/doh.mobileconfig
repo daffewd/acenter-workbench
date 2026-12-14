@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>DNSSettings</key>
+            <dict>
+                <key>DNSProtocol</key>
+                <string>HTTPS</string>
+                <key>ServerURL</key>
+                <string>https://dns.alidns.com/dns-query</string>
+            </dict>
+            <key>PayloadDescription</key>
+            <string>用阿里公共 DNS（加密 DNS）解析域名，绕开运营商 DNS 对 wb.flyff.cc.cd 的限制。</string>
+            <key>PayloadDisplayName</key>
+            <string>工作台 · 加密 DNS</string>
+            <key>PayloadIdentifier</key>
+            <string>cc.flyff.workbench.doh.alidns</string>
+            <key>PayloadType</key>
+            <string>com.apple.dnsSettings.managed</string>
+            <key>PayloadUUID</key>
+            <string>6F1A2C3D-4B5E-4F60-8A71-92B3C4D5E6F7</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+        </dict>
+    </array>
+    <key>PayloadDescription</key>
+    <string>安装后手机在蜂窝网络下也能解析工作台的外网域名。不需要时可随时删除。</string>
+    <key>PayloadDisplayName</key>
+    <string>工作台 · 加密 DNS</string>
+    <key>PayloadIdentifier</key>
+    <string>cc.flyff.workbench.profile.doh</string>
+    <key>PayloadOrganization</key>
+    <string>Workbench</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false/>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>7A2B3C4D-5E6F-4A70-9B81-A2C3D4E5F607</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人智能体</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <h1>个人智能体</h1>
+      <p><span id="llm-badge" class="badge">—</span> · 只读取数走 DataHub · 写入一律审批</p>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="muted" id="session-label">新会话</span>
+    <button class="btn" id="btn-new">新会话</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="chat-panel">
+    <div class="messages" id="messages">
+      <div class="welcome">
+        <h2>今天想先看哪一块？</h2>
+        <p>我可以查健康、资产、待办、职业、信息、跨境与应用状态；写动作会先变成「待批准」。</p>
+      </div>
+    </div>
+    <div class="chips" id="chips">
+      <button data-q="今天待办情况怎么样？">今日待办</button>
+      <button data-q="我的净资产和配置风险怎么样？">资产体检</button>
+      <button data-q="最近健康数据有什么变化？">健康</button>
+      <button data-q="最新新闻联播要点">信息摘要</button>
+      <button data-q="跨境案件和网络资产有什么要处理？">跨境进度</button>
+      <button data-q="哪些应用没在跑？">应用状态</button>
+    </div>
+    <form class="composer" id="form">
+      <input id="input" placeholder="例如：提醒我明天 20:00 整理香港身份材料" autocomplete="off">
+      <button class="btn primary" id="btn-send" type="submit">发送</button>
+    </form>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>待批准</h2>
+        <span class="pill" id="pending-pill">0</span>
+        <button class="btn ghost" id="btn-refresh-ap">刷新</button>
+      </div>
+      <div class="list" id="approvals"><p class="muted">暂无待批准动作</p></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>今日晨报</h2>
+        <button class="btn ghost" id="btn-briefing">生成</button>
+      </div>
+      <div class="briefing muted" id="briefing">点击「生成」汇总待办 / 健康 / 资产 / 信息</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>技能库</h2>
+        <span class="muted" id="skill-count">—</span>
+      </div>
+      <div class="list" id="skills"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>工具</h2><span class="muted">读自动 · 写审批</span></div>
+      <div class="list" id="tools"></div>
+    </section>
+  </aside>
+</main>
+<script src="/app.js?v=2"></script>
+</body>
+</html>

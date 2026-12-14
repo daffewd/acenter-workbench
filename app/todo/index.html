@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待办事项</title>
+<link rel="stylesheet" href="style.css?v=89">
+<script src="vendor/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- 图标 sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6.2l1.4 1.4L8 5"/><path d="M4 12.2l1.4 1.4L8 11"/><path d="M4 18.2l1.4 1.4L8 17"/></symbol>
+  <symbol id="i-timeline" viewBox="0 0 24 24"><path d="M6 3.5v17"/><circle cx="6" cy="7.5" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="6" cy="16.5" r="1.8"/><path d="M10 7.5h10M10 12h7M10 16.5h9"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4"/><path d="M9 12h7M9 16h5"/></symbol>
+  <symbol id="i-goals" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-plans" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></symbol>
+  <symbol id="i-dailies" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></symbol>
+  <symbol id="i-trips" viewBox="0 0 24 24"><path d="M12 21.5s7-6.6 7-11.4A7 7 0 1 0 5 10.1c0 4.8 7 11.4 7 11.4z"/><circle cx="12" cy="9.8" r="2.6"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 20l1.6-5.4 6.6-2.4c1.1-.4 1.1-1.6 0-2L12.1 7.8 10.5 3 8.6 3.7l.5 5.3-4.4 1.6-1.6-1.6L1.5 9.8l2.4 4.6-2.4 4.6 1.6.8 1.6-1.6 4.4 1.6-.5 5.3z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5v14L9 18l6 2.5 6-2.5v-14L15 6.5 9 4z"/><path d="M9 4v14M15 6.5v14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15L18 15.5z"/><path d="M10 21h4"/></symbol>
+  <!-- 点亮态：铃身实心（fill 走 currentColor），铃锤仍留描边 -->
+  <symbol id="i-bell-on" viewBox="0 0 24 24"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15L18 15.5z" fill="currentColor" stroke="none"/><path d="M10 21h4" stroke-width="2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L20 9.5"/><path d="M20 4v5.5h-5.5"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4 14.5"/><path d="M4 20v-5.5h5.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M8.5 10l3.5 3.5L15.5 10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3H7l3-3-1-6z"/><path d="M12 12v9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></symbol>
+  <symbol id="i-kids" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 1 0-5.1-5.1L11.5 7"/><path d="M14 10.5a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 1 0 5.1 5.1L12.5 17"/></symbol>
+</svg>
+
+<!-- 任务节点（递归）：一行任务 + 下钻面板；面板里的子任务还是 task-node，可继续往下钻 -->
+<!-- 附件块（参考链接 + 图片）：挂在任务 / 目标 / KR / 计划 / 季度 / 笔记 / 打卡上 -->
+<script type="text/x-template" id="tpl-attach">
+  <div class="attach" :class="{ cmp: compact, open: open && compact }">
+    <div class="attach-head" @click.stop="toggle" @dblclick.stop>
+      <span v-if="compact" class="attach-chip" :class="{ on: total }" :title="total ? (linksN + ' 条参考 · ' + imgsN + ' 张图') : '加参考链接 / 图片'">
+        <svg class="ico"><use href="#i-link"></use></svg>{{ total || '' }}
+      </span>
+      <span v-else class="attach-t">
+        参考与附件
+        <em v-if="linksN">{{ linksN }} 条链接</em>
+        <em v-if="imgsN">{{ imgsN }} 张图</em>
+        <em v-if="!total" class="mut">也可以拖图 / 粘贴截图</em>
+      </span>
+      <span class="spacer"></span>
+      <template v-if="!compact || open">
+        <button class="lnk" @click.stop="openForm">＋ 链接</button>
+        <button class="lnk" @click.stop="$root.pickImage(node, otype, oid)">＋ 图片</button>
+      </template>
+    </div>
+
+    <div class="attach-body" v-if="!compact || open"
+         @click.stop="$root.setPasteTarget(node, otype, oid)"
+         @dragover.prevent="$root.dragKey = otype + ':' + oid"
+         @dragleave="$root.dragKey = ''"
+         @drop.prevent="$root.dropImages(node, $event, otype, oid)">
+
+      <!-- 有时间的链接 → 时间轴（changelog 样式） -->
+      <div class="tl" v-if="node.links_timed && node.links_timed.length">
+        <div class="tl-item" v-for="f in node.links_timed" :key="f.id">
+          <a class="tl-a" :href="f.url" target="_blank" rel="noopener noreferrer" :title="f.url">
+            <span class="tl-time">{{ f.at_label }}</span>
+            <span class="tl-title">{{ f.title }}</span>
+            <span class="tl-note" v-if="f.sub">{{ f.sub }}</span>
+          </a>
+          <button class="cp-btn" title="删除这条参考" @click.stop="$root.delFile(node, f)">
+            <svg class="ico"><use href="#i-trash"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 没认出时间的 → 普通链接行 -->
+      <div class="lk" v-for="f in node.links_plain || []" :key="f.id">
+        <a :href="f.url" target="_blank" rel="noopener noreferrer" :title="f.url">
+          <span class="lk-t">{{ f.title }}</span>
+          <span class="lk-h" v-if="f.sub">{{ f.sub }}</span>
+        </a>
+        <button class="cp-btn" title="删除这条参考" @click.stop="$root.delFile(node, f)">
+          <svg class="ico"><use href="#i-trash"></use></svg>
+        </button>
+      </div>
+
+      <div class="lf" v-if="draft">
+        <input class="lf-url" type="text" placeholder="粘贴链接，如 example.com/post"
+               v-model="draft.url" @keyup.enter="save">
+        <input class="lf-note" type="text" maxlength="500"
+               placeholder="说明：写「2 小时前」「10-20 更新」会自动排进时间轴"
+               v-model="draft.note" @input="preview">
+        <input class="lf-at" type="date" v-model="draft.at" @change="preview">
+        <button class="ghost-btn sm" @click.stop="save">添加</button>
+      </div>
+      <div class="lf-hint" :class="{ axis: draft && draft.axis }" v-if="draft && draft.label">{{ draft.label }}</div>
+
+      <div class="imgs" v-if="node.images && node.images.length">
+        <div class="im" v-for="f in node.images" :key="f.id" @click.stop="$root.viewImage(f)">
+          <img :src="f.url" :alt="f.title" loading="lazy">
+          <button class="im-x" title="删除" @click.stop="$root.delFile(node, f)">✕</button>
+        </div>
+      </div>
+      <div class="im-drop" :class="{ over: $root.dragKey === otype + ':' + oid }"
+           v-if="compact || imgsN">
+        拖图片到这里，或点一下这里再按 Ctrl+V 粘贴截图
+      </div>
+    </div>
+  </div>
+</script>
+
+<script type="text/x-template" id="tpl-task-node">
+  <div class="row" :data-id="node.id"
+       :class="{ sub: depth > 0, 'drag-src': $root.dragId === node.id,
+                            'drop-into': $root.dropId === node.id }"
+       @pointerdown="$root.onRowPointerDown(node, $event)"
+       @click="$root.toggleTaskOpen(node.id)">
+    <button class="ck" :class="ckCls"
+            :title="node.done ? '标记未完成' : '标记完成'" @click.stop="$root.toggleTask(node)"></button>
+    <div class="row-main">
+      <div class="row-title" :class="{ done: node.done, sm: depth > 0 }">
+        <span class="row-head">
+          <span class="rt-t"><svg class="ico tree-ico" v-if="node.child_total"><use href="#i-kids"></use></svg>{{ node.title }}</span>
+          <!-- 下一阶段：未完成子任务里时间最近的那个，只显示「阶段名 + 时间」（不再挂「下一阶段」四个字） -->
+          <template v-for="ns in [$root.nextStage(node)]" :key="'ns' + node.id">
+            <span v-if="ns" class="row-next" :class="{ past: ns.past }"
+                  :title="'下一阶段：' + ns.t + (ns.when ? ' · ' + ns.when : '')">
+              <b>{{ ns.t }}</b><em v-if="ns.when">{{ ns.when }}</em>
+            </span>
+          </template>
+        </span>
+      </div>
+      <div class="row-meta">
+        <span class="mtag" v-if="depth === 0">{{ node.grp }}</span>
+        <span class="mtag" :class="'p-' + node.priority">{{ node.priority_label }}优先级</span>
+        <!-- 定时任务标签：点一下 = 置灰取消（这一条不再自动续、也不算逾期），再点一下恢复 -->
+        <span class="mtag rep" v-if="node.repeat_label"
+              :class="{ off: node.repeat_off }"
+              :title="node.repeat_off
+                ? '已取消定时（不算逾期，也不会再自动续）· 点一下恢复'
+                : '定时任务：' + node.repeat_label + ' · 点一下取消（置灰，不算逾期）'"
+              @click.stop="$root.toggleRepeatOff(node)">🔁 {{ node.repeat_label }}<template v-if="node.repeat_off"> · 已停</template></span>
+        <span class="mtag" v-if="node.note">有备注</span>
+        <span class="mtag" v-if="node.child_total">子任务 {{ node.child_done }}/{{ node.child_total }}</span>
+        <span class="mtag" v-if="node.file_n" :title="node.file_n + ' 条参考链接'">🔗 {{ node.file_n }}</span>
+        <span class="mtag" v-if="node.img_n" :title="node.img_n + ' 张图片'">🖼 {{ node.img_n }}</span>
+      </div>
+    </div>
+    <!-- 行尾三列收成一个紧凑组（阶段 / 截止 / 进度），组内间距比行本身窄：
+         三列都定宽，任何一行的日期长短都不影响进度条的横坐标 —— 这是「各行进度条对齐」的关键 -->
+    <div class="row-tail">
+      <!-- 事件阶段：按真实进度 + 截止日算（已完成 / 已逾期 / 今日到期 / 进行中 / 未开始） -->
+      <span class="stage" :class="'st-' + $root.stageOf(node).k">{{ $root.stageOf(node).t }}</span>
+      <!-- 截止日：点一下就地改（输入框同宽同位，改完 PATCH 落库） -->
+      <input v-if="$root.dueEditId === node.id" class="due due-in" type="date"
+             v-model="$root.dueDraft" ref="dueIn"
+             @click.stop @change="$root.saveDue(node)" @blur="$root.saveDue(node)"
+             @keyup.enter="$root.saveDue(node)" @keyup.esc="$root.cancelDue()">
+      <span v-else class="due" :class="{ over: node.overdue, today: node.due_label === '今天' }"
+            :title="(node.due ? '截止 ' + node.due : '无期限') + ' · 点一下改日期'"
+            @click.stop="$root.editDue(node)">{{ $root.dueShort(node) }}</span>
+      <!-- 任务总进度：每一行都有（含叶子任务），点/拖直接改，双击恢复自动 -->
+      <div class="row-prog" :class="{ on: $root.pgId === node.id, man: node.progress_manual != null }">
+        <span class="pg-n" :class="{ hot: $root.pgShow(node) > 0 && $root.pgShow(node) < 100,
+                                  full: $root.pgShow(node) >= 100 }">{{ $root.pgShow(node) }}%</span>
+        <span class="pg-bar" draggable="false" :title="$root.pgTip(node)"
+              @pointerdown.stop.prevent="$root.pgStart(node, $event)"
+              @click.stop
+              @dblclick.stop="$root.pgClear(node)">
+          <i :style="{ width: $root.pgShow(node) + '%' }"
+             :class="{ done: $root.pgShow(node) >= 100 }"></i>
+          <b class="pg-knob" :style="{ left: $root.pgShow(node) + '%' }"></b>
+        </span>
+      </div>
+    </div>
+    <div class="row-end">
+      <!-- 🔔 单条提醒开关：点亮后这条任务到期时单独推一张飞书卡（放在删除/编辑图标前面） -->
+      <button class="cp-btn bell" :class="{ on: node.notify }"
+              :title="node.notify ? '已开启提醒（到期推飞书）· 点击关闭' : '开启提醒（到期推飞书）'"
+              @click.stop="$root.toggleBell(node)">
+        <svg class="ico"><use :href="node.notify ? '#i-bell-on' : '#i-bell'"></use></svg>
+      </button>
+      <button class="cp-btn" v-if="depth === 0" title="复制任务内容" @click.stop="$root.copyTask(node)">
+        <svg class="ico"><use href="#i-copy"></use></svg>
+      </button>
+      <button class="cp-btn" title="编辑" @click.stop="$root.openTaskEdit(node)">
+        <svg class="ico"><use href="#i-pen"></use></svg>
+      </button>
+      <button class="cp-btn" v-if="depth > 0" title="删除" @click.stop="$root.delTask(node)">
+        <svg class="ico"><use href="#i-trash"></use></svg>
+      </button>
+      <svg class="ico chev" :class="{ open: $root.tOpen[node.id] }"><use href="#i-chev"></use></svg>
+    </div>
+  </div>
+
+  <div class="subwrap task-detail" v-if="$root.tOpen[node.id]">
+    <!-- 自己备注里就写了时间段 → 顶上一行胶囊，省得展开子任务才看见 -->
+    <div class="span-line" v-if="node.span" :class="node.span.phase">
+      <i class="sl-dot"></i>
+      <span class="sl-time">{{ node.span.label }}</span>
+      <span class="sl-st">{{ $root.phaseText(node) }}</span>
+    </div>
+    <attach-box :node="node" otype="task" :oid="node.id"></attach-box>
+
+    <div class="kids" v-if="node.children.length">
+      <div class="sub-head">
+        子任务 <em>{{ node.child_done }}/{{ node.child_total }}</em>
+        <!-- 整块切换：列表 ↔ 时间线（默认有时间段的走时间线）。两种视图互斥，不混排 -->
+        <button class="tl-tog" v-if="$root.tlHas(node)" @click.stop="$root.tlToggle(node)">
+          {{ $root.tlOn(node) ? '看列表' : '看时间线' }}
+        </button>
+      </div>
+      <div class="stl" v-if="$root.tlOn(node)">
+        <div class="stl-item" v-for="c in $root.tlKids(node)" :key="'tlc' + c.id"
+             :class="$root.tlPhase(c)" @click.stop="$root.toggleTask(c)"
+             :title="c.done ? '点一下改回未完成' : '点一下标记完成'">
+          <i class="stl-dot"></i>
+          <div class="stl-main">
+            <div class="stl-time" :class="{ none: !c.span }">{{ $root.tlTime(c) }}</div>
+            <div class="stl-title" :class="{ done: c.done }">{{ c.title }}</div>
+          </div>
+          <span class="stl-st" :class="$root.tlPhase(c)">{{ $root.tlPhaseText(c) }}</span>
+          <button class="cp-btn" title="编辑" @click.stop="$root.openTaskEdit(c)">
+            <svg class="ico"><use href="#i-pen"></use></svg>
+          </button>
+        </div>
+      </div>
+      <task-node v-for="c in $root.tlRest(node)" :key="c.id" :node="c" :depth="depth + 1"></task-node>
+    </div>
+    <div class="act-row" @click.stop="$root.openSubTaskAdd(node)">＋ 添加子任务</div>
+  </div>
+</script>
+
+<!-- 行程详情面板：天切换 → 当天时间轴 + 路线链 → 待办/预算/清单 → 机票查询 -->
+<script type="text/x-template" id="tpl-trip-panel">
+<div class="tp">
+  <div class="tp-days">
+    <span class="tp-day" :class="{ on: sel === 0 }" @click="$root.setTripDay(t.id, 0)">全程</span>
+    <span class="tp-day" v-for="x in days" :key="x.day_index" :class="{ on: sel === x.day_index }"
+          @click="$root.setTripDay(t.id, x.day_index)">
+      <b>D{{ x.day_index }}</b><em v-if="x.date">{{ x.date.slice(5) }} {{ x.weekday }}</em>
+    </span>
+  </div>
+
+  <div class="tp-loading" v-if="!d">正在读行程…</div>
+
+  <template v-else>
+   <div class="tp-grid">
+    <div class="tp-col">
+    <div class="tp-daybox" v-for="x in shown" :key="x.day_index">
+      <div class="tp-dayhead">
+        <span class="tp-dnum">D{{ x.day_index }}</span>
+        <span class="tp-ddate" v-if="x.date">{{ x.date }} {{ x.weekday }}</span>
+        <input class="tp-dtitle" :value="x.title" maxlength="40" placeholder="这天的主题（可留空，回车保存）"
+               @change="$root.saveTripDay(t.id, x.day_index, $event.target.value)">
+      </div>
+
+      <!-- 路线链：按时间顺序把当天要去的地方串起来（示意，不是真实地理；点一下跳地图搜这个地点） -->
+      <div class="tp-chain" v-if="x.items.length">
+        <template v-for="(it, i) in x.items" :key="'c' + it.id">
+          <a class="cn" :href="$root.mapUrl(it.place || it.title)" target="_blank" rel="noopener"
+             :title="'在地图里搜：' + (it.place || it.title)">
+            <i class="cn-dot" :class="'k-' + it.kind"></i>{{ it.place || it.title }}
+          </a>
+          <span class="cn-line" v-if="i < x.items.length - 1"></span>
+        </template>
+      </div>
+
+      <div class="tp-item" v-for="it in x.items" :key="it.id"
+           :class="['k-' + it.kind, { 'is-done': it.status === 'done' }]">
+        <span class="tp-time">{{ it.time || '待定' }}</span>
+        <span class="tp-rail"><i class="tp-dot"></i></span>
+        <div class="tp-body">
+          <div class="tp-ititle">
+            {{ it.title }}
+            <span class="tp-tag" :class="'k-' + it.kind">{{ it.kind_label }}</span>
+            <span class="tp-tag st" v-if="it.status === 'booked'">已订</span>
+            <span class="tp-tag st done" v-if="it.status === 'done'">已玩</span>
+          </div>
+          <div class="tp-imeta">
+            <span v-if="it.place">{{ it.place }}</span>
+            <span v-if="it.minutes">⏱ {{ $root.fmtDur(it.minutes) }}</span>
+            <span v-if="it.cost">{{ $root.curSym(t.currency) }}{{ $root.fmtMoney(it.cost) }}</span>
+            <span class="tp-inote" v-if="it.note">{{ it.note }}</span>
+          </div>
+        </div>
+        <a class="tp-map" v-if="it.place" :href="$root.mapUrl(it.place + ' ' + (t.dest || ''))"
+           target="_blank" rel="noopener" title="在地图里打开这个地点">
+          <svg class="ico"><use href="#i-map"></use></svg>
+        </a>
+        <button class="cp-btn" title="编辑这一条" @click.stop="$root.openItemEdit(t, it)">
+          <svg class="ico"><use href="#i-pen"></use></svg></button>
+        <button class="cp-btn" title="删掉这一条" @click.stop="$root.delItem(t, it)">
+          <svg class="ico"><use href="#i-trash"></use></svg></button>
+      </div>
+
+      <div class="tp-empty" v-if="!x.items.length">这天还没排东西</div>
+
+      <div class="tp-addline">
+        <input class="tp-new" type="text" v-model="draft[x.day_index]" maxlength="80"
+               :placeholder="'加到 D' + x.day_index + ' · 回车就行'"
+               @keyup.enter="addItem(x.day_index)">
+        <button class="ghost-btn sm" @click="addItem(x.day_index)">＋ 加一条</button>
+      </div>
+    </div>
+    </div><!-- /tp-col -->
+
+    <!-- 右栏「这一天」速览：时间轴上看到的是「干什么」，这里给的是「在哪几站」，
+         每站一点就跳地图；汇总数字用来快速判断这天排得松不松、花多少。 -->
+    <aside class="tp-side" ref="side">
+      <div class="ts-head">
+        <span class="ts-k">{{ sel ? '这一天' : '全程' }}</span>
+        <em>{{ rangeLabel }}</em>
+      </div>
+      <div class="ts-nums">
+        <div><b>{{ stops.length }}</b><span>站</span></div>
+        <div><b>{{ rangeMinutes ? $root.fmtDurShort(rangeMinutes) : '—' }}</b><span>在途</span></div>
+        <div><b>{{ rangeCost ? $root.curSym(t.currency) + $root.fmtMoney(rangeCost) : '—' }}</b><span>花费</span></div>
+      </div>
+
+      <!-- 静态地图：后端出图 + 本地缓存，key 不进前端；没配 key 就只留一句提示 -->
+      <div class="ts-map" v-if="mapImg">
+        <img :src="mapImg" :alt="'地图：' + rangeLabel" loading="lazy" @error="onMapError">
+      </div>
+      <div class="ts-map" v-else-if="mapNeedKey">
+        <div class="ts-map-ph">
+          <svg class="ico"><use href="#i-map"></use></svg>
+          <p>填一个腾讯位置服务 key，<br>这里就能看到这一天的地图</p>
+          <form class="ts-key" @submit.prevent="saveKey">
+            <input v-model.trim="keyDraft" type="text" placeholder="粘贴 key" autocomplete="off"
+                   spellcheck="false" :disabled="keySaving">
+            <button type="submit" :disabled="!keyDraft || keySaving">{{ keySaving ? '…' : '保存' }}</button>
+          </form>
+          <a href="https://lbs.qq.com/dev/console/application/mine" target="_blank" rel="noopener">去控制台拿 key</a>
+          <em class="ts-keymsg" v-if="keyMsg">{{ keyMsg }}</em>
+        </div>
+      </div>
+      <div class="ts-map-err" v-else-if="mapErr">{{ mapErr }}<em v-if="mapDetail">{{ mapDetail }}</em></div>
+
+      <div class="ts-list" v-if="stops.length">
+        <a class="ts-stop" v-for="it in stops" :key="it.id"
+           :href="$root.mapUrl(it.place + ' ' + (t.dest || ''))" target="_blank" rel="noopener"
+           :title="'在地图里搜 ' + it.place">
+          <i class="cn-dot" :class="'k-' + it.kind"></i>
+          <span class="ts-t">{{ it.time || '待定' }}</span>
+          <span class="ts-p">{{ it.place }}</span>
+          <svg class="ico ts-go"><use href="#i-map"></use></svg>
+        </a>
+      </div>
+      <div class="ts-empty" v-if="!stops.length">这一天还没填地点</div>
+      <a class="ts-open" :href="$root.mapUrl(mapQuery)" target="_blank" rel="noopener">
+        <svg class="ico"><use href="#i-map"></use></svg>在地图里打开
+      </a>
+      <div class="ts-quota" v-if="quotaLine">{{ quotaLine }}</div>
+    </aside>
+   </div><!-- /tp-grid -->
+
+   <div class="tp-blocks">
+    <!-- 待办：就是 tasks 表里挂了这个行程的任务 -->
+    <div class="tp-block">
+      <div class="tp-bhead" @click="openTask = !openTask">
+        <span>待办</span><em>{{ d.task_done }}/{{ d.task_total }}</em>
+        <span class="spacer"></span>
+        <svg class="ico chev" :class="{ open: openTask }"><use href="#i-chev"></use></svg>
+      </div>
+      <div class="tp-bbody" v-if="openTask">
+        <div class="tp-task" v-for="k in d.tasks" :key="k.id">
+          <button class="ck sm" :class="{ done: k.done }" :title="k.done ? '标记未完成' : '标记完成'"
+                  @click="$root.toggleTask(k)"></button>
+          <span class="tp-tt" :class="{ done: k.done }">{{ k.title }}</span>
+          <span class="due" :class="{ over: k.overdue }" v-if="k.due_label">{{ k.due_label }}</span>
+          <button class="cp-btn" title="从行程移除（任务本身保留）" @click="$root.unlinkTripTask(t, k)">
+            <svg class="ico"><use href="#i-trash"></use></svg></button>
+        </div>
+        <div class="tp-empty" v-if="!d.tasks.length">还没有待办</div>
+        <div class="tp-addline">
+          <input class="tp-new" type="text" v-model="newTask" maxlength="120"
+                 placeholder="加一条待办，如「办签注」（回车）"
+                 @keyup.enter="addTask()">
+          <input class="tp-date" type="date" v-model="newTaskDue">
+          <button class="ghost-btn sm" @click="addTask()">＋</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 预算：6 类固定分类，计划 / 实际 -->
+    <div class="tp-block">
+      <div class="tp-bhead" @click="openBudget = !openBudget">
+        <span>预算</span>
+        <em>{{ $root.curSym(t.currency) }}{{ $root.fmtMoney(d.budget_actual) }} / {{ $root.curSym(t.currency) }}{{ $root.fmtMoney(d.budget_plan) }}</em>
+        <span class="spacer"></span>
+        <svg class="ico chev" :class="{ open: openBudget }"><use href="#i-chev"></use></svg>
+      </div>
+      <div class="tp-bbody" v-if="openBudget">
+        <div class="bd-row bd-head"><span>分类</span><span>计划</span><span>实际</span></div>
+        <div class="bd-row" v-for="b in d.budget" :key="b.category">
+          <span class="bd-k">{{ b.label }}</span>
+          <input class="bd-i" type="number" min="0" step="50" v-model.number="b.plan"
+                 @change="$root.saveBudget(t, d)">
+          <input class="bd-i" type="number" min="0" step="50" v-model.number="b.actual"
+                 @change="$root.saveBudget(t, d)">
+        </div>
+        <div class="bd-sum">
+          计划 <b>{{ $root.curSym(t.currency) }}{{ $root.fmtMoney(d.budget_plan) }}</b>
+          · 已花 <b>{{ $root.curSym(t.currency) }}{{ $root.fmtMoney(d.budget_actual) }}</b>
+          · 余 <b :class="{ over: d.budget_actual > d.budget_plan }">{{ $root.curSym(t.currency) }}{{ $root.fmtMoney(d.budget_plan - d.budget_actual) }}</b>
+        </div>
+        <div class="bd-hint" v-if="d.currency !== 'CNY'">行程币种 {{ d.currency }}，条目金额按原币记，不做汇率换算</div>
+      </div>
+    </div>
+
+    <!-- 行前清单 -->
+    <div class="tp-block">
+      <div class="tp-bhead" @click="openCheck = !openCheck">
+        <span>行前清单</span><em v-if="d.check_open">还有 {{ d.check_open }} 项没勾</em>
+        <span class="spacer"></span>
+        <svg class="ico chev" :class="{ open: openCheck }"><use href="#i-chev"></use></svg>
+      </div>
+      <div class="tp-bbody" v-if="openCheck">
+        <div class="ch-grp" v-for="g in checkGroups" :key="g.g">
+          <div class="ch-gh">{{ g.g }}<em v-if="g.open">{{ g.open }}</em></div>
+          <label class="ch-i" v-for="c in g.items" :key="c.id" :class="{ done: c.done }">
+            <input type="checkbox" :checked="c.done"
+                   @change="$root.toggleCheck(t, c, $event.target.checked)">
+            <span>{{ c.title }}</span>
+            <button class="cp-btn" type="button" title="删掉这项"
+                    @click.prevent.stop="$root.delCheck(t, c)">
+              <svg class="ico"><use href="#i-trash"></use></svg></button>
+          </label>
+        </div>
+        <div class="tp-addline">
+          <select class="tp-sel" v-model="newGrp">
+            <option v-for="g in $root.checkGroupOpts" :key="g" :value="g">{{ g }}</option>
+          </select>
+          <input class="tp-new" type="text" v-model="newCheck" maxlength="60"
+                 placeholder="加一项，如「转换插头」（回车）" @keyup.enter="addCheck()">
+          <button class="ghost-btn sm" @click="addCheck()">＋</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 机票 / 车票查询：只生成查询入口，不抓价、不编价 -->
+    <div class="tp-block">
+      <div class="tp-bhead" @click="openFly = !openFly">
+        <span>机票查询</span>
+        <em>{{ fly.from || '?' }} → {{ fly.to || '?' }}</em>
+        <span class="spacer"></span>
+        <svg class="ico chev" :class="{ open: openFly }"><use href="#i-chev"></use></svg>
+      </div>
+      <div class="tp-bbody" v-if="openFly">
+        <div class="fl-row">
+          <input class="fl-city" type="text" v-model="fly.from" list="airCities" placeholder="出发城市">
+          <span class="fl-arrow">→</span>
+          <input class="fl-city" type="text" v-model="fly.to" list="airCities" placeholder="到达城市">
+          <div class="fl-dates">
+            <input class="tp-date" type="date" v-model="fly.d1" title="去程日期">
+            <input class="tp-date" type="date" v-model="fly.d2" title="返程日期">
+          </div>
+        </div>
+        <div class="fl-links">
+          <a :href="$root.flightUrl(fly, 'go')" target="_blank" rel="noopener"
+             :class="{ off: !$root.flightUrl(fly, 'go') }">携程 · 去程</a>
+          <a :href="$root.flightUrl(fly, 'back')" target="_blank" rel="noopener"
+             :class="{ off: !$root.flightUrl(fly, 'back') }" v-if="fly.d2">携程 · 返程</a>
+          <a href="https://flight.qunar.com/" target="_blank" rel="noopener">去哪儿</a>
+          <a href="https://www.fliggy.com/air/" target="_blank" rel="noopener">飞猪</a>
+          <button class="lnk" type="button" @click="$root.copyFlight(fly)">复制查询条件</button>
+        </div>
+        <div class="fl-hint" v-if="!$root.airCode(fly.from) || !$root.airCode(fly.to)">
+          城市认不出三字码 —— 直接填三字码（如 szx / hkg）就能生成携程链接
+        </div>
+        <div class="fl-note">价格自己填进预算，这里不抓价也不猜价。深港段高铁 14 分钟 ¥75，比飞快。</div>
+      </div>
+    </div>
+
+    <attach-box :node="d" otype="trip" :oid="t.id"></attach-box>
+   </div><!-- /tp-blocks -->
+  </template>
+</div>
+</script>
+
+
+<div id="app" v-cloak>
+<!-- 机票查询的城市候选（只做输入提示，不联网） -->
+<datalist id="airCities">
+  <option v-for="c in airCities" :key="c" :value="c"></option>
+</datalist>
+<div class="shell" :style="accentStyle">
+
+  <!-- ================= 侧边栏 ================= -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="eyebrow"><span class="dot"></span>TASK / FLOW</div>
+      <h1 class="sb-title">待办事项</h1>
+      <p class="sb-sub">{{ navSub }}</p>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-item" v-for="t in tabs" :key="t.k"
+           :class="{ on: tab === t.k }" :style="{ '--navc': t.color }"
+           @click="switchTab(t.k)">
+        <svg class="ico"><use :href="'#i-' + t.k"></use></svg>
+        <span class="sb-label">{{ t.label }}</span>
+        <span class="badge" v-if="badge(t.k)">{{ badge(t.k) }}</span>
+      </div>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-item sb-mini" @click="doRefresh">
+        <svg class="ico"><use href="#i-refresh"></use></svg>
+        <span class="sb-label">刷新数据</span>
+      </div>
+      <div class="sb-user" :class="{ out: !me }" :title="meTip">
+        <div class="av">{{ meAvatar }}</div>
+        <div class="ub"><b>{{ meName }}</b><em>{{ meSub }}</em></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= 主区 ================= -->
+  <main class="main">
+
+    <header class="topbar">
+      <label class="search">
+        <svg class="ico"><use href="#i-search"></use></svg>
+        <input type="search" v-model="query" :placeholder="searchPlaceholder">
+        <span class="kbd" v-if="query" @click="query = ''">清除</span>
+      </label>
+      <div class="top-acts">
+        <button class="icon-sq" title="每日提醒" @click="showToast('每天 08:10 自动汇总逾期与今日到期的任务')">
+          <svg class="ico"><use href="#i-bell"></use></svg>
+        </button>
+        <button class="btn-dark" @click="openAdd">
+          <svg class="ico"><use href="#i-plus"></use></svg>{{ addLabel }}
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ---------------- 主卡片 ---------------- -->
+      <section class="paper">
+        <div class="paper-head">
+          <div class="eyebrow"><span class="dot"></span>{{ eyebrow }}</div>
+          <h2 class="doc-title">{{ pageTitle }}</h2>
+        </div>
+
+        <!-- ============ 任务 ============ -->
+        <template v-if="tab === 'tasks'">
+          <div class="metrics">
+            <div class="metric" style="--m: var(--accent)">
+              <span class="k">进行中</span><b class="v">{{ stats.open }}</b></div>
+            <div class="metric" :style="{ '--m': stats.today_due > 0 ? 'var(--warn)' : '#c9cad0' }">
+              <span class="k">今日到期</span><b class="v">{{ stats.today_due }}</b></div>
+            <div class="metric" :style="{ '--m': stats.overdue > 0 ? 'var(--danger)' : '#c9cad0' }">
+              <span class="k">已逾期</span><b class="v">{{ stats.overdue }}</b></div>
+            <div class="metric" style="--m: var(--ok)">
+              <span class="k">完成率</span><b class="v">{{ stats.completion }}<i>%</i></b></div>
+          </div>
+
+          <div class="chips" v-if="groups.length">
+            <span class="chip" :class="{ on: grpFilter === 'all' }" @click="grpFilter = 'all'">
+              全部<em>{{ openCount }}</em>
+            </span>
+            <span class="chip" v-for="g in groups" :key="g" v-show="countGroup(g)"
+                  :class="{ on: grpFilter === g }"
+                  @click="grpFilter = grpFilter === g ? 'all' : g">{{ g }}<em>{{ countGroup(g) }}</em></span>
+          </div>
+
+          <div class="list" v-if="filteredTasks.length">
+            <task-node v-for="t in filteredTasks" :key="t.id" :node="t" :depth="0"></task-node>
+          </div>
+          <div class="empty" v-else-if="query"><span class="e">没有匹配的任务</span>换个关键词试试</div>
+          <div class="empty" v-else><span class="e">这里空空如也</span>点右上角「{{ addLabel }}」，或按分组筛选查看</div>
+
+          <!-- 拖拽中才出现：放到这里 = 移回顶层（落点由 onRowPointerMove 的 elementFromPoint 判定） -->
+          <div class="drop-root" v-if="dragId" :class="{ on: dropRoot }">
+            {{ dropRoot ? '松手 → 移回顶层' : '拖到某条任务上 = 变成它的子任务（可任意层级）· 拖到这里 = 移回顶层' }}
+          </div>
+
+          <div class="done-wrap" v-if="doneCount">
+            <div class="done-head" @click="doneOpen = !doneOpen">
+              <span class="eyebrow">已完成 {{ doneCount }}</span>
+              <span class="spacer"></span>
+              <button class="lnk" @click.stop="clearDone">清空已完成</button>
+              <svg class="ico chev" :class="{ open: doneOpen }"><use href="#i-chev"></use></svg>
+            </div>
+            <div class="list dim" v-if="doneOpen">
+              <task-node v-for="t in doneTasks" :key="t.id" :node="t" :depth="0"></task-node>
+            </div>
+          </div>
+        </template>
+
+        <!-- ============ 时间线 ============
+             不新增录入：把库里本来就有日期的对象（任务截止 / 目标期望 / KR / 计划 KR / 行程 / 节点链接）
+             按日期铺成一条轴。没有日期的对象不会凭空出现，所以底部会点明「还有几个没设截止日」。 -->
+        <template v-if="tab === 'timeline'">
+          <div class="metrics" v-if="tline">
+            <div class="metric" style="--m: var(--accent)">
+              <span class="k">今天</span><b class="v">{{ tline.today_count }}</b></div>
+            <div class="metric" :style="{ '--m': tline.overdue_count > 0 ? 'var(--danger)' : '#c9cad0' }">
+              <span class="k">已逾期</span><b class="v">{{ tline.overdue_count }}</b></div>
+            <div class="metric" style="--m: var(--ok)">
+              <span class="k">节点总数</span><b class="v">{{ tline.total }}</b></div>
+            <div class="metric" style="--m: '#c9cad0'">
+              <span class="k">时间跨度</span><b class="v tl2-span">{{ tlineSpan }}</b></div>
+          </div>
+
+          <div class="chips" v-if="tline">
+            <span class="chip" :class="{ on: tlineKind === '' }" @click="tlineKind = ''">
+              全部<em>{{ tlineCounts.all }}</em>
+            </span>
+            <span class="chip" v-for="k in tlineKindRows" :key="k.k"
+                  :class="{ on: tlineKind === k.k }" @click="setTlineKind(k.k)">
+              {{ k.label }}<em>{{ k.n }}</em>
+            </span>
+          </div>
+
+          <div class="tl2-scope" v-if="tline">
+            <span class="tl2-seg" :class="{ on: tlineScope === 'all' }" @click="tlineScope = 'all'">全部</span>
+            <span class="tl2-seg" :class="{ on: tlineScope === 'future' }" @click="tlineScope = 'future'">从今天起</span>
+            <span class="tl2-seg" :class="{ on: tlineScope === 'past' }" @click="tlineScope = 'past'">只看过去</span>
+          </div>
+
+          <div class="tl2-loading" v-if="tlineLoading"><span class="spin"></span>读取时间线…</div>
+
+          <div class="tl2" v-if="!tlineLoading && tlineGroups.length">
+            <div class="tl2-month" v-for="g in tlineGroups" :key="g.key">
+              <div class="tl2-mhead"><span>{{ g.label }}</span><em>{{ g.items.length }}</em></div>
+              <template v-for="it in g.items" :key="it.kind + '|' + it.date + '|' + (it.ref_id || 0)">
+                <div class="tl2-today" v-if="it.divider"><span>{{ it.divider }}</span></div>
+                <div class="tl2-row" :class="'k-' + it.kind" @click="gotoRef(it)">
+                  <div class="tl2-rail"><i class="tl2-dot" :class="{ done: it.done, over: it.extra && it.extra.overdue }"></i></div>
+                  <div class="tl2-body">
+                    <div class="tl2-line">
+                      <span class="tl2-date">{{ it.date.slice(5) }}</span>
+                      <span class="tl2-kind">{{ it.kind_label }}</span>
+                      <span class="tl2-title" :class="{ done: it.done }">{{ it.title }}</span>
+                    </div>
+                    <div class="tl2-sub">
+                      {{ it.sub }}
+                      <span class="tl2-over" v-if="it.extra && it.extra.overdue">· 已逾期</span>
+                      <span class="tl2-over" v-else-if="it.is_today">· 今天</span>
+                    </div>
+                  </div>
+                  <svg class="ico chev tl2-go"><use href="#i-chev"></use></svg>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="empty" v-else-if="!tlineLoading && tlineErr">
+            <span class="e">时间线读不出来</span>{{ tlineErr }}
+          </div>
+          <div class="empty" v-else-if="!tlineLoading && tline">
+            <span class="e">这段时间没有带日期的条目</span>给任务填个截止日，或换个筛选
+          </div>
+
+          <div class="tl2-note" v-if="tline && tline.undated && tline.undated.task">
+            还有 <b>{{ tline.undated.task }}</b> 个未完成任务没有截止日 —— 它们不会出现在时间线上。
+          </div>
+          <div class="tl2-note dim" v-if="tline">
+            数据来源：任务截止日、目标期望完成、关键结果 / 计划 KR 的截止日、行程起止、以及挂了「时间节点」的链接。
+            点任意一条跳到对应页面。
+          </div>
+        </template>
+
+        <!-- ============ 目标（OKR：一个目标 = 一个 O，下面挂 KR） ============ -->
+        <template v-if="tab === 'goals'">
+          <div class="list" v-if="filteredGoals.length">
+            <template v-for="g in filteredGoals" :key="g.id">
+              <div class="row" @click="toggleExpand(g.id)">
+                <button class="ck" :class="{ done: g.done }" @click.stop="toggleGoal(g)"></button>
+                <div class="row-main">
+                  <div class="row-title" :class="{ done: g.done }">
+                    <span class="o-badge" v-if="g.kr_total">O</span>{{ g.title }}
+                  </div>
+                  <div class="row-meta">
+                    <span class="mtag" :class="{ bad: g.overdue }" v-if="g.due_text">{{ g.due_text }}</span>
+                    <span class="mtag" v-if="g.kr_total">KR {{ g.kr_done }}/{{ g.kr_total }}</span>
+                    <span class="mtag" v-else-if="g.child_total">任务 {{ g.child_done }}/{{ g.child_total }}</span>
+                    <span class="mtag next" v-if="g.next_kr" :title="g.next_kr">下一步 · {{ g.next_kr }}</span>
+                    <span class="mtag dim" v-if="!g.kr_total && !g.child_total && !g.done">未拆 KR</span>
+                  </div>
+                </div>
+                <div class="row-end">
+                  <span class="pct" :class="{ full: g.progress >= 100 }">{{ g.progress }}<i>%</i></span>
+                  <div class="minibar"><i :style="{ width: g.progress + '%' }"></i></div>
+                  <svg class="ico chev" :class="{ open: expanded[g.id] }"><use href="#i-chev"></use></svg>
+                </div>
+              </div>
+
+              <div class="subwrap okr-wrap" v-if="expanded[g.id]">
+                <div class="kr-list" v-if="g.krs.length">
+                  <div class="kr-row" v-for="k in g.krs" :key="k.id">
+                    <div class="kr">
+                      <button class="ck sm" :class="{ done: k.done }" title="标记完成 / 取消"
+                              @click.stop="toggleGoalKR(g, k)"></button>
+                      <div class="kr-body">
+                        <div class="kr-title" :class="{ done: k.done }">{{ k.title }}</div>
+                        <div class="kr-meta">
+                          <input class="kr-slider" type="range" min="0" max="100" step="5" :value="k.progress"
+                                 @input="onGoalKRInput(g, k, $event.target.value)"
+                                 @change="commitGoalKR(g, k)">
+                          <b class="kr-pct">{{ k.progress }}<i>%</i></b>
+                          <span class="due" :class="{ over: k.overdue }" v-if="k.due_label">{{ k.due_label }}</span>
+                        </div>
+                      </div>
+                      <attach-box :node="k" otype="goal_kr" :oid="k.id" compact></attach-box>
+                      <button class="kr-w" :class="{ on: k.weight > 1 }"
+                              :title="'权重 ×' + k.weight + '：决定这条 KR 在总进度里占多少（点一下 1→2→3 循环）'"
+                              @click.stop="bumpGoalKRWeight(g, k)">×{{ k.weight }}</button>
+                      <button class="cp-btn" title="删除这条 KR" @click.stop="delGoalKR(g, k)">
+                        <svg class="ico"><use href="#i-trash"></use></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="kr-w-tip" v-if="g.krs.length">点右边的 ×N 调权重：×2 表示这条 KR 在总进度里占两倍分量</div>
+                <attach-box :node="g" otype="goal" :oid="g.id"></attach-box>
+                <div class="kr-add">
+                  <input type="text" v-model="g._kr" :placeholder="g.krs.length ? '再加一条 KR' : '拆成 KR 才能跟踪进度，如「完成 4 次思想汇报」'"
+                         maxlength="120" @keyup.enter="addGoalKR(g)">
+                  <input class="kr-date" type="date" v-model="g._krDue">
+                  <button class="ghost-btn sm" @click="addGoalKR(g)">＋ KR</button>
+                </div>
+
+                <div class="kids" v-if="g.children.length">
+                  <div class="sub-head">关联任务 <em>{{ g.child_done }}/{{ g.child_total }}</em></div>
+                  <div class="row sub" v-for="c in g.children" :key="c.id">
+                    <button class="ck sm" :class="{ done: c.done }" @click.stop="toggleTask(c)"></button>
+                    <div class="row-main">
+                      <div class="row-title" :class="{ done: c.done }">{{ c.title }}</div>
+                      <div class="row-meta"><span class="due" :class="{ over: c.overdue }">{{ c.due_label }}</span></div>
+                    </div>
+                    <button class="cp-btn bell" :class="{ on: c.notify }"
+                            :title="c.notify ? '已开启提醒（到期推飞书）· 点击关闭' : '开启提醒（到期推飞书）'"
+                            @click.stop="$root.toggleBell(c)">
+                      <svg class="ico"><use :href="c.notify ? '#i-bell-on' : '#i-bell'"></use></svg>
+                    </button>
+                    <button class="cp-btn" title="删除" @click.stop="delTask(c)">
+                      <svg class="ico"><use href="#i-trash"></use></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="act-row" @click.stop="openGoalTaskAdd(g)">＋ 添加关联任务</div>
+                <div class="act-row red" @click.stop="delGoal(g)">删除该目标</div>
+              </div>
+            </template>
+          </div>
+          <div class="empty" v-else-if="query"><span class="e">没有匹配的目标</span>换个关键词试试</div>
+          <div class="empty" v-else><span class="e">还没有目标</span>点右上角「{{ addLabel }}」设立一个</div>
+        </template>
+
+        <!-- ============ 计划（一个计划 = 多个 O，每个 O 下挂 KR） ============ -->
+        <template v-if="tab === 'plans'">
+          <div class="list" v-if="filteredPlans.length">
+            <div class="plan" v-for="p in filteredPlans" :key="p.id">
+              <div class="plan-head">
+                <span class="plan-title" @click="openPlanEdit(p)">{{ p.title }}</span>
+                <span class="plan-auto" v-if="p.auto">{{ p.auto_src === 'quarter' ? '按季度自动' : '按 KR 自动' }}</span>
+                <span class="plan-pct">{{ p.progress }}<i>%</i></span>
+                <button class="cp-btn" title="编辑" @click="openPlanEdit(p)">
+                  <svg class="ico"><use href="#i-pen"></use></svg>
+                </button>
+                <button class="cp-btn" title="删除" @click="delPlan(p)">
+                  <svg class="ico"><use href="#i-trash"></use></svg>
+                </button>
+              </div>
+              <div class="plan-bar"><i :style="{ width: p.progress + '%' }"></i></div>
+              <!-- 既没 KR 也没季度：总进度只能手拖，滑块直接放在进度条下面 -->
+              <template v-if="!p.krs.length && !p.quarters.length">
+                <input class="plan-slider" type="range" min="0" max="100" step="1"
+                       :value="p.progress" @change="setPlanProgress(p, $event.target.value)">
+                <div class="plan-tip">还没拆 KR / 季度 · 拖这条调总进度</div>
+              </template>
+
+              <div class="okr" v-for="grp in p.groups" :key="grp.objective">
+                <div class="okr-obj" v-if="grp.objective">
+                  <span class="o-badge">O</span>{{ grp.objective }}
+                  <b class="okr-pct">{{ grp.pct }}<i>%</i></b>
+                </div>
+                <div class="kr-row" v-for="k in grp.items" :key="k.id">
+                  <div class="kr">
+                    <button class="ck sm" :class="{ done: k.done }" title="标记完成 / 取消"
+                            @click.stop="togglePlanKR(p, k)"></button>
+                    <div class="kr-body">
+                      <div class="kr-title" :class="{ done: k.done }">{{ k.title }}</div>
+                      <div class="kr-meta">
+                        <input class="kr-slider" type="range" min="0" max="100" step="5" :value="k.progress"
+                               @input="onPlanKRInput(p, k, $event.target.value)"
+                               @change="commitPlanKR(p, k)">
+                        <b class="kr-pct">{{ k.progress }}<i>%</i></b>
+                        <span class="due" :class="{ over: k.overdue }" v-if="k.due_label">{{ k.due_label }}</span>
+                      </div>
+                    </div>
+                    <attach-box :node="k" otype="plan_kr" :oid="k.id" compact></attach-box>
+                    <button class="kr-w" :class="{ on: k.weight > 1 }"
+                            :title="'权重 ×' + k.weight + '：决定这条 KR 在总进度里占多少（点一下 1→2→3 循环）'"
+                            @click.stop="bumpPlanKRWeight(p, k)">×{{ k.weight }}</button>
+                    <button class="cp-btn" title="删除这条 KR" @click.stop="delPlanKR(p, k)">
+                      <svg class="ico"><use href="#i-trash"></use></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kr-w-tip" v-if="p.krs.length">点 ×N 调权重（×2 = 双倍分量）· 总进度 = 各 KR 的加权平均</div>
+
+              <!-- 季度拆解：按时间轴再切一层，不填也能用 -->
+              <div class="quarters" v-if="p.quarters.length">
+                <div class="q-head">季度拆解</div>
+                <div class="q-row" v-for="q in p.quarters" :key="q.id">
+                  <div class="q">
+                    <span class="q-tag">{{ q.quarter }}</span>
+                    <input class="q-sum" type="text" v-model="q.summary" maxlength="200"
+                           placeholder="这季度要做什么" @change="saveQuarter(p, q)">
+                    <input class="q-slider" type="range" min="0" max="100" step="5" :value="q.progress"
+                           @input="onQuarterInput(p, q, $event.target.value)"
+                           @change="commitQuarter(p, q)">
+                    <b class="q-pct">{{ q.progress }}<i>%</i></b>
+                    <attach-box :node="q" otype="plan_quarter" :oid="q.id" compact></attach-box>
+                    <button class="cp-btn" title="删除这个季度" @click.stop="delQuarter(p, q)">
+                      <svg class="ico"><use href="#i-trash"></use></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <attach-box :node="p" otype="plan" :oid="p.id"></attach-box>
+
+              <div class="kr-add">
+                <input class="oi" type="text" v-model="p._objective" placeholder="O（可留空）" maxlength="60">
+                <input type="text" v-model="p._kr" :placeholder="p.krs.length ? '再加一条 KR' : '加一条 KR，如「每季度复盘一次」'"
+                       maxlength="120" @keyup.enter="addPlanKR(p)">
+                <button class="ghost-btn sm" @click="addPlanKR(p)">＋ KR</button>
+              </div>
+              <div class="plan-acts">
+                <span class="lnk" @click.stop="addQuarter(p)">＋ 季度拆解</span>
+                <span class="plan-tip" v-if="!p.krs.length && p.quarters.length">总进度 = 各季度进度的平均</span>
+              </div>
+            </div>
+          </div>
+          <div class="empty" v-else-if="query"><span class="e">没有匹配的计划</span>换个关键词试试</div>
+          <div class="empty" v-else><span class="e">还没有计划</span>点右上角「{{ addLabel }}」制定一个</div>
+        </template>
+
+        <!-- ============ 旅游 ============ -->
+        <template v-if="tab === 'trips'">
+          <div class="list" v-if="filteredTrips.length">
+            <div class="trip" v-for="t in filteredTrips" :key="t.id" :class="'st-' + t.status">
+              <div class="trip-head" @click="toggleTrip(t)">
+                <span class="trip-title">{{ t.title }}</span>
+                <span class="trip-dest" v-if="t.dest">{{ t.dest }}</span>
+                <span class="trip-cd" v-if="t.countdown">{{ t.countdown }}</span>
+                <span class="spacer"></span>
+                <span class="trip-st">{{ t.status_label }}</span>
+                <button class="cp-btn" title="编辑行程" @click.stop="openTripEdit(t)">
+                  <svg class="ico"><use href="#i-pen"></use></svg></button>
+                <button class="cp-btn" title="删除行程" @click.stop="delTrip(t)">
+                  <svg class="ico"><use href="#i-trash"></use></svg></button>
+                <svg class="ico chev" :class="{ open: tripOpen[t.id] }"><use href="#i-chev"></use></svg>
+              </div>
+              <div class="trip-meta">
+                <span class="trip-date">{{ t.date_label }} · {{ t.day_count }} 天</span>
+                <span v-if="t.item_total">行程 {{ t.item_done }}/{{ t.item_total }}</span>
+                <span v-if="t.task_total">待办 {{ t.task_done }}/{{ t.task_total }}</span>
+                <span v-if="t.check_open">清单剩 {{ t.check_open }}</span>
+                <span class="spacer"></span>
+                <span class="trip-money" v-if="t.budget_plan || t.budget_actual">
+                  {{ curSym(t.currency) }}{{ fmtMoney(t.budget_plan) }}</span>
+              </div>
+              <div class="trip-bar"><i :style="{ width: tripPct(t) + '%' }"></i></div>
+              <trip-panel v-if="tripOpen[t.id]" :t="t"></trip-panel>
+            </div>
+          </div>
+          <div class="empty" v-else-if="query"><span class="e">没有匹配的行程</span>换个关键词试试</div>
+          <div class="empty" v-else><span class="e">还没有行程</span>点右上角「新建行程」，填个标题和起止日期就能用</div>
+        </template>
+
+        <!-- ============ 打卡 ============ -->
+        <template v-if="tab === 'dailies'">
+          <div class="metrics one">
+            <div class="metric wide" style="--m: var(--accent)">
+              <span class="k">今日完成</span>
+              <b class="v">{{ dailyDoneToday }}<i>/ {{ dailies.length }}</i></b>
+              <div class="bar"><i :style="{ width: dailyPct + '%' }"></i></div>
+            </div>
+          </div>
+          <div class="list" v-if="filteredDailies.length">
+            <template v-for="d in filteredDailies" :key="d.id">
+              <div class="row" @click="delDailyAsk(d)">
+                <div class="emoji-sq">{{ d.icon }}</div>
+                <div class="row-main">
+                  <div class="row-title" :class="{ done: d.today_done }">{{ d.title }}</div>
+                  <div class="row-meta">
+                    <span class="streak" v-if="d.streak">🔥 连续 {{ d.streak }} 天</span>
+                    <span class="mtag" v-else>未开始</span>
+                    <span class="mtag" v-if="d.file_n" :title="d.file_n + ' 条参考链接'">🔗 {{ d.file_n }}</span>
+                    <span class="mtag" v-if="d.img_n" :title="d.img_n + ' 张图片'">🖼 {{ d.img_n }}</span>
+                  </div>
+                </div>
+                <div class="row-end">
+                  <attach-box :node="d" otype="daily" :oid="d.id" compact></attach-box>
+                  <button class="ck ckin" :class="{ done: d.today_done }" @click.stop="checkin(d)"></button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="empty" v-else-if="query"><span class="e">没有匹配的打卡项</span>换个关键词试试</div>
+          <div class="empty" v-else><span class="e">还没有打卡项</span>点右上角「{{ addLabel }}」添加一个习惯</div>
+        </template>
+
+        <!-- ============ 笔记 ============ -->
+        <template v-if="tab === 'notes'">
+          <div class="list" v-if="filteredNotes.length">
+            <div class="row" v-for="n in filteredNotes" :key="n.id" @click="openNote(n)">
+              <div class="emoji-sq" :class="{ pin: n.pinned }">{{ n.pinned ? '📌' : '🗒' }}</div>
+              <div class="row-main">
+                <div class="row-title">{{ n.display_title }}</div>
+                <div class="row-meta">
+                  <span class="note-time">{{ n.time_label }}</span>
+                  <span class="note-preview">{{ n.preview }}</span>
+                </div>
+              </div>
+              <div class="row-end">
+                <span class="ai-tag" v-if="n.has_ai">✨ AI</span>
+                <svg class="ico chev"><use href="#i-chev"></use></svg>
+              </div>
+            </div>
+          </div>
+          <div class="empty" v-else-if="query"><span class="e">没有匹配的笔记</span>换个关键词试试</div>
+          <div class="empty" v-else><span class="e">还没有笔记</span>记想法、会议、灵感，可交给 AI 分析</div>
+        </template>
+      </section>
+
+      <!-- ---------------- 右侧面板 ---------------- -->
+      <aside class="side">
+        <div class="seg">
+          <span :class="{ on: sideTab === 'overview' }" @click="sideTab = 'overview'">概览</span>
+          <span :class="{ on: sideTab === 'groups' }" @click="sideTab = 'groups'">分组</span>
+        </div>
+
+        <div class="panel" v-if="sideTab === 'overview'">
+          <div class="panel-head">
+            <b>当前视图</b>
+            <span class="mini">已同步</span>
+          </div>
+          <div class="side-list">
+            <div class="side-row" v-for="it in overview" :key="it.k">
+              <span>{{ it.k }}</span>
+              <b :class="it.tone">{{ it.v }}</b>
+            </div>
+          </div>
+          <div class="bar" v-if="progress !== null"><i :style="{ width: progress + '%' }"></i></div>
+          <button class="ghost-btn" @click="openAdd">＋ {{ addLabel }}</button>
+        </div>
+
+        <div class="panel" v-else>
+          <div class="panel-head">
+            <b>任务分组</b>
+            <span class="mini">{{ groups.length }} 个</span>
+          </div>
+          <div class="side-list" v-if="groups.length">
+            <div class="side-row clickable" :class="{ on: grpFilter === 'all' }" @click="jumpGroup('all')">
+              <span>全部</span><b>{{ openCount }}</b>
+            </div>
+            <div class="side-row clickable" v-for="g in groups" :key="g"
+                 :class="{ on: grpFilter === g }" @click="jumpGroup(g)">
+              <span>{{ g }}</span><b>{{ countGroup(g) }}</b>
+            </div>
+          </div>
+          <div class="dash-empty" v-else>
+            <svg class="ico lg"><use href="#i-tasks"></use></svg>
+            <p>还没有分组<br>新建任务时填写「分组」即可归类</p>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ================= 笔记编辑器（全屏） ================= -->
+  <div class="note-edit" v-if="editor">
+    <header class="ne-bar">
+      <button class="ghost-btn sm" @click="closeNote">‹ 返回</button>
+      <span class="ne-state">{{ editorState }}</span>
+      <div class="ne-acts">
+        <button class="icon-sq sm" v-if="editor.id" :title="editor.pinned ? '取消置顶' : '置顶'" @click="togglePin">
+          <svg class="ico"><use href="#i-pin"></use></svg>
+        </button>
+        <button class="icon-sq sm" v-if="editor.id" title="删除" @click="delNote">
+          <svg class="ico"><use href="#i-trash"></use></svg>
+        </button>
+        <button class="btn-dark sm" :disabled="saving" @click="doneNote">完成</button>
+      </div>
+    </header>
+
+    <div class="ne-wrap">
+      <div class="ne-main">
+        <div class="eyebrow"><span class="dot"></span>{{ editor.id ? 'NOTE · 编辑中' : 'NOTE · 新建' }}</div>
+        <input class="ne-title" type="text" v-model="editor.title" placeholder="标题" maxlength="120">
+        <textarea class="ne-body" v-model="editor.content" placeholder="开始输入…" maxlength="20000"></textarea>
+      </div>
+
+      <aside class="ne-side">
+        <div class="panel">
+          <div class="panel-head">
+            <b>AI 分析</b>
+            <span class="mini" :class="{ bad: !ai.ready }">{{ ai.hint }}</span>
+          </div>
+          <div class="ne-ai-btns">
+            <button class="ghost-btn sm" v-for="m in aiModes" :key="m.k"
+                    :disabled="!ai.ready || !editor.id || !!aiBusy" @click="analyze(m.k)">
+              {{ aiBusy === m.k ? '分析中…' : m.label }}
+            </button>
+          </div>
+          <div class="ne-ai-tip" v-if="!editor.id">先点右上角「完成」保存，再做 AI 分析</div>
+          <div class="ne-ai-out" v-if="editor.ai_result">
+            <pre>{{ editor.ai_result }}</pre>
+            <div class="ne-ai-meta">{{ editor.ai_model }} · {{ editor.ai_at }}</div>
+          </div>
+        </div>
+
+        <div class="panel" v-if="editor.id">
+          <attach-box :node="editor" otype="note" :oid="editor.id"></attach-box>
+        </div>
+        <div class="panel" v-else>
+          <div class="panel-head"><b>参考与附件</b></div>
+          <div class="ne-ai-tip">先保存笔记，才能往里加参考链接和图片</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ================= 新增 / 编辑弹窗 ================= -->
+  <div class="mask" v-if="sheet" @click="closeSheet"></div>
+  <div class="modal" v-if="sheet" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <b>{{ sheet.title }}</b>
+      <button class="cp-btn" @click="closeSheet">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- 任务 -->
+      <template v-if="sheet.kind === 'task'">
+        <div class="field span2">
+          <label>标题</label>
+          <input type="text" v-model="sheet.form.title" placeholder="要做什么？" maxlength="200">
+        </div>
+        <div class="field">
+          <label>分组</label>
+          <input type="text" v-model="sheet.form.grp" placeholder="默认" list="grp-list" maxlength="20">
+          <datalist id="grp-list"><option v-for="g in groups" :key="g" :value="g"></option></datalist>
+        </div>
+        <div class="field">
+          <label>截止日期</label>
+          <input type="date" v-model="sheet.form.due">
+        </div>
+        <div class="field span2">
+          <label>优先级</label>
+          <div class="seg">
+            <span v-for="p in prios" :key="p.k" :class="{ on: sheet.form.priority === p.k }"
+                  @click="sheet.form.priority = p.k">{{ p.label }}</span>
+          </div>
+        </div>
+
+        <!-- 定时任务（重复规则）：勾选完成后自动续出下一次 -->
+        <div class="field span2">
+          <label>定时任务</label>
+          <div class="seg">
+            <span v-for="o in repeatOpts" :key="o.k"
+                  :class="{ on: sheet.form.repeat.f === o.k }"
+                  @click="setRepeatFreq(o.k)">{{ o.label }}</span>
+          </div>
+
+          <template v-if="sheet.form.repeat.f">
+            <div class="rep-line">
+              <span class="rep-txt">每</span>
+              <div class="rep-step">
+                <button class="rep-btn" type="button" title="减少" @click="bumpRepeatN(-1)">−</button>
+                <input class="rep-num" type="number" min="1" max="365"
+                       v-model.number="sheet.form.repeat.n" @blur="fixRepeatN">
+                <button class="rep-btn" type="button" title="增加" @click="bumpRepeatN(1)">＋</button>
+              </div>
+              <span class="rep-txt">{{ repeatUnit }}</span>
+
+              <template v-if="sheet.form.repeat.f === 'weekly'">
+                <span class="rep-gap"></span>
+                <span class="rep-day" v-for="d in weekDays" :key="d.v"
+                      :class="{ on: sheet.form.repeat.byday.includes(d.v) }"
+                      @click="toggleRepeatDay(d.v)">{{ d.label }}</span>
+              </template>
+
+              <template v-if="sheet.form.repeat.f === 'monthly'">
+                <span class="rep-gap"></span>
+                <template v-if="sheet.form.repeat.md === -1">
+                  <span class="rep-txt">的月末</span>
+                </template>
+                <template v-else>
+                  <input class="rep-num" type="number" min="1" max="31"
+                         v-model.number="sheet.form.repeat.md">
+                  <span class="rep-txt">日</span>
+                </template>
+                <span class="rep-day" :class="{ on: sheet.form.repeat.md === -1 }"
+                      @click="setMonthEnd">月末</span>
+                <span class="rep-div"></span>
+                <span class="rep-txt mut">常用</span>
+                <span class="rep-day" v-for="q in quarterPresets" :key="q.n" :title="q.tip"
+                      :class="{ on: Number(sheet.form.repeat.n) === q.n }"
+                      @click="sheet.form.repeat.n = q.n">{{ q.label }}</span>
+              </template>
+
+              <template v-if="sheet.form.repeat.f === 'yearly'">
+                <span class="rep-txt mut">· 月日取自截止日期</span>
+              </template>
+            </div>
+
+            <div class="rep-line">
+              <span class="rep-txt">结束于</span>
+              <input class="rep-date" type="date" v-model="sheet.form.repeat.until">
+              <span class="rep-txt mut">留空 = 一直重复</span>
+            </div>
+
+            <div class="rep-hint">
+              <b v-if="repeatPreview.label">🔁 {{ repeatPreview.label }}</b>
+              <em v-if="repeatPreview.next">第一次 {{ (sheet.form.due || '').slice(5) }} → 下次 {{ repeatPreview.next }}</em>
+              <em v-else-if="repeatPreview.label">已到结束日期，不会再续</em>
+            </div>
+          </template>
+          <!-- 没选频率时给一句引导：数字框是选完频率才出现的，不写清楚会被当成「不能输入」 -->
+          <div class="rep-empty" v-else>
+            <span>先点上面选频率，下面就会出现间隔数字框 —— 比如「每月」+「3」= 每 3 个月。</span>
+          </div>
+        </div>
+        <div class="field span2">
+          <label>备注</label>
+          <textarea rows="3" v-model="sheet.form.note" maxlength="500"
+                    placeholder="可选 —— 流程、材料清单、链接说明都可以写在这，支持换行"></textarea>
+        </div>
+        <!-- 参考链接单独一栏：可以加多条，贴一整段文字会自动把里面的网址挑出来 -->
+        <div class="field span2">
+          <label>参考链接<em class="ln-cnt" v-if="linkCount">{{ linkCount }}</em></label>
+          <div class="ln-box">
+            <div class="ln-row" v-for="(l, i) in linkRows" :key="l.key">
+              <svg class="ico ln-ico"><use href="#i-link"></use></svg>
+              <input class="ln-url" type="text" v-model="l.url" :title="l.url"
+                     :placeholder="i ? '再贴一条网址' : '粘贴网址，或整段文字（会自动挑出里面的链接）'"
+                     @input="onLinkInput(i)" @blur="tidyLink(l)" @paste="onLinkPaste($event, i)">
+              <input class="ln-title" type="text" maxlength="120" v-model="l.title"
+                     placeholder="标题（留空用域名）" @input="onTitleInput(l)">
+              <button class="cp-btn ln-del" type="button" title="删掉这条链接"
+                      @click="delLinkRow(i)">
+                <svg class="ico"><use href="#i-trash"></use></svg>
+              </button>
+            </div>
+            <button class="ln-add" type="button" @click="addLinkRow()">
+              <svg class="ico"><use href="#i-plus"></use></svg>添加链接
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- 目标 -->
+      <template v-if="sheet.kind === 'goal'">
+        <div class="field span2">
+          <label>目标</label>
+          <input type="text" v-model="sheet.form.title" placeholder="想达成什么？" maxlength="200">
+        </div>
+        <div class="field span2">
+          <label>期望日期</label>
+          <input type="date" v-model="sheet.form.expect_date">
+        </div>
+      </template>
+
+      <!-- 计划 -->
+      <template v-if="sheet.kind === 'plan'">
+        <div class="field span2">
+          <label>计划</label>
+          <input type="text" v-model="sheet.form.title" placeholder="计划名称" maxlength="200">
+        </div>
+        <div class="field span2">
+          <label>进度 {{ sheet.form.progress }}%</label>
+          <input class="range" type="range" min="0" max="100" v-model.number="sheet.form.progress">
+        </div>
+      </template>
+
+      <!-- 打卡 -->
+      <template v-if="sheet.kind === 'daily'">
+        <div class="field">
+          <label>图标</label>
+          <input type="text" v-model="sheet.form.icon" placeholder="🔁" maxlength="4">
+        </div>
+        <div class="field">
+          <label>名称</label>
+          <input type="text" v-model="sheet.form.title" placeholder="比如：阅读 20 分钟" maxlength="60">
+        </div>
+      </template>
+
+      <!-- 行程 -->
+      <template v-if="sheet.kind === 'trip'">
+        <div class="field span2">
+          <label>行程名</label>
+          <input type="text" v-model="sheet.form.title" placeholder="比如：香港 3 天周末" maxlength="60">
+        </div>
+        <div class="field">
+          <label>目的地</label>
+          <input type="text" v-model="sheet.form.dest" placeholder="香港" maxlength="40">
+        </div>
+        <div class="field">
+          <label>人数</label>
+          <input type="number" min="1" max="99" v-model.number="sheet.form.people">
+        </div>
+        <div class="field">
+          <label>开始日期</label>
+          <input type="date" v-model="sheet.form.start_date">
+        </div>
+        <div class="field">
+          <label>结束日期</label>
+          <input type="date" v-model="sheet.form.end_date">
+        </div>
+        <div class="field">
+          <label>币种</label>
+          <select class="sel" v-model="sheet.form.currency">
+            <option v-for="c in currencies" :key="c" :value="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="field span2">
+          <label>状态</label>
+          <div class="seg">
+            <span v-for="s in tripStatusOpts" :key="s.k" :class="{ on: sheet.form.status === s.k }"
+                  @click="sheet.form.status = s.k">{{ s.label }}</span>
+          </div>
+        </div>
+        <div class="field span2">
+          <label>备注</label>
+          <textarea rows="3" v-model="sheet.form.note" maxlength="1000"
+                    placeholder="怎么去、住哪、要注意什么"></textarea>
+        </div>
+      </template>
+
+      <!-- 行程条目 -->
+      <template v-if="sheet.kind === 'trip_item'">
+        <div class="field span2">
+          <label>做什么</label>
+          <input type="text" v-model="sheet.form.title" placeholder="太平山顶缆车" maxlength="80">
+        </div>
+        <div class="field">
+          <label>第几天</label>
+          <select class="sel" v-model.number="sheet.form.day_index">
+            <option v-for="d in sheet.days" :key="d" :value="d">D{{ d }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>时间</label>
+          <input type="time" v-model="sheet.form.time">
+        </div>
+        <div class="field">
+          <label>类型</label>
+          <select class="sel" v-model="sheet.form.kind">
+            <option v-for="k in tripKindOpts" :key="k.k" :value="k.k">{{ k.label }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>状态</label>
+          <select class="sel" v-model="sheet.form.status">
+            <option value="idea">想去</option>
+            <option value="booked">已订</option>
+            <option value="done">已玩</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>地点</label>
+          <input type="text" v-model="sheet.form.place" placeholder="花园道 33 号" maxlength="80">
+        </div>
+        <div class="field">
+          <label>时长（分钟）</label>
+          <input type="number" min="0" step="15" v-model.number="sheet.form.minutes">
+        </div>
+        <div class="field span2">
+          <label>花费（按行程币种）</label>
+          <input type="number" min="0" step="10" v-model.number="sheet.form.cost">
+        </div>
+        <div class="field span2">
+          <label>备注</label>
+          <textarea rows="2" v-model="sheet.form.note" maxlength="200"
+                    placeholder="怎么去、要不要预约、排队多久"></textarea>
+        </div>
+      </template>
+    </div>
+    <div class="modal-foot">
+      <button class="lnk red" v-if="sheet.form.id" @click="delFromSheet">删除</button>
+      <span class="spacer"></span>
+      <button class="ghost-btn sm" @click="closeSheet">取消</button>
+      <button class="btn-dark sm" :disabled="!sheet.form.title || !sheet.form.title.trim()" @click="saveSheet">保存</button>
+    </div>
+  </div>
+
+  <!-- Toast / Loading -->
+  <div class="toast" v-if="toastMsg">{{ toastMsg }}</div>
+  <div class="loading" v-if="loading"><div class="spin"></div>加载中…</div>
+
+  <!-- 图片大图查看 -->
+  <div class="viewer" v-if="viewer" @click="viewer = null">
+    <img :src="viewer.url" :alt="viewer.title">
+    <span class="viewer-tip">{{ viewer.title }} · 点击任意处关闭</span>
+  </div>
+
+</div>
+</div>
+
+<script src="app.js?v=70"></script>
+</body>
+</html>

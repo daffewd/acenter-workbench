@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人工作台</title>
+<link rel="icon" type="image/x-icon" sizes="any" href="/static/icons/app-logo.ico?v=1">
+<link rel="icon" type="image/png" sizes="256x256" href="/static/icons/app-logo.png?v=3">
+<link rel="stylesheet" href="/static/style.css?v=92">
+</head>
+<body>
+  <div id="wallpaper"></div>
+
+  <!-- 顶部菜单栏 -->
+  <header id="menubar">
+    <div class="mb-left">
+      <img class="mb-logo" src="/static/icons/app-logo.png?v=2" alt="">
+      <span class="mb-app bold" id="mb-app">工作台</span>
+      <span class="mb-item" data-mb="文件">文件</span>
+      <span class="mb-item" data-mb="窗口">窗口</span>
+      <span class="mb-item" data-mb="帮助">帮助</span>
+    </div>
+    <div class="mb-right">
+      <button id="mb-refresh" class="mb-icobtn" title="强制刷新 · 拉取最新前端代码" aria-label="强制刷新">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <span id="mb-demo" class="mb-badge hidden">演示数据</span>
+      <span id="mb-updated" class="mb-dim"></span>
+      <span id="mb-date"></span>
+      <span id="mb-time" class="bold"></span>
+    </div>
+  </header>
+
+  <!-- 桌面：一条顶栏（左 分类 tab / 中 时钟+日期 / 右 搜索框），下面才是小组件卡片区（数据全部来自 /api/widgets/*） -->
+  <main id="desktop">
+    <div id="desk-head">
+      <div id="desk-tabs"></div>
+      <div id="desk-clock-box">
+        <div id="desk-clock">--:--</div>
+        <div id="desk-date"></div>
+        <!-- 距离国考/京考笔试还有几天（数据来自公考助手时间线） -->
+        <div id="desk-countdown" class="hidden"></div>
+        <!-- 北京实时天气：绝对定位挂在时钟右侧，时钟本身保持窗口正中 -->
+        <div id="desk-weather" class="hidden"></div>
+      </div>
+      <div id="desk-search-row">
+        <div class="desk-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="desk-search-input" type="text" placeholder="搜索应用…" autocomplete="off" spellcheck="false">
+          <div id="desk-search-drop" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+    <div id="desk-body">
+      <section id="widget-grid">
+        <!-- 待办事项大卡片（样式模板，数据来自 /api/widgets/todo） -->
+        <div class="widget widget-todo w-clear" id="widget-todo" data-open="todo" data-id="todo">
+          <div class="w-head"><img class="w-ico" src="/static/icons/todo.svg" alt=""><span class="w-title">待办事项</span><span class="w-sub">todo.db（只读）</span><span class="w-more" title="更多">⋯</span></div>
+          <div class="w-body" id="todo-body"><div class="w-loading">加载中…</div></div>
+        </div>
+        <!-- 其余应用大卡片由 dock.js 按 /api/widgets/apps 渲染成同款样式 -->
+      </section>
+
+      <!-- 右侧 7×24 财经快讯时间线（卡片每行 3 个后空出来的竖条） -->
+      <aside id="desk-news">
+        <div class="rn-head">
+          <span class="rn-title">财经快讯</span>
+          <span class="rn-live"><i></i><span id="rn-at">--:--</span></span>
+        </div>
+        <div class="rn-tabs" id="rn-tabs">
+          <span class="rn-tab card-chip on" data-src="all">全部</span>
+          <span class="rn-tab card-chip" data-src="jin10">金十数据</span>
+          <span class="rn-tab card-chip" data-src="eastmoney">东方财富</span>
+        </div>
+        <!-- AI 研判：后端 /api/desk/news/ai（模型按 llm.json 的 apps.desk_news 走） -->
+        <div class="rn-ai" id="rn-ai">
+          <div class="rn-ai-h" id="rn-ai-h">
+            <span class="rn-ai-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 13.7 8l4.8 1.7-4.8 1.7L12 16.2l-1.7-4.8L5.5 9.7 10.3 8Z"/><path d="M18.4 15.2l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7Z"/></svg>AI 研判</span>
+            <span class="rn-ai-at" id="rn-ai-at"></span>
+            <button class="rn-ai-btn" id="rn-ai-btn" type="button" title="重新分析">↻</button>
+          </div>
+          <div class="rn-ai-body" id="rn-ai-body"><div class="rn-note">分析中…</div></div>
+        </div>
+        <div class="rn-body" id="rn-body"><div class="rn-note">加载中…</div></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 应用窗口层 -->
+  <div id="windows-layer"></div>
+
+  <!-- 程序坞（macOS Launchpad 同款）：Dock 最左侧火箭图标进入，全屏网格展示全部应用 -->
+  <div id="launchpad" class="hidden">
+    <div class="lp-search"><input id="lp-search-input" type="text" placeholder="搜索" autocomplete="off" spellcheck="false"></div>
+    <div id="lp-grid"></div>
+  </div>
+
+  <!-- Tooltip / 右键菜单 / 通知 -->
+  <div id="tooltip"><span id="tooltip-text"></span></div>
+  <div id="context-menu" class="hidden"></div>
+  <div id="toast-layer"></div>
+
+  <!-- Dock -->
+  <footer id="dock-area">
+    <div id="dock"></div>
+  </footer>
+
+  <script src="/static/dock.js?v=102"></script>
+  <script src="/static/agent_ball.js?v=11"></script>
+</body>
+</html>

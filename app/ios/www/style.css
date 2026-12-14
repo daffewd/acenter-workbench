@@ -1,0 +1,198 @@
+/* ===========================================================================
+   iOS App 连接页（Capacitor 壳首屏）· iOS 风格
+   与 /m/ 的移动端用的是同一套语义令牌思路，暗色跟随系统。
+   =========================================================================== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  color-scheme: light dark;
+
+  --blue:   #126c46;   /* 强调色（薄荷深绿） */
+  --green:  #18a45f;
+  --red:    #e0402f;
+  --orange: #f08a1c;
+
+  --text:   #101a14;
+  --muted:  #6b7a71;
+  --label4: #c6d1c9;
+  --line:   #e6efe8;
+
+  --bg:      #ffffff;
+  --card:    #ffffff;
+  --field:   #f6f9f7;
+  --fill:    #f3f8f5;
+  --glow:    #e2f7eb;          /* 顶部那层薄荷色辉光 */
+  --solid:   #101a14;          /* 主按钮底 */
+  --solid-ink:#ffffff;
+  --shadow:  0 10px 34px rgba(16, 26, 20, .06);
+  --shadow-b:0 14px 34px rgba(18, 108, 70, .16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue:   #9fe4c0;
+    --green:  #32d583;
+    --red:    #ff6b5e;
+    --orange: #ffa53d;
+
+    --text:   #f2f7f3;
+    --muted:  #8b9a91;
+    --label4: #4d5851;
+    --line:   #232d26;
+
+    --bg:     #0b100d;
+    --card:   #141a16;
+    --field:  #1a221c;
+    --fill:   rgba(255, 255, 255, .06);
+    --glow:   #12251b;
+    --solid:  #e9f5ee;
+    --solid-ink:#0b100d;
+    --shadow: 0 10px 34px rgba(0, 0, 0, .5);
+    --shadow-b:0 14px 34px rgba(0, 0, 0, .6);
+  }
+}
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+  font: 16px/1.5 -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  background-image: radial-gradient(120% 60% at 50% -10%, var(--glow) 0%, transparent 62%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s ease;
+}
+
+.wrap { width: 100%; max-width: 380px; }
+
+/* 品牌区 */
+.brand { text-align: center; margin-bottom: 24px; }
+
+.logo {
+  width: 82px; height: 82px; border-radius: 26px; display: block; margin: 0 auto 15px;
+  box-shadow: var(--shadow-b), 0 0 0 1px var(--line);
+}
+
+h1 { margin: 0; font-size: 27px; font-weight: 700; letter-spacing: .5px; }
+.sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+
+/* 连接卡片 */
+.card {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.label {
+  display: block; margin: 0 0 8px 2px;
+  font-size: 12px; font-weight: 600; letter-spacing: .6px;
+  color: var(--muted); text-transform: uppercase;
+}
+
+.input {
+  width: 100%; height: 50px; padding: 0 15px;
+  font: 15px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  outline: none;
+  transition: border-color .18s, background .18s;
+}
+.input::placeholder { color: var(--label4); }
+.input:focus { border-color: color-mix(in srgb, var(--blue) 55%, transparent); background: var(--card); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  padding: 6px 11px; font: 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.chip:active { background: var(--field); }
+
+/* 按钮 */
+.btn {
+  width: 100%; height: 50px; margin-top: 14px;
+  font: 600 16px/1 -apple-system, "PingFang SC", sans-serif;
+  color: var(--solid-ink); border: 0; border-radius: 16px;
+  transition: transform .12s, opacity .18s;
+}
+.btn:active { transform: scale(.975); }
+.btn:disabled { opacity: .5; }
+.btn.primary {
+  background: var(--solid);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--solid) 22%, transparent);
+}
+.btn.ghost {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+/* 测试结果 */
+.status {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-top: 14px; padding: 12px 14px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  animation: pop .22s ease-out;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.dot {
+  width: 9px; height: 9px; margin-top: 6px; flex: 0 0 9px;
+  border-radius: 50%; background: var(--label4);
+}
+.status.testing .dot { background: var(--orange); animation: blink .9s infinite; }
+.status.ok .dot {
+  background: var(--green);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--green) 55%, transparent);
+}
+.status.bad .dot {
+  background: var(--red);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--red) 45%, transparent);
+}
+@keyframes blink { 50% { opacity: .35; } }
+
+.status-text { min-width: 0; }
+.status-text b { display: block; font-size: 14px; font-weight: 600; }
+.status-text small {
+  display: block; margin-top: 3px;
+  font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--muted); word-break: break-word;
+}
+
+/* 提示 */
+.tips { margin: 22px 4px 0; }
+.tips p {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin: 0 0 9px; font-size: 12.5px; line-height: 1.5; color: var(--muted);
+}
+.tips i {
+  flex: 0 0 17px; height: 17px; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  font: 600 10px/1 -apple-system, sans-serif; font-style: normal;
+  color: var(--muted);
+  background: var(--fill); border-radius: 50%;
+}
+.tips code {
+  font: 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  padding: 2px 5px; border-radius: 5px;
+  background: var(--fill);
+  color: var(--text);
+}
+
+.foot { margin: 26px 0 0; text-align: center; font-size: 11px; color: var(--label4); }

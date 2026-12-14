@@ -1,0 +1,67 @@
+# -*- coding: utf-8 -*-
+"""最小 connect 测试：直接用 RunCommand 跑，不走网关。"""
+import sys
+import os
+import time
+import random
+
+QMT_SITE = r"D:\国金QMT交易端模拟\bin.x64\Lib\site-packages"
+if QMT_SITE not in sys.path:
+    sys.path.insert(0, QMT_SITE)
+
+QMT_PATH = r"D:\国金QMT交易端模拟"
+ACCOUNT_ID = "39134967"
+SESSION_ID = random.randint(10000, 99999)
+
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qmt_connect_test.log")
+def log(msg):
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write("[%s] %s\n" % (time.strftime("%H:%M:%S"), msg))
+
+log("Python: %s" % sys.version.split()[0])
+log("SESSION_ID: %s" % SESSION_ID)
+log("ACCOUNT_ID: %s" % ACCOUNT_ID)
+
+from xtquant import xttrader
+from xtquant.xttype import StockAccount
+
+
+class _CB:
+    def on_disconnected(self): log("[cb] disconnected")
+    def on_stock_order(self, order): pass
+    def on_stock_trade(self, trade): pass
+    def on_stock_position(self, position): pass
+    def on_order_error(self, order_error): pass
+    def on_cancel_error(self, cancel_error): pass
+    def on_account_status(self, status): pass
+
+
+path = os.path.join(QMT_PATH, "userdata_mini")
+log("path: %s" % path)
+
+t = xttrader.XtQuantTrader(path, SESSION_ID)
+t.start()
+t.register_callback(_CB())
+log("start + register_callback OK")
+
+ret = t.connect()
+log("connect 返回: %s" % ret)
+
+if ret == 0:
+    time.sleep(2)
+    statuses = t.query_account_status()
+    log("account_status: %s 条" % (len(statuses) if statuses else 0))
+    if statuses:
+        for s in statuses:
+            log("  account_id=%s, status=%s" % (getattr(s, 'account_id', ''), getattr(s, 'status', '')))
+    acc = StockAccount(ACCOUNT_ID, 'STOCK')
+    asset = t.query_stock_asset(acc)
+    if asset:
+        log("资金: cash=%s total=%s" % (getattr(asset, 'cash', None), getattr(asset, 'total_asset', None)))
+    else:
+        log("query_stock_asset 返回 None")
+else:
+    log("connect 失败")
+
+t.stop()
+log("完成")

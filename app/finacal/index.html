@@ -1,0 +1,2919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人股票看板</title>
+  <!-- 内联 favicon：消除浏览器自动请求 /favicon.ico 的 404 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
+  <!-- macOS 语义令牌（真源 static/theme/macos.css，由 tools/sync_macos_theme.py 同步到本目录） -->
+  <link rel="stylesheet" href="./static/macos.css?v=20261105a">
+  <link rel="stylesheet" href="./static/style.css?v=20261130a">
+  <!-- 统一 UI 层：圆角 / 分段控件 / 表格 / 加载进度条（放在 style.css 之后才有覆盖权） -->
+  <link rel="stylesheet" href="./static/ui-kit.css?v=9">
+<script src="./static/ui-kit.js?v=27"></script>
+  <!-- echarts：优先本地（静态资源随应用走，代理/断网环境下 CDN 不可达），CDN 仅作兜底 -->
+  <script src="./static/vendor/echarts.min.js?v=20261101a"></script>
+  <script>
+    if (!window.echarts) {
+      document.write('<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"><\/scr' + 'ipt>');
+    }
+  </script>
+</head>
+<body data-ui-mask="off">
+
+  <!-- 顶部导航栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <img class="sb-logo" src="./static/finacal.svg" alt="">
+      <span class="sb-title">金融看板</span>
+      <button class="sb-collapse" id="sb-collapse-btn" title="收起侧栏" aria-label="收起侧栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 6.4 9 12l5.6 5.6"/></svg></button>
+    </div>
+    <div class="sb-nav" id="nav-tabs">
+      <div class="sb-group open">
+        <button class="sb-group-btn" id="market-root-tab"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.6"/><path d="M4.4 12h15.2"/><path d="M12 4.4c2.1 2 3.2 4.6 3.2 7.6s-1.1 5.6-3.2 7.6c-2.1-2-3.2-4.6-3.2-7.6s1.1-5.6 3.2-7.6Z"/></svg></span><span class="sb-label">行情</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+          <button class="sb-subitem nav-feature-subtab active" data-feature="overview" title="概览 · A股/港股/美股指数与市场速览">概览</button>
+          <button class="sb-subitem nav-market-subtab market-tab" data-market="A股" title="A股行情看板 · 全市场快照 / 自选 / 涨停预测">A股</button>
+          <button class="sb-subitem nav-market-subtab market-tab" data-market="美股" title="美股行情看板 · 全市场快照 / 指数 / 自选 / 5日动量预测">美股</button>
+          <button class="sb-subitem nav-market-subtab market-tab" data-market="黄金" title="贵金属行情 · 金/银/铂/钯 · 国际现货与期货 / 国内沪金沪银 / ETF">贵金属</button>
+          <!-- 2026-11-22 去掉「石油」「ETF」两个 tab：石油只有 CL/NG 两个国际盘，已并入
+               期货的「能源」（上海原油 / 燃油 / 低硫燃油 / 液化气）；ETF 与 A股 同一套行情源，
+               直接搜代码即可，没必要单开一页。 -->
+          <button class="sb-subitem nav-market-subtab market-tab" data-market="期货" title="期货行情 · 商品连续合约（上期所/大商所/郑商所/广期所/上期能源）+ 中金所股指国债">期货</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="news">资讯</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="newsdata">数据</button>
+        </div>
+      </div>
+      <div class="sb-group open" id="account-group">
+        <button class="sb-group-btn feature-tab" id="account-root-tab" data-feature="qmtaccount" title="交易终端启动 · QMT / PTrade / 东方财富 / 掘金 桌面程序入口"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.8" r="3.4"/><path d="M5.2 19.8c.9-3.4 3.6-5.3 6.8-5.3s5.9 1.9 6.8 5.3"/></svg></span><span class="sb-label">账号</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+      <div class="sb-group open">
+        <button class="sb-group-btn" id="qmtlive-root-tab" title="QMT · 国金证券量化交易终端（图标取自本机客户端 XtItClient.exe）"><span class="sb-ico"><img class="sb-ico-img" src="./static/logo-qmt.png" alt="QMT"></span><span class="sb-label">QMT</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+          <button class="sb-subitem nav-feature-subtab" data-feature="qmtsim" title="QMT 模拟盘 · 一键拉起 QMT 模拟客户端 + 网关并连接（真实柜台撮合）">QMT模拟</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="qmt" title="QMT 实盘行情与交易">QMT行情</button>
+        </div>
+      </div>
+      <div class="sb-group">
+        <button class="sb-group-btn" id="emt-root-tab"><span class="sb-ico"><img class="sb-ico-img" src="./static/logo-em.png" alt="东财"></span><span class="sb-label">东财</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+          <button class="sb-subitem nav-feature-subtab" data-feature="emt" title="东方财富掘金仿真盘 · 行情与买卖调试">东财仿真</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="emwatch" title="东财自选 · 读客户端本地 self_stock.db + 公开行情补充">东财自选</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="empos" title="东财持仓 · 模仿真人操作客户端读屏抓取真实持仓">东财持仓</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="emprofit" title="东财收益 · 读客户端「收益分析」页（5 周期收益率/总收益/排名）">东财收益</button>
+        </div>
+      </div>
+      <div class="sb-group" id="fx-group">
+        <button class="sb-group-btn" id="fx-root-tab" title="星财富 · 复星财富 OpenAPI（只读行情/持仓，仿真用独立模拟子账户）"><span class="sb-ico"><img class="sb-ico-img" src="./static/logo-fx.png" alt="星财富"></span><span class="sb-label">星财富</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+          <button class="sb-subitem nav-feature-subtab" data-feature="fxpos" title="星财富持仓 · 走官方 OpenAPI（不抓屏）">星财富持仓</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="fxwatch" title="星财富自选 · 官方 OpenAPI 行情">星财富自选</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="fxsim" title="星财富仿真 · 独立模拟子账户，不碰真实资金">星财富仿真</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="fxprofit" title="星财富收益 · 总资产折 HKD（含等值 USD/CNY）+ 当日盈亏贡献 + 币种分布">星财富收益</button>
+        </div>
+      </div>
+        </div>
+      </div>
+      
+      <div class="sb-group open">
+        <button class="sb-group-btn" id="qmt-root-tab"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="3"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3"/></svg></span><span class="sb-label">策略</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+          <button class="sb-subitem nav-feature-subtab" data-feature="predictor" title="涨停板预测 · 每日生成预测并验证准确率">涨停预测</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="qmtlive" title="本地模拟盘 · 用本地日K开盘/收盘价撮合，无需交易端，7x24 无人值守">本地模拟</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="paper" title="模拟实盘 · 手工下单 · 可同步到 QMT">模拟实盘</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="picker" title="全市场选股策略回测">选股</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="optimizer" title="策略参数网格搜索 · 自动寻找最优参数组合">策略优化</button>
+        </div>
+      </div>
+      <div class="sb-group">
+        <button class="sb-group-btn" id="legacy-root-tab"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.4" width="16" height="4.4" rx="1.6"/><path d="M5.4 8.8v8.2a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2V8.8"/><path d="M10 12.6h4"/></svg></span><span class="sb-label">旧功能</span><span class="sb-chev">▾</span></button>
+        <div class="sb-sub">
+          <button class="sb-subitem nav-feature-subtab" data-feature="positions">持仓</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="watchlist">自选</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="strategies">策略</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="backtest">回测</button>
+          <button class="sb-subitem nav-feature-subtab" data-feature="sim">模拟</button>
+        </div>
+      </div>
+      <div class="sb-sep"></div>
+      <button class="sb-subitem feature-tab" data-feature="agent" title="TradingAgents 多智能体投资决策 · 支持 A股 / 港股 / 美股"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2l1.5 4.1 4.1 1.5-4.1 1.5L12 15.4l-1.5-4.1-4.1-1.5 4.1-1.5Z"/><path d="M18.4 15.2v3.2M16.8 16.8h3.2"/><path d="M6.2 17.4v1.8M5.3 18.3H7"/></svg></span> AI决策</button>
+      <button class="sb-subitem feature-tab" data-feature="datacenter" title="库名 / 表名 / 字段 / 日期范围 / 覆盖完整性盘点"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.2" rx="7" ry="2.8"/><path d="M5 6.2v11.4c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6.2"/><path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6.2"/><path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/></svg></span> 数据中心</button>
+      <button class="sb-subitem feature-tab" data-feature="tasks" title="数据拉取定时任务 · 缺口补齐 · 执行历史"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.6" r="7.2"/><path d="M12 8.8v3.8l2.6 2"/><path d="M9.4 3.4h5.2"/></svg></span> 定时任务</button>
+      <button class="sb-subitem feature-tab" data-feature="tsp" title="Tick Stock 量化面板 · 选股 / 因子 / 回测 / 异动监控"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 4.4v15.2h15.2"/><path d="m7.6 14.4 3.4-4 2.8 2.2 4.4-5.4"/></svg></span> 量化面板</button>
+      <button class="sb-subitem feature-tab" data-feature="admin" title="管理后台"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.6v2.2M12 18.2v2.2M20.4 12h-2.2M5.8 12H3.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6M17.9 17.9l-1.6-1.6M7.7 7.7 6.1 6.1"/></svg></span> 管理</button>
+    </div>
+    <div class="sb-foot">
+      <button class="sb-subitem theme-toggle" id="theme-toggle" title="切换浅色/暗色主题"><span class="sb-ico sb-ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 14.2A7.6 7.6 0 0 1 9.8 4.6a7.6 7.6 0 1 0 9.6 9.6Z"/></svg></span> 主题</button>
+      <div class="sb-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-text" id="status-text">连接中…</span>
+      </div>
+    </div>
+  </aside>
+  <div class="sb-float" id="sb-float" title="展开侧栏">
+    <img class="sb-logo" src="./static/finacal.svg" alt="">
+    <span class="sb-burger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></span>
+  </div>
+
+  <!-- 主内容区 -->
+  <main class="main">
+
+    <!-- 行情分类胶囊切换（A股/美股/贵金属/期货 + 知识库/新闻）——置顶 -->
+    <!-- 顶部市场胶囊栏已移除：市场/资讯/数据的入口统一收进左侧「行情」组，
+         概览提升为左侧独立 tab（见 #nav-tabs 里 data-feature="overview"）。 -->
+
+    <!-- A股 子Tab（全量/东财自选/红利股 + 涨停板等功能）已并入板块筛选行，见 #market-scope-row -->
+    <!-- 指数概况栏（不再固定，随页面滚动） -->
+    <div class="index-bar" id="index-bar"></div>
+
+    <!-- 概览视图：A股 / 港股 / 美股 最新情况 -->
+    <div class="view scroll-view" id="view-overview" style="display:none;">
+      <div class="ov-wrap">
+        <div class="ov-markets" id="ov-markets"></div>
+        <div class="ov-depth" id="ov-depth"></div>
+        <div class="ov-portfolio" id="ov-portfolio"></div>
+        <div class="ov-meta" id="ov-meta">数据来源：东方财富行情 · 页面每 30 秒刷新（仅交易时段）</div>
+      </div>
+    </div>
+
+    <!-- 行情视图（A股/港股/期货/现货 共用） -->
+    <div class="view" id="view-market">
+      <!-- 搜索框 2026-11-22 挪进 #market-scope-row（胶囊那行）贴右，见下方；「搜索」按钮已去掉，
+           回车即搜索（nav.js 的 keydown Enter → doMarketSearch）。 -->
+      <!-- 功能面板（涨停板/热门板块共用容器） -->
+      <div class="feature-panel" id="feature-panel" style="display:none;">
+        <div class="feature-panel-header">
+          <span id="feature-panel-title">—</span>
+          <span id="feature-panel-meta" class="hint-badge"></span>
+          <span id="feature-panel-tabs" style="display:none;margin-left:12px;">
+            <button class="rec-tab active" data-tab="today" onclick="switchRecTab('today')">今日推荐</button>
+            <button class="rec-tab" data-tab="eval" onclick="switchRecTab('eval')">历史回测</button>
+            <button class="rec-tab" data-tab="factors" onclick="switchRecTab('factors')">因子权重</button>
+          </span>
+          <button class="btn-sm" id="rec-action-btn" style="display:none;" onclick="runRecommendation()">▶ 立即生成</button>
+          <span id="feature-panel-source" class="source-badge" style="margin-left:auto;"></span>
+          <button class="btn-sm" onclick="closeFeaturePanel()">✕ 关闭</button>
+        </div>
+        <div class="table-wrap" id="feature-table-wrap" style="border:none;border-radius:0;max-height:340px;">
+          <table class="quote-table small" id="feature-table">
+            <thead id="feature-thead"></thead>
+            <tbody id="feature-tbody"></tbody>
+          </table>
+        </div>
+        <!-- 板块气泡面板（自涨停预测页迁移回行情页） -->
+        <div class="sector-bubble-panel" id="sector-bubble-panel" style="display:none;">
+          <div class="sector-controls">
+            <label>视图
+              <select id="sector-category" onchange="refreshSectorBubbles()"></select>
+            </label>
+            <label>排序
+              <select id="sector-sort" onchange="refreshSectorBubbles()">
+                <option value="heat">综合热度</option>
+                <option value="turnover">成交额</option>
+                <option value="change_pct">涨跌幅</option>
+                <option value="net_inflow">资金净流入</option>
+              </select>
+            </label>
+            <label>Top N
+              <input id="sector-limit" type="number" min="20" max="300" step="10" value="80" onchange="refreshSectorBubbles()" />
+            </label>
+            <button class="btn-sm" onclick="refreshSectorBubbles(true)">刷新</button>
+            <span class="hint-badge" id="sector-status">—</span>
+          </div>
+          <div id="sector-flow-summary" class="sector-flow-summary"></div>
+          <div id="sector-bubble-chart" class="sector-bubble-chart"></div>
+          <div class="sector-drill-layout">
+            <div id="sector-treemap" class="sector-treemap"></div>
+            <div class="sector-detail">
+              <div class="sector-detail-title" id="sector-detail-title">点击气泡查看成分股</div>
+              <div class="table-wrap sector-table-wrap">
+                <table class="quote-table small">
+                  <thead>
+                    <tr>
+                      <th>代码</th><th>名称</th>
+                      <th class="num">最新价</th><th class="num">涨跌幅</th>
+                      <th class="num">成交额</th><th class="num">资金净流入</th><th class="num">市值</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sector-constituents-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="stock-grid" class="stock-grid" style="display:none;"></div>
+      <!-- 板块 + A股 子Tab 合并同一行（2026-11-18 晚：沪/深/创/科/北 五颗板块按钮删掉，
+           板块筛选改由表头「板块」列的漏斗做，而且单选时走服务端 node = 全市场筛）。
+           剩下的「全部」不是板块筛选，是回到全量 A 股的入口（「全量 A 股」胶囊早就删了）。 -->
+      <div class="market-scope-row" id="market-scope-row">
+        <div class="board-tabs" id="board-tabs" style="display:none;">
+          <button class="board-btn active" data-board="all" onclick="setStockBoard('all')"
+                  title="回到全量 A 股（沪 + 深 + 北）。按板块筛选请点表头「板块」列的漏斗图标">全部</button>
+        </div>
+        <div class="top-scope-tabs" id="top-scope-tabs" style="display:none;">
+          <button class="scope-pill" data-scope="emwatch" onclick="switchAStockScope('emwatch')"
+                  title="东财账号下的自选（客户端 self_stock.db，A 股部分）">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>东财自选
+          </button>
+          <!-- 涨停板不再是浮层小面板：和东财自选/红利股一样是一个 scope，占满行情视图整页 -->
+          <button class="scope-pill" data-scope="limit_up" onclick="switchAStockScope('limit_up')"
+                  title="东方财富涨停股池：按封板时间排序，含连板数 / 开板次数 / 流通市值">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.2 4 12h4.6l-.8 5.8L15.6 8H11l-1.4-5.8z"/></svg>今日涨停板
+            <span class="feat-count" id="feat-count-limit_up"></span>
+          </button>
+          <button class="scope-pill" data-scope="dividend" onclick="switchAStockScope('dividend')"
+                  title="高股息蓝筹筛选：股息率/PE/ROE/市值 多维筛选 + AI 判断有没有适合买的">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.2"/><path d="M12.4 7.6c-.5-.7-1.4-1.1-2.4-1.1-1.4 0-2.5.7-2.5 1.7 0 1 .9 1.5 2.5 1.8 1.7.3 2.6.9 2.6 2 0 1.1-1.1 1.8-2.6 1.8-1.1 0-2-.4-2.5-1.2M10 4.6v10.8"/></svg>红利股
+          </button>
+          <span class="pill-sep"></span>
+          <div class="market-features" id="market-features" style="display:none;">
+            <button class="feat-btn" data-feat="hot_sectors" onclick="switchAStockScope('hot_sector')">
+              <span class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.9 3.4 5.6 5.9 5.6 9.2a5.6 5.6 0 0 1-11.2 0C6.4 8.9 9.1 6.4 12 3z"/><path d="M12 12.2c1.2 1.5 2.1 2.6 2.1 3.8a2.1 2.1 0 0 1-4.2 0c0-1.2.9-2.3 2.1-3.8z"/></svg></span>热门板块
+              <span class="feat-count" id="feat-count-hot_sectors"></span>
+            </button>
+            <button class="feat-btn" data-feat="recommend" onclick="switchAStockScope('recommend')">
+              <span class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/></svg></span>明日推荐
+              <span class="feat-count" id="feat-count-recommend"></span>
+            </button>
+            <button class="feat-btn" data-feat="sector_bubbles" onclick="toggleFeaturePanel('sector_bubbles')" title="A股板块气泡图">
+              <span class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.4" cy="15.2" r="4.4"/><circle cx="17.2" cy="8.6" r="3.4"/></svg></span>板块气泡
+            </button>
+            <span class="feat-tip" id="feat-tip"></span>
+          </div>
+        </div>
+        <!-- 搜索框：2026-11-22 从独立一行挪进胶囊行、靠右；「搜索」按钮去掉（回车即搜）。
+             计数 / 状态仍挂在这根工具栏里 —— 红利股 / 涨停板 / 热门板块 / 明日推荐 四个整页
+             共用同一个 #market-count，挪动位置后它们不用改。
+             2026-11-22 晚：计数与「更新于」拆成两枚独立胶囊，统一放在搜索框**前面**
+             （和美股 us-toolbar-right 同序同款，.q-chip）。 -->
+        <div class="market-toolbar" id="market-toolbar" style="display:none;">
+          <span id="market-count" class="hint-badge q-chip"></span>
+          <span id="market-updated" class="q-chip"
+                title="本机最后一次成功拿到行情的时刻（不是交易所成交时间）。行情每 5 秒自动刷新，这个时间会跟着走。">更新于 —</span>
+          <span class="ms-field">
+            <svg class="ms-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"/><path d="m12.7 12.7 4.1 4.1"/></svg>
+            <input type="text" id="market-search" placeholder="搜索代码 / 名称" autocomplete="off" title="输入代码或名称，回车搜索" />
+            <button id="market-search-clear" onclick="clearMarketSearch()" style="display:none;" title="清空搜索">✕</button>
+          </span>
+        </div>
+      </div>
+      <div class="table-wrap full-table" id="stock-table-wrap">
+        <table class="quote-table">
+          <thead>
+            <tr>
+              <th>代码<span class="qth" data-tip="证券在交易所的挂牌交易代码：沪市 6/9/5 开头，深市 0/2/3 开头，北交所 8/4 开头。">?</span></th>
+              <th>名称<span class="qth" data-tip="证券简称。带 ST/*ST 前缀表示公司存在退市风险警示，日涨跌幅限制 5%。">?</span></th>
+              <th class="num">最新价<span class="qth" data-tip="该证券当前最新一笔成交的价格。">?</span></th>
+              <th class="num">涨跌幅<span class="qth" data-tip="（最新价 − 昨日收盘价）÷ 昨日收盘价 × 100%。主板 ±10%、创业板/科创板 ±20%、ST 股 ±5%，红涨绿跌。">?</span></th>
+              <th class="num">涨跌额<span class="qth" data-tip="最新价 − 昨日收盘价（元）。正值上涨、负值下跌。">?</span></th>
+              <th class="num">总量<span class="qth" data-tip="今日开盘至今的累计成交量（外盘+内盘）。单位为手，1 手 = 100 股。">?</span></th>
+              <th class="num">现量<span class="qth" data-tip="最近一笔成交的成交量（手），反映即时成交活跃度。当前批量行情源不提供逐笔现量，显示为 —。">?</span></th>
+              <th class="num">金额<span class="qth" data-tip="今日开盘至今的累计成交金额（元），超 1 万显示为万、超 1 亿显示为亿。成交额越大代表该股当期交投越活跃。">?</span></th>
+              <th class="num">市盈率<span class="qth" data-tip="市盈率（动）= 最新价 ÷ 按最近财报折算的年化每股收益，可粗略理解为按当前盈利水平多少年回本。负值代表公司亏损，越低相对越便宜，但需与同行业比较。">?</span></th>
+              <th class="num">RSI(14)<span class="qth" data-tip="14 日相对强弱指标（0~100）：&gt;70 超买（可能回调），&lt;30 超卖（可能反弹），50 附近为中性。">?</span></th>
+              <th>信号<span class="qth" data-tip="综合技术策略（均线/RSI/动量）给出的操作参考：▲ 买入、▼ 卖出、— 观望。仅为程序化信号，不构成投资建议。">?</span></th>
+              <th class="num">更新时间<span class="qth" data-tip="本行行情数据的最后刷新时间（本机时间）。">?</span></th>
+            </tr>
+          </thead>
+          <tbody id="quote-tbody"></tbody>
+        </table>
+      </div>
+      <!-- 红利股子 tab：不与行情表共用（列完全不同），切 scope 时互斥显示 -->
+      <div id="dividend-panel" class="div-panel" style="display:none;"></div>
+
+      <!-- 今日涨停板整页表格：和 A 股行情表共用上面那根 #market-toolbar（搜索框 / 计数 /
+           卡片·表格 / 精简·标准·专业），所以这里不再自带头部条 —— 自带一条就比 A 股多一行，
+           看着又是"另一张表"。统计数字直接写进 #market-count（同一个位置、同一套措辞）。
+           列也只有「封板时间 / 连板 / 开板次数」是本页独有，其余全复用 A 股列定义。 -->
+      <div id="limitup-panel" class="lu-panel" style="display:none;">
+        <div class="table-wrap full-table lu-table-wrap">
+          <table class="quote-table q-fixed" id="lu-table">
+            <thead id="lu-thead"></thead>
+            <tbody id="lu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- 热门板块 / 明日推荐：2026-11-18 晚从 #feature-panel 小浮层改成整页 scope，
+           和涨停板、红利股同一形态（共用工具栏 + 表头菜单 + 档位），三者互斥。 -->
+      <div id="hotsector-panel" class="lu-panel" style="display:none;">
+        <div class="table-wrap full-table lu-table-wrap">
+          <table class="quote-table q-fixed" id="hs-table">
+            <thead id="hs-thead"></thead>
+            <tbody id="hs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="recommend-panel" class="lu-panel" style="display:none;">
+        <div class="table-wrap full-table lu-table-wrap">
+          <table class="quote-table q-fixed" id="rec-table">
+            <thead id="rec-thead"></thead>
+            <tbody id="rec-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 贵金属行情看板（金 / 银 / 铂 / 钯） -->
+    <div class="view" id="view-gold" style="display:none;">
+      <div class="gold-body"></div>
+    </div>
+
+    <!-- 美股行情看板 -->
+    <div class="view" id="view-us" style="display:none;">
+      <div class="us-body" id="us-body"></div>
+    </div>
+
+    <!-- AI 多智能体决策 -->
+    <div class="view" id="view-agent" style="display:none;">
+      <div class="agent-body" id="agent-body"></div>
+    </div>
+
+    <!-- 定时任务 -->
+    <div class="view" id="view-tasks" style="display:none;">
+      <div class="tasks-body"></div>
+    </div>
+
+    <!-- 详情视图（K 线 + 信号） -->
+    <div class="view" id="view-detail" style="display:none;">
+      <div class="detail-header">
+        <button class="btn-back" onclick="closeDetailView()">← 返回</button>
+        <div class="detail-title">
+          <span id="detail-name" class="detail-name">—</span>
+          <code id="detail-symbol" class="detail-symbol">—</code>
+        </div>
+        <button id="stock-ai-btn" class="kline-theme-btn" style="margin-left:auto;margin-right:8px;" title="结合东财历史成交流水做 AI 持仓复盘">AI 复盘</button>
+        <button id="kline-theme-btn" class="kline-theme-btn" style="margin-right:8px;" title="切换 K 线黑/白背景">日间</button>
+        <span id="kline-source" class="source-badge" style="margin-left:0;"></span>
+      </div>
+      <div class="chart-panel" id="chart-panel">
+        <div id="kline-range" class="kline-range">
+          <button class="kline-range-btn" data-mode="intraday" data-days="1" title="当日 1 分钟 K 线（来源：腾讯）">分时</button>
+          <button class="kline-range-btn" data-mode="intraday" data-days="5" title="近 5 个交易日 5 分钟 K 线合并（来源：腾讯）">5日分时</button>
+          <button class="kline-range-btn" data-days="30">30日</button>
+          <button class="kline-range-btn active" data-days="90">90日</button>
+          <button class="kline-range-btn" data-days="180">半年</button>
+          <button class="kline-range-btn" data-days="365">1年</button>
+          <button class="kline-range-btn" data-days="730">2年</button>
+          <button class="kline-range-btn" data-days="1080">3年</button>
+        </div>
+        <div id="kline-chart" style="width:100%;height:100%;"></div>
+        <!-- 仿东财：均线参数行（图内左上，压在 canvas 上）与筹码统计卡（图内右下） -->
+        <div id="kline-ma-row" class="kline-ma-row" style="display:none;"></div>
+        <div id="chip-panel" class="chip-panel" style="display:none;"></div>
+        <div id="kline-last-price" class="kline-last-price" style="display:none;"></div>
+        <div id="signal-panel" class="signal-panel" style="display:none;"></div>
+        <!-- 个股 AI 复盘：结合东财真实成交流水（右侧浮层，不挤压图表） -->
+        <aside id="stock-ai-panel" class="stock-ai-panel" style="display:none;"></aside>
+      </div>
+    </div>
+
+    <!-- 持仓视图 -->
+    <div class="view scroll-view" id="view-positions" style="display:none;">
+      <!-- 概况卡片 -->
+      <div class="pos-summary" id="pos-summary"></div>
+
+      <div class="pos-body">
+        <!-- 左：持仓表 + 日历 -->
+        <div class="pos-left">
+          <div class="panel">
+            <div class="panel-header">
+              <span>当前持仓</span>
+              <span class="hint-badge">手工录入 · 实时估值</span>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;">
+              <table class="quote-table">
+                <thead>
+                  <tr>
+                    <th>代码</th>
+                    <th>名称</th>
+                    <th class="num">持仓(股)</th>
+                    <th class="num">成本价</th>
+                    <th class="num">现价</th>
+                    <th class="num">市值(元)</th>
+                    <th class="num">今日盈亏</th>
+                    <th class="num">总盈亏(元)</th>
+                    <th class="num">盈亏%</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="pos-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 日历视图 -->
+          <div class="panel" style="margin-top:14px;">
+            <div class="panel-header">
+              <span>📅 持仓净值日历</span>
+              <span style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+                <button class="btn-sm" onclick="posCalPrev()">◀</button>
+                <span id="pos-cal-month" style="font-size:13px;min-width:80px;text-align:center;"></span>
+                <button class="btn-sm" onclick="posCalNext()">▶</button>
+                <button class="btn-sm" onclick="loadHoldingCalendar()" title="刷新日历数据">⟳</button>
+              </span>
+            </div>
+            <div id="pos-cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px;font-size:11px;"></div>
+            <div id="pos-cal-legend" style="display:flex;gap:12px;padding:4px 8px;font-size:11px;color:var(--text2);justify-content:center;">
+              <span>🟢 高净值</span><span>🟡 中</span><span>🔴 低净值</span><span>⚪ 无数据</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：录入表单 -->
+        <div class="pos-right">
+          <div class="panel">
+            <div class="panel-header"><span>添加 / 修改持仓</span></div>
+            <form id="holding-form" class="trade-form" onsubmit="submitHolding(event)">
+              <div class="form-group">
+                <label>股票代码（A股 / ETF）</label>
+                <input type="text" id="hold-symbol" list="hold-symbol-list" placeholder="如 600519 或 159937" maxlength="10" autocomplete="off" />
+                <datalist id="hold-symbol-list"></datalist>
+              </div>
+              <div class="form-group">
+                <label>名称（可留空，自动补全）</label>
+                <input type="text" id="hold-name" placeholder="自动从全量股票名称表补全" maxlength="32" />
+              </div>
+              <div class="form-group">
+                <label>持仓数量（股）</label>
+                <input type="number" id="hold-qty" step="1" min="1" placeholder="例如 1000" />
+              </div>
+              <div class="form-group">
+                <label>成本价（元）</label>
+                <input type="number" id="hold-cost" step="0.001" min="0.001" placeholder="例如 1850.50" />
+              </div>
+              <div class="form-fee" id="hold-preview">预计市值：— · 预计盈亏：—</div>
+              <button type="submit" class="btn-submit">保存持仓</button>
+            </form>
+          </div>
+
+          <div class="panel" style="margin-top:14px;">
+            <div class="panel-header"><span>可用资金</span></div>
+            <form class="trade-form" onsubmit="saveCash(event)">
+              <div class="form-group">
+                <label>可用资产（元）</label>
+                <input type="number" id="cash-input" step="0.01" min="0" placeholder="账户可用现金" />
+              </div>
+              <button type="submit" class="btn-submit">保存可用资金</button>
+            </form>
+          </div>
+          <div class="info-box" style="margin-top:14px;">
+            <p>📌 <b>说明</b></p>
+            <p>· 持仓代码支持全部 A 股 / ETF / 可转债（沪深均可）</p>
+            <p>· 现价由后端实时拉取（新浪批量行情），自动算市值与盈亏</p>
+            <p>· 总资产 = 可用资金 + 证券市值</p>
+            <p>· 录入相同代码会覆盖现有持仓（用于修改）</p>
+          </div>
+
+          <!-- 批量录入 -->
+          <div class="panel" style="margin-top:14px;">
+            <div class="panel-header">
+              <span>📋 批量录入持仓 &amp; 资金</span>
+              <span class="hint-badge">每行：代码,数量,成本价</span>
+            </div>
+            <textarea id="batch-hold-text" style="width:100%;height:100px;font-family:monospace;font-size:12px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;resize:vertical;" placeholder="示例：&#10;600519,100,1850&#10;000001,200,12.50&#10;cash=100000"></textarea>
+            <div style="margin-top:8px;display:flex;gap:6px;">
+              <button class="btn-submit" onclick="batchSubmitHoldings()">批量保存</button>
+              <button class="btn-sm" onclick="exportHoldings()" title="导出当前持仓和资金为文本">📤 导出</button>
+            </div>
+            <div id="batch-result" style="margin-top:6px;font-size:12px;color:var(--text2);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 知识库视图 -->
+    <div class="view scroll-view" id="view-knowledge" style="display:none;">
+      <div class="knowledge-header">
+        <div class="search-box">
+          <input type="text" id="knowledge-search"
+            placeholder="搜索金融指标，如：夏普比率、RSI、MACD、PE…"
+            onkeydown="if(event.key==='Enter') doSearch()" />
+          <button onclick="doSearch()">搜索</button>
+          <button class="btn-reset" onclick="resetSearch()">重置</button>
+        </div>
+      </div>
+      <div class="knowledge-body">
+        <div class="knowledge-list" id="knowledge-list"></div>
+        <div class="sharpe-panel">
+          <div class="panel">
+            <div class="panel-header"><span>夏普比率计算器</span></div>
+            <div class="sharpe-form">
+              <input type="text" id="sharpe-symbol" placeholder="输入股票代码，如 600519" maxlength="10" />
+              <button onclick="calcSharpe()">计算</button>
+            </div>
+            <div class="sharpe-result" id="sharpe-result">
+              <p class="hint-text">输入股票代码后点击计算（需后端支持，当前为演示模式）</p>
+            </div>
+          </div>
+          <div class="info-box" style="margin-top:14px;">
+            <p><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 4.4v15.2h15.2"/><path d="m7.6 14.4 3.4-4 2.8 2.2 4.4-5.4"/></svg></span> <b>指标速查</b></p>
+            <p>夏普 &gt; 2 ⟹ 优秀</p>
+            <p>夏普 1~2 ⟹ 良好</p>
+            <p>夏普 &lt; 0 ⟹ 不如无风险</p>
+            <hr style="border-color:#30363d;margin:8px 0;">
+            <p>RSI &lt; 30 ⟹ 超卖区</p>
+            <p>RSI &gt; 70 ⟹ 超买区</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自选视图 -->
+    <div class="view scroll-view" id="view-watchlist" style="display:none;">
+      <div class="watchlist-wrap">
+        <div class="panel">
+          <div class="panel-header"><span>添加自选</span></div>
+          <div class="watchlist-form">
+            <select id="wl-market" onchange="wlMarketChange()">
+              <option value="A股">A股</option>
+              <option value="港股">港股</option>
+              <option value="期货">期货</option>
+              <option value="现货">现货</option>
+            </select>
+            <div style="position:relative;flex:1;">
+              <input type="text" id="wl-search" placeholder="输入代码或名称搜索…" autocomplete="off" oninput="wlSearch(this.value)" />
+              <div id="wl-suggest" class="wl-suggest" style="display:none;"></div>
+            </div>
+            <input type="hidden" id="wl-symbol" />
+            <input type="hidden" id="wl-name" />
+            <button onclick="addWatchItem()">添加</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="panel-header"><span>我的自选清单</span><span id="wl-count" class="text-muted" style="font-size:12px;"></span></div>
+          <div class="table-wrap" style="border:none;border-radius:0;">
+            <table class="quote-table">
+              <thead>
+                <tr>
+                  <th>市场</th>
+                  <th>代码</th>
+                  <th>名称</th>
+                  <th class="num">现价</th>
+                  <th class="num">涨跌幅</th>
+                  <th>走势(30日)</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="watchlist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 策略看板视图 -->
+    <div class="view scroll-view" id="view-strategies" style="display:none;">
+      <div class="strat-wrap">
+        <div class="panel">
+          <div class="panel-header">
+            <span><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 4.4v15.2h15.2"/><path d="m7.6 14.4 3.4-4 2.8 2.2 4.4-5.4"/></svg></span> 策略看板</span>
+            <span style="margin-left:auto;display:flex;gap:6px;">
+              <button class="btn-sm" onclick="refreshQfqData()" title="增量刷新前复权日线数据库">⟳ 刷新数据</button>
+              <button class="btn-sm" onclick="showQfqStatus()" title="查看 qfq_daily 数据库状态">数据状态</button>
+              <button class="btn-sm" onclick="refreshStrategies()">刷新策略</button>
+            </span>
+          </div>
+          <div id="strategies-list" class="strategies-list">加载中…</div>
+        </div>
+        <div class="panel" id="qfq-progress-panel" style="display:none;">
+          <div class="panel-header">
+            <span>⟳ 数据刷新进度</span>
+            <span style="margin-left:auto;display:flex;gap:6px;">
+              <button class="btn-sm" id="qfq-pause-btn" onclick="pauseQfqData()" title="暂停后已写入数据保留，再点'刷新数据'可断点续跑">⏸ 暂停</button>
+              <button class="btn-sm" onclick="hideQfqProgress()">隐藏</button>
+            </span>
+          </div>
+          <div style="padding:10px 14px;">
+            <!-- 第一行：状态徽章 + 拉取时间区间 -->
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <span id="qfq-status-badge" style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:bold;background:var(--accent);color:#fff;">运行中</span>
+              <span id="qfq-date-range" style="font-size:13px;color:var(--text);font-family:monospace;">— ~ —</span>
+              <span id="qfq-mode-tag" style="font-size:11px;color:var(--text3);border:1px solid var(--border);border-radius:3px;padding:1px 6px;margin-left:auto;">模式</span>
+            </div>
+            <!-- 进度条 -->
+            <div style="background:var(--bg2,#222);border-radius:6px;height:14px;overflow:hidden;border:1px solid var(--border,#444);">
+              <div id="qfq-progress-bar" style="background:linear-gradient(90deg,#4a90e2,#27c281);height:100%;width:0%;transition:width 0.4s;"></div>
+            </div>
+            <!-- 第三行：详细数字（大字号、易读） -->
+            <div id="qfq-progress-text" style="margin-top:8px;font-size:13px;color:var(--text);font-family:monospace;line-height:1.6;">等待启动...</div>
+          </div>
+        </div>
+        <div class="panel" id="strategy-detail-panel" style="display:none;">
+          <div class="panel-header">
+            <span id="strategy-detail-title">策略详情</span>
+            <span style="margin-left:auto;display:flex;gap:6px;">
+              <button class="btn-sm" id="strategy-run-btn" onclick="runStrategyRecommendation()">▶ 生成推荐</button>
+              <button class="btn-sm" onclick="closeStrategyDetail()">✕ 关闭</button>
+            </span>
+          </div>
+          <div id="strategy-detail-content"></div>
+        </div>
+        <!-- AI 解读（历史批次复盘）模态框 -->
+        <div class="modal-mask" id="interpret-modal" style="display:none;z-index:60;">
+          <div class="modal-box" style="max-width:820px;">
+            <div class="panel-header">
+              <span id="interpret-modal-title"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2l1.5 4.1 4.1 1.5-4.1 1.5L12 15.4l-1.5-4.1-4.1-1.5 4.1-1.5Z"/><path d="M18.4 15.2v3.2M16.8 16.8h3.2"/><path d="M6.2 17.4v1.8M5.3 18.3H7"/></svg></span> AI 解读</span>
+              <span style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+                <button class="btn-sm" id="interpret-push-btn" style="background:var(--accent);color:#fff;border:none;">📤 推送飞书</button>
+                <button class="btn-sm" onclick="closeInterpretModal()">✕ 关闭</button>
+              </span>
+            </div>
+            <div id="interpret-modal-body" style="padding:16px;max-height:62vh;overflow:auto;font-size:13px;color:var(--text);"></div>
+          </div>
+        </div>
+
+        <!-- 策略历史回测模态框 -->
+        <div class="modal-mask" id="backtest-modal" style="display:none;">
+          <div class="modal-box" style="max-width:960px;">
+            <div class="panel-header">
+              <span id="backtest-modal-title"><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 4.4v15.2h15.2"/><path d="m7.6 14.4 3.4-4 2.8 2.2 4.4-5.4"/></svg></span> 策略历史回测</span>
+              <span style="margin-left:auto;">
+                <button class="btn-sm" onclick="closeBacktestModal()">✕ 关闭</button>
+              </span>
+            </div>            <div style="padding:14px;">
+              <!-- 第一步：选择回测方式 -->
+              <div style="background:var(--bg);padding:12px;border-radius:6px;margin-bottom:14px;">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">📌 选择回测方式</div>
+                <div style="display:flex;gap:10px;">
+                  <label class="bt-mode-card" id="bt-mode-snapshot" onclick="switchBtMode('snapshot')">
+                    <input type="radio" name="bt-mode" value="snapshot" checked style="display:none;">
+                    <div style="font-size:18px;margin-bottom:4px;">📊</div>
+                    <div style="font-weight:bold;font-size:13px;color:var(--text);">快照回测</div>
+                    <div style="font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4;">
+                      用 daily_snapshot 全市场截面<br>含 PE/板块/市值等完整因子
+                    </div>
+                    <div style="font-size:10px;color:var(--accent);margin-top:4px;">📅 4 个交易日（2026-06-02 起）</div>
+                  </label>
+                  <label class="bt-mode-card" id="bt-mode-kline" onclick="switchBtMode('kline')">
+                    <input type="radio" name="bt-mode" value="kline" style="display:none;">
+                    <div style="font-size:18px;margin-bottom:4px;">📈</div>
+                    <div style="font-weight:bold;font-size:13px;color:var(--text);">K 线回测</div>
+                    <div style="font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4;">
+                      用 qfq_daily 长周期 K 线<br>量比/振幅/趋势可用，PE/板块为中性
+                    </div>
+                    <div style="font-size:10px;color:#d29922;margin-top:4px;">📅 ~5200 个交易日（2005 年起）</div>
+                  </label>
+                </div>
+              </div>
+              <!-- 参数区（每个参数都有"它是什么"的说明） -->
+              <div style="background:var(--bg);padding:14px;border-radius:6px;margin-bottom:14px;">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">
+                  💡 <b>回测原理</b>：用 <span style="color:var(--accent);">基准日</span> 的全市场行情跑策略打分，
+                  选出 <span style="color:var(--accent);">Top K</span> 只股票，然后查这 K 只股票在基准日之后
+                  <span style="color:var(--accent);">N 个交易日</span> 的真实收盘价，看实际涨跌。
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:start;">
+                  <!-- 基准日（按钮触发日历） -->
+                  <div>
+                    <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">
+                      <b style="color:var(--text);">基准日</b>
+                      <span style="color:var(--text3);">（必填）</span>
+                    </div>
+                    <button type="button" id="bt-date-trigger" class="bt-date-trigger" onclick="openBtDatePopover(event)">
+                      <span style="font-size:14px;">📅</span>
+                      <span id="bt-date-trigger-label">选择基准日...</span>
+                      <span style="margin-left:auto;color:var(--text3);font-size:11px;">▼</span>
+                    </button>
+                    <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">
+                      用哪天的行情跑选股？例：周四（点上面按钮选日期）
+                    </div>
+                    <!-- 隐藏 input，承载选中值（YYYY-MM-DD） -->
+                    <input type="hidden" id="bt-rec-date" value="">
+                  </div>
+                  <!-- 持仓天数 -->
+                  <div>
+                    <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">
+                      <b style="color:var(--text);">持仓天数</b>
+                      <span style="color:var(--text3);">（1~10）</span>
+                    </div>
+                    <select id="bt-hold-days" style="width:100%;padding:6px 8px;font-size:13px;
+                            border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);"
+                            title="买入后持有多少个交易日再算收益？
+例：选 3 日，会取基准日之后 3 个交易日的真实收盘价；不够 3 个则用所有可用交易日。">
+                      <option value="1">1 日（次日 T+1）</option>
+                      <option value="2">2 日（T+2）</option>
+                      <option value="3" selected>3 日（T+3）</option>
+                      <option value="5">5 日（一周 T+5）</option>
+                      <option value="10">10 日（两周 T+10）</option>
+                    </select>
+                    <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">
+                      持有几天后卖出？例：3 表示查 T+3
+                    </div>
+                  </div>
+                  <!-- Top K -->
+                  <div>
+                    <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">
+                      <b style="color:var(--text);">Top K</b>
+                      <span style="color:var(--text3);">（1~50 只）</span>
+                    </div>
+                    <input type="number" id="bt-top-k" value="10" min="1" max="50" style="width:100%;padding:6px 8px;font-size:13px;
+                             border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);"
+                           title="策略打分后选取得分最高的前 K 只股票作为推荐。
+例：K=10 表示买 10 只等权；K=5 更激进，K=20 更分散。">
+                    <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">
+                      选取得分最高的前几只？例：10
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                  <button class="btn-sm" id="bt-run-btn" onclick="runHistoricalBacktest()" style="background:var(--accent);color:#fff;padding:6px 16px;font-size:13px;">▶ 开始回测</button>
+                  <span style="font-size:11px;color:var(--text3);">|</span>
+                  <span style="font-size:11px;color:var(--text3);">导出当前快照:</span>
+                  <button class="btn-sm" onclick="downloadBacktestSnapshot('csv')" title="把当前已选日期的 daily_snapshot 导出为 CSV（只是导出，不会更新 DB）">📤 导出 CSV</button>
+                  <button class="btn-sm" onclick="downloadBacktestSnapshot('json')" title="把当前已选日期的 daily_snapshot 导出为 JSON（只是导出，不会更新 DB）">📤 导出 JSON</button>
+                  <span style="font-size:11px;color:var(--text3);">|</span>
+                  <button class="btn-sm" id="bt-fetch-selected-btn" onclick="fetchSelectedDateSnapshot()" title="拉取当前选中的日期并写入 daily_snapshot（⚠ 仅今日有效，上游 API 拿不到历史）">💾 拉取并保存</button>
+                  <span id="bt-rec-date-hint" style="font-size:11px;color:var(--text3);"></span>
+                </div>
+              </div>
+              <!-- 结果区 -->
+              <div id="bt-result"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 基准日日历弹层（覆盖在回测模态框之上） -->
+        <div id="bt-cal-popover" class="bt-cal-popover" style="display:none;" onclick="event.stopPropagation()">
+          <div class="bt-cal">
+            <div class="bt-cal-header">
+              <button type="button" class="bt-cal-nav" onclick="btCalPrev()" title="上个月">‹</button>
+              <span class="bt-cal-title" id="bt-cal-title">—</span>
+              <button type="button" class="bt-cal-nav" onclick="btCalNext()" title="下个月">›</button>
+              <button type="button" class="bt-cal-today" onclick="btCalJumpToFirst()" title="跳到最新可用日期">最新</button>
+            </div>
+            <div class="bt-cal-weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span style="color:#ef4444;">六</span><span style="color:#ef4444;">日</span>
+            </div>
+            <div class="bt-cal-grid" id="bt-cal-grid"></div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);">
+              <span style="display:inline-flex;align-items:center;gap:3px;">
+                <span style="width:6px;height:6px;border-radius:50%;background:#27c81f;display:inline-block;"></span>有快照
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--bg3,#333);display:inline-block;"></span>无数据
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;"></span>已选
+              </span>
+              <span style="margin-left:auto;">
+                <button type="button" class="btn-sm" id="bt-cal-fetch-today" style="display:none;" onclick="fetchTodaySnapshot()">💾 拉取今日快照</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模拟策略视图 -->
+    <div class="view scroll-view" id="view-sim" style="display:none;">
+      <div class="sim-wrap">
+        <div class="panel">
+          <div class="panel-header">
+            <span><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2l1.5 4.1 4.1 1.5-4.1 1.5L12 15.4l-1.5-4.1-4.1-1.5 4.1-1.5Z"/><path d="M18.4 15.2v3.2M16.8 16.8h3.2"/><path d="M6.2 17.4v1.8M5.3 18.3H7"/></svg></span> 策略模拟账户</span>
+            <span style="margin-left:auto;display:flex;gap:6px;">
+              <button class="btn-sm sim-tab active" data-tab="compare" onclick="switchSimTab('compare')">策略对比</button>
+              <button class="btn-sm sim-tab" data-tab="single" onclick="switchSimTab('single')">策略详情</button>
+              <button class="btn-sm" onclick="refreshSim()">刷新</button>
+            </span>
+          </div>
+        </div>
+        <!-- 策略对比视图 -->
+        <div id="sim-compare-view" class="sim-compare-view">
+          <div class="panel" style="flex:1;">
+            <div class="panel-header"><span>📈 策略收益曲线对比</span></div>
+            <div id="sim-compare-chart" style="height:300px;"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><span><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 4.4v15.2h15.2"/><path d="m7.6 14.4 3.4-4 2.8 2.2 4.4-5.4"/></svg></span> 策略收益汇总</span></div>
+            <div id="sim-compare-table"></div>
+          </div>
+        </div>
+        <!-- 单账户视图 -->
+        <div id="sim-single-view" style="display:none;">
+          <div class="panel">
+            <div id="sim-strategy-picker" class="sim-strategy-picker"></div>
+          </div>
+          <div class="panel">
+            <div id="sim-summary" class="sim-summary">加载中…</div>
+          </div>
+          <div class="sim-grid">
+            <div class="panel">
+              <div class="panel-header"><span>当前持仓</span><span id="sim-pos-count" class="text-muted" style="font-size:12px;"></span></div>
+              <div id="sim-positions" class="sim-list"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><span>权益曲线（近 60 日）</span></div>
+              <div id="sim-equity-chart" class="sim-equity"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><span>最近交易</span></div>
+              <div id="sim-trades" class="sim-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="rec-disclaimer">
+          策略模拟：每次推荐生成时，先按当日收盘价平掉旧仓，再等权买入 Top K（默认 5）。初始资金 10 万元，仅作研究演示，不构成投资建议。
+        </div>
+      </div>
+    </div>
+
+    <!-- 回测视图 -->
+    <div class="view scroll-view" id="view-backtest" style="display:none;">
+      <div class="panel" style="margin:16px;">
+        <div class="panel-header">
+          <span><span class="sb-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 4.4v15.2h15.2"/><path d="m7.6 14.4 3.4-4 2.8 2.2 4.4-5.4"/></svg></span> 回测</span>
+          <div class="view-mode-tabs">
+            <button class="view-mode-btn active" id="bt-sub-screener" onclick="setBacktestMode('screener')">条件选股回测</button>
+            <button class="view-mode-btn" id="bt-sub-timing" onclick="setBacktestMode('timing')">单标的择时回测</button>
+          </div>
+        </div>
+        <div style="padding:16px;">
+          <div id="bt-screener-panel">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+              <label style="font-size:12px;" title="回测开始日期，从该日起每隔“调仓周期”根据条件筛选股票">起始日期 <input type="date" id="bt-scr-start" style="padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="回测结束日期">结束日期 <input type="date" id="bt-scr-end" style="padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="调仓周期(交易日)：每隔多少个交易日重新筛选一次股票池。例如填 5，表示每 5 个交易日按条件重新选一批股票">调仓周期(日) <input type="number" id="bt-scr-rebal" value="5" min="1" max="60" style="width:50px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="持有天数(交易日)：每次调仓买入后持有多少个交易日再卖出。通常 ≤ 调仓周期；若小于调仓周期，期间为空仓">持有天数(日) <input type="number" id="bt-scr-hold" value="5" min="1" max="60" style="width:50px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="选股数量：每次调仓时按下方“排序”规则从满足条件的股票中取前 N 只，等权买入">选股数(TopN) <input type="number" id="bt-scr-topn" value="10" min="1" max="100" style="width:50px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="排序字段：在所有满足条件的股票里，按此字段排序后取 TopN。例如选 PE 升序就是取最低 PE 的前 N 只；选 涨跌幅 降序就是取当日涨幅最大的前 N 只">排序规则 <select id="bt-scr-sort" style="padding:4px;font-size:12px;"></select></label>
+              <label style="font-size:12px;" title="升序：从小到大取 TopN（如最低 PE）。降序：从大到小取 TopN（如最大市值/最高涨幅）"><select id="bt-scr-sort-dir" style="padding:4px;font-size:12px;"><option value="desc">降序(大→小)</option><option value="asc">升序(小→大)</option></select></label>
+              <label style="font-size:12px;" title="勾选后按 A 股真实成本口径计算：佣金万2.5（最低5元）、卖出印花税0.05%、过户费0.001%、滑点2bp；取消勾选可对比无成本收益"><input type="checkbox" id="bt-scr-cost" checked style="vertical-align:middle;"> 计入交易成本</label>
+            </div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.6;">
+              逻辑：从「起始日期」开始，每过「调仓周期」个交易日，在满足下方条件的全市场股票中，按「排序规则」取前 TopN 只等权买入，持有「持有天数」后卖出，循环至「结束日期」。<br>
+              ⚠️ <b>历史快照仅 收盘价/涨跌幅/成交量/成交额/振幅 字段完整</b>；PE/PB/市值/换手率/量比 仅有当日数据（标 ⚠仅当日），用作回测条件会导致历史日期 0 命中。
+            </div>
+            <div id="bt-scr-conditions" style="margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
+              <button class="btn-sm" onclick="addCondition()">+ 添加条件</button>
+              <button class="btn-sm" onclick="previewScreener()">🔍 预览命中</button>
+              <button class="btn-sm" onclick="runScreenerBacktest()" style="background:var(--accent);color:#fff;">▶ 运行回测</button>
+              <span id="bt-scr-preview-tip" style="font-size:12px;color:var(--text3);"></span>
+            </div>
+            <div id="bt-scr-preview"></div>
+            <div id="bt-scr-result"></div>
+          </div>
+          <div id="bt-timing-panel" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+              <label style="font-size:12px;" title="股票代码，例如 600519 (贵州茅台)">股票代码 <input type="text" id="bt-tm-symbol" placeholder="600519" style="width:90px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="择时策略：当前仅内置双均线(快线上穿慢线买入，下穿卖出)，后续可扩展 MACD/RSI 等">策略 <select id="bt-tm-strategy" style="padding:4px;font-size:12px;"></select></label>
+              <label style="font-size:12px;" title="快线周期：短期均线天数，越小越敏感(默认 10 日均线)">快线周期 <input type="number" id="bt-tm-fast" value="10" min="2" max="60" style="width:50px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="慢线周期：长期均线天数，用于判断趋势(默认 30 日均线)。快线上穿慢线 = 金叉买入；下穿 = 死叉卖出">慢线周期 <input type="number" id="bt-tm-slow" value="30" min="5" max="200" style="width:50px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="回测区间长度：取最近多少个交易日的K线数据进行回测">回测天数 <input type="number" id="bt-tm-days" value="500" min="60" max="2000" style="width:60px;padding:4px;font-size:12px;border:1px solid var(--border);border-radius:4px;"></label>
+              <label style="font-size:12px;" title="勾选后按 A 股真实成本口径计算：佣金万2.5（最低5元）、卖出印花税0.05%、过户费0.001%、滑点2bp；取消勾选可对比无成本收益"><input type="checkbox" id="bt-tm-cost" checked style="vertical-align:middle;"> 计入交易成本</label>
+              <button class="btn-sm" onclick="runTimingBacktest()" style="background:var(--accent);color:#fff;">▶ 运行回测</button>
+            </div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.6;">
+              逻辑：取该股票最近「回测天数」根日线，计算「快线」「慢线」均线；金叉信号在<b>次日开盘</b>买入，死叉信号次日开盘卖出（T+1，100 股整手，涨跌停/停牌不成交），统计每笔交易盈亏与净值曲线。
+            </div>
+            <div id="bt-tm-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新闻视图 -->
+    <div class="view scroll-view" id="view-news" style="display:none;">
+      <div class="news-wrap">
+        <div class="panel">
+          <div class="panel-header">
+            <span>📰 资讯</span>
+            <span class="news-region-filter" id="news-region-filter">
+              <button class="nsf-btn active" data-region="all">全部</button>
+              <button class="nsf-btn" data-region="cn">国内</button>
+              <button class="nsf-btn" data-region="global">国际</button>
+            </span>
+            <button class="btn-sm" style="margin-left:auto;" onclick="loadNews()">刷新</button>
+          </div>
+          <div id="news-list" class="news-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据视图：全球指数 / 美联储 / 美债 / 两融 / 龙虎榜 / 研报 -->
+    <div class="view scroll-view" id="view-newsdata" style="display:none;">
+      <div class="news-wrap">
+        <div class="panel">
+          <div class="panel-header">
+            <span>📊 数据</span>
+            <span class="hint-badge">全球指数 · 美联储 · 资金面</span>
+            <button class="btn-sm" style="margin-left:auto;" onclick="loadNews('data')">刷新</button>
+          </div>
+          <div id="news-finance-board" class="news-finance-board"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据详情弹窗（指数走势 / 美联储 / 美债） -->
+    <div class="modal-mask" id="nfb-detail-modal" style="display:none;">
+      <div class="modal-box" style="max-width:900px;">
+        <div class="panel-header">
+          <span id="nfb-detail-title">数据详情</span>
+          <span id="nfb-detail-sub" class="hint-badge"></span>
+          <span style="margin-left:auto;">
+            <button class="btn-sm" onclick="closeNfbDetail()">✕ 关闭</button>
+          </span>
+        </div>
+        <div id="nfb-detail-body" style="padding:16px;"></div>
+      </div>
+    </div>
+
+    <!-- 东财掘金仿真盘视图（行情与买卖调试，与 QMT 隔离） -->
+    <div class="view scroll-view" id="view-emt" style="display:none;">
+      <!-- 连接状态条 -->
+      <div class="panel qmt-status-bar">
+        <div class="panel-header">
+          <span>东财掘金仿真盘</span>
+          <span class="hint-badge">掘金终端需已登录 · 网关宿主机 57801 端口</span>
+          <span id="emt-status-text" class="qmt-status-text"></span>
+        </div>
+        <div class="qmt-status-body">
+          <button class="btn-sm" id="emt-refresh-status">刷新状态</button>
+          <button class="btn-sm" id="emt-query-all">查询资金/持仓/委托</button>
+        </div>
+      </div>
+
+      <!-- 账户资金卡片 -->
+      <div class="pos-summary" id="emt-account-info"></div>
+
+      <!-- 主区：左行情 / 右下单 -->
+      <div class="qmt-main">
+        <div class="qmt-main-left">
+          <!-- 实时行情 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>实时行情（掘金）</span>
+              <div class="qmt-search-box">
+                <input type="text" id="emt-symbol-input" class="qmt-input" placeholder="代码，逗号分隔，如 601288,600000" />
+                <button class="btn-sm" id="emt-refresh-quotes">查询</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:300px;">
+              <table class="quote-table small" id="emt-quotes-table">
+                <thead><tr>
+                  <th>代码</th><th class="num">现价</th><th class="num">买一/卖一</th>
+                  <th class="num">开盘</th><th class="num">高/低</th><th class="num">成交量</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：仿真下单 -->
+        <div class="qmt-main-right">
+          <div class="panel qmt-order-panel">
+            <div class="panel-header">
+              <span>仿真下单</span>
+              <span class="hint-badge">掘金仿真盘 · 买卖调试</span>
+            </div>
+            <form class="qmt-order-form" onsubmit="return false;">
+              <div class="form-group">
+                <label>股票代码</label>
+                <input type="text" id="emt-order-symbol" class="qmt-input" placeholder="601288" />
+              </div>
+              <div class="form-group">
+                <label>方向</label>
+                <select id="emt-order-side" class="qmt-input">
+                  <option value="buy">买入</option>
+                  <option value="sell">卖出</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>价格</label>
+                <input type="number" id="emt-order-price" class="qmt-input" step="0.01" min="0.01" placeholder="6.78" />
+              </div>
+              <div class="form-group">
+                <label>数量（股）</label>
+                <input type="number" id="emt-order-quantity" class="qmt-input" step="100" min="100" placeholder="100" />
+              </div>
+              <div class="form-group">
+                <label>类型</label>
+                <select id="emt-order-type" class="qmt-input">
+                  <option value="limit">限价</option>
+                  <option value="market">市价</option>
+                </select>
+              </div>
+              <div class="qmt-confirm-row">
+                <input type="checkbox" id="emt-order-confirm" />
+                <label for="emt-order-confirm">确认下单（仿真盘）</label>
+              </div>
+              <button class="qmt-submit-btn" id="emt-place-order">提交委托</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 持仓 + 委托 + 日志 -->
+      <div class="qmt-row-3col">
+        <div class="panel">
+          <div class="panel-header">
+            <span>仿真持仓</span>
+            <button class="btn-sm" id="emt-query-positions">查询</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+            <table class="quote-table small" id="emt-positions-table">
+              <thead><tr>
+                <th>代码</th><th class="num">持仓</th><th class="num">可用</th>
+                <th class="num">成本</th><th class="num">市值</th><th class="num">盈亏</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span>当日委托</span>
+            <button class="btn-sm" id="emt-query-orders">查询</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+            <table class="quote-table small" id="emt-orders-table">
+              <thead><tr>
+                <th>订单号</th><th>代码</th><th>方向</th>
+                <th class="num">价格</th><th class="num">委托</th><th>状态</th><th>操作</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span>交易日志</span>
+            <button class="btn-sm" id="emt-query-log">查询</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+            <table class="quote-table small" id="emt-log-table">
+              <thead><tr>
+                <th>时间</th><th>代码</th><th>方向</th><th class="num">价格</th>
+                <th class="num">数量</th><th class="num">金额</th><th>状态</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模拟实盘视图（手工下单 + 持仓联动 + 可同步到 QMT） -->
+    <div class="view scroll-view" id="view-paper" style="display:none;">
+      <!-- 账户资金卡片 + 重置账户 -->
+      <div class="paper-top-row">
+        <div class="pos-summary" id="paper-summary-cards"></div>
+        <div class="panel paper-reset-panel">
+          <div class="panel-header">
+            <span>重置账户</span>
+          </div>
+          <div class="paper-order-form" style="padding-top:0;">
+            <div class="form-group">
+              <label>初始资金</label>
+              <input type="number" id="paper-reset-cash" class="qmt-input" value="1000000" step="100000" min="100000" />
+            </div>
+            <button type="button" class="btn-sm" id="paper-reset-btn" style="width:100%;background:var(--up);color:#fff;">重置模拟账户</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模拟持仓 + 交易记录（左右并列） -->
+      <div class="paper-main">
+        <div class="paper-main-left">
+          <!-- 当前持仓 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>模拟持仓</span>
+              <span class="hint-badge">实时估值 · 新浪行情</span>
+              <button class="btn-sm" id="paper-refresh" style="margin-left:auto;">刷新</button>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:260px;">
+              <table class="quote-table small" id="paper-positions-table">
+                <thead><tr>
+                  <th>代码</th><th>名称</th>
+                  <th class="num">持仓</th><th class="num">成本</th>
+                  <th class="num">现价</th><th class="num">市值</th>
+                  <th class="num">盈亏</th><th class="num">盈亏%</th>
+                  <th>操作</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 交易记录 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>交易记录</span>
+              <span class="hint-badge" id="paper-trades-meta"></span>
+              <span class="hint-badge" id="paper-equity-meta" title="累计交易统计"></span>
+              <button class="btn-sm" id="paper-sync-btn" style="margin-left:auto;background:var(--accent);color:#fff;" title="把勾选的模拟单同步到 QMT 实盘">同步到 QMT</button>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:300px;">
+              <table class="quote-table small" id="paper-trades-table">
+                <thead><tr>
+                  <th><input type="checkbox" id="paper-sync-all" title="全选未同步" /></th>
+                  <th>日期</th><th>方向</th><th>代码</th><th>名称</th>
+                  <th class="num">价格</th><th class="num">数量</th><th class="num">金额</th>
+                  <th class="num">费用</th><th class="num">盈亏</th>
+                  <th class="num">盈亏%</th><th>同步</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：模拟下单 -->
+        <div class="paper-main-right">
+          <div class="panel paper-order-panel">
+            <div class="panel-header">
+              <span>模拟下单</span>
+              <span class="hint-badge">虚拟资金 · 不产生真实委托</span>
+            </div>
+            <form class="paper-order-form" onsubmit="return false;">
+              <div class="form-group">
+                <label>股票代码</label>
+                <input type="text" id="paper-order-symbol" class="qmt-input" placeholder="600519" maxlength="10" list="paper-symbol-list" />
+              </div>
+              <div class="form-group">
+                <label>名称</label>
+                <input type="text" id="paper-order-name" class="qmt-input" placeholder="贵州茅台" />
+              </div>
+              <div class="form-group">
+                <label>方向</label>
+                <select id="paper-order-side" class="qmt-input">
+                  <option value="buy">买入</option>
+                  <option value="sell">卖出</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>价格</label>
+                <input type="number" id="paper-order-price" class="qmt-input" step="0.01" min="0" />
+              </div>
+              <div class="form-group">
+                <label>数量（100 的整数倍）</label>
+                <input type="number" id="paper-order-quantity" class="qmt-input" step="100" min="100" />
+              </div>
+              <div class="paper-preview" id="paper-order-preview">预计金额：— · 预计费用：—</div>
+              <button type="button" class="qmt-submit-btn" id="paper-submit-order">提交订单</button>
+            </form>
+            <datalist id="paper-symbol-list"></datalist>
+          </div>
+        </div>
+      </div>
+
+      <!-- 策略对比 panel -->
+      <div class="panel paper-strategy-panel">
+        <div class="panel-header">
+          <span>策略对比</span>
+          <span class="hint-badge">内置简单策略 · 跑到模拟实盘账户验证</span>
+          <button class="btn-sm" id="paper-strategy-refresh" style="margin-left:auto;">刷新历史</button>
+        </div>
+        <div class="paper-strategy-body">
+          <div class="paper-strategy-form">
+            <div class="form-group">
+              <label>选择策略</label>
+              <select id="paper-strategy-select" class="qmt-input"></select>
+            </div>
+            <div class="form-group">
+              <label>开始日期</label>
+              <input type="date" id="paper-strategy-start" class="qmt-input" value="2023-01-01" />
+            </div>
+            <div class="form-group">
+              <label>结束日期</label>
+              <input type="date" id="paper-strategy-end" class="qmt-input" value="2025-12-31" />
+            </div>
+            <div class="form-group">
+              <label>初始资金</label>
+              <input type="number" id="paper-strategy-cash" class="qmt-input" value="1000000" step="100000" min="100000" />
+            </div>
+            <div id="paper-strategy-params" class="paper-strategy-params"></div>
+            <button class="qmt-submit-btn" id="paper-strategy-run">运行策略</button>
+            <div class="paper-strategy-desc" id="paper-strategy-desc"></div>
+          </div>
+
+          <div class="paper-strategy-result">
+            <div id="paper-strategy-current" class="paper-strategy-current"></div>
+            <div class="panel-header" style="padding:8px 0;">
+              <span style="font-size:13px;">历史回测</span>
+              <span class="hint-badge" id="paper-runs-meta"></span>
+              <button class="btn-sm" id="paper-compare-btn" style="margin-left:auto;background:var(--accent);color:#fff;">对比勾选</button>
+            </div>
+            <div class="table-wrap" style="border:1px solid var(--border);max-height:200px;">
+              <table class="quote-table small" id="paper-runs-table">
+                <thead><tr>
+                  <th><input type="checkbox" id="paper-runs-all" title="全选" /></th>
+                  <th>ID</th><th>策略</th>
+                  <th class="num">区间</th>
+                  <th class="num">最终资产</th>
+                  <th class="num">收益率%</th>
+                  <th class="num">最大回撤%</th>
+                  <th class="num">夏普</th>
+                  <th class="num">胜率%</th>
+                  <th class="num">交易数</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="paper-compare-chart" style="width:100%;height:300px;margin-top:8px;"></div>
+            <div class="paper-chart-label" style="margin-top:10px;font-size:12px;color:var(--text2);font-weight:600;">收益率曲线（%）</div>
+            <div id="paper-compare-return-chart" style="width:100%;height:260px;"></div>
+            <div id="paper-compare-detail"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-disclaimer">
+        模拟实盘：使用虚拟资金进行手工下单演练，持仓联动、费用计算与实盘一致。可将模拟单一键同步到 QMT 实盘（需先连接 QMT 交易通道）。仅作研究演示，不构成投资建议。
+      </div>
+    </div>
+
+    <!-- 选股策略视图（全市场动态选股回测，与 paper 固定标的池选时隔离） -->
+    <div class="view scroll-view" id="view-picker" style="display:none;">
+      <!-- 进度条 -->
+      <div class="panel predictor-progress-panel" id="picker-progress-panel" style="display:none;">
+        <div class="predictor-progress-header">
+          <span id="picker-progress-title">选股回测进行中</span>
+          <span class="predictor-progress-pct" id="picker-progress-pct">0%</span>
+        </div>
+        <div class="predictor-progress-bar">
+          <div class="predictor-progress-fill" id="picker-progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="predictor-progress-msg" id="picker-progress-msg">排队中...</div>
+      </div>
+      <!-- 策略运行区 -->
+      <div class="panel paper-strategy-panel">
+        <div class="panel-header">
+          <span>选股策略</span>
+          <span class="hint-badge">全 A 股动态筛选</span>
+        </div>
+        <div class="paper-strategy-body">
+          <div class="paper-strategy-left">
+            <div class="form-group">
+              <label>选择策略</label>
+              <select id="picker-strategy-select" class="qmt-input"></select>
+            </div>
+            <div class="paper-strategy-desc" id="picker-strategy-desc"></div>
+            <div class="paper-strategy-params" id="picker-strategy-params"></div>
+          </div>
+          <div class="paper-strategy-right">
+            <div class="form-group">
+              <label>开始日期 <span class="hint-badge">回测起点</span></label>
+              <input type="date" id="picker-strategy-start" class="qmt-input" value="2024-01-01" />
+              <span class="form-hint">回测区间起始日，账户从此日开始模拟交易</span>
+            </div>
+            <div class="form-group">
+              <label>结束日期 <span class="hint-badge">回测终点</span></label>
+              <input type="date" id="picker-strategy-end" class="qmt-input" value="2025-12-31" />
+              <span class="form-hint">回测区间结束日，到此日结算收益</span>
+            </div>
+            <div class="form-group">
+              <label>初始资金</label>
+              <input type="number" id="picker-strategy-cash" class="qmt-input" value="1000000" step="100000" min="100000" />
+            </div>
+            <button type="button" class="qmt-submit-btn" id="picker-strategy-run">运行选股策略</button>
+            <div class="form-group" style="margin-top:14px;">
+              <label>动量预计算表 <span class="hint-badge">性能加速</span></label>
+              <div class="picker-momentum-status" id="picker-momentum-status">未构建</div>
+              <button type="button" class="qmt-secondary-btn" id="picker-build-momentum">构建动量表</button>
+              <span class="form-hint">预计算 5/10/20 日动量排名，回测提速 10~50 倍</span>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+              <label>综合指标表 <span class="hint-badge">RSI/量比/突破</span></label>
+              <div class="picker-momentum-status" id="picker-indicator-status">未构建</div>
+              <button type="button" class="qmt-secondary-btn" id="picker-build-indicator">构建指标表</button>
+              <span class="form-hint">预计算 RSI/量比/N日新高/涨跌幅，超跌反弹/突破/涨停板策略提速</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本次回测结果 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="paper-current-title" id="picker-current-title">等待运行</span>
+          <span class="hint-badge" id="picker-current-meta"></span>
+        </div>
+        <div class="pos-summary" id="picker-current-stats">
+          <div class="summary-card">
+            <div class="summary-label">期末资产</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">运行后显示</div>
+          </div>
+        </div>
+        <div class="paper-chart-label" style="margin:10px 16px 4px;font-size:13px;color:var(--text2);font-weight:600;">净值曲线</div>
+        <div id="picker-current-chart" style="width:100%;height:300px;margin:0 0 10px;"></div>
+      </div>
+
+      <!-- 历史回测 + 持仓 + 交易 -->
+      <div class="paper-main">
+        <div class="paper-main-left">
+          <!-- 历史回测列表 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>历史回测</span>
+              <span class="hint-badge">勾选可看明细或对比</span>
+              <button class="btn-sm" id="picker-strategy-refresh" style="margin-left:auto;">刷新</button>
+              <button class="btn-sm" id="picker-compare-btn" style="background:var(--accent);color:#fff;">对比勾选</button>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+              <table class="quote-table small" id="picker-runs-table">
+                <thead><tr>
+                  <th><input type="checkbox" id="picker-runs-all" title="全选" /></th>
+                  <th>ID</th><th>策略</th><th>区间</th>
+                  <th class="num">初始</th><th class="num">期末</th>
+                  <th class="num">收益率</th><th class="num">回撤</th>
+                  <th class="num">夏普</th><th class="num">胜率</th><th class="num">交易</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 持仓明细 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="paper-current-title" id="picker-detail-title">勾选历史记录查看持仓</span>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:200px;">
+              <table class="quote-table small" id="picker-positions-table">
+                <thead><tr>
+                  <th>代码</th><th>名称</th>
+                  <th class="num">持仓</th><th class="num">成本</th>
+                  <th class="num">现价</th><th class="num">市值</th>
+                  <th class="num">盈亏</th><th class="num">盈亏%</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 交易记录 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>交易记录</span>
+              <span class="hint-badge" id="picker-trades-meta"></span>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:260px;">
+              <table class="quote-table small" id="picker-trades-table">
+                <thead><tr>
+                  <th>日期</th><th>方向</th><th>代码</th><th>名称</th>
+                  <th class="num">价格</th><th class="num">数量</th>
+                  <th class="num">金额</th><th class="num">费用</th>
+                  <th class="num">盈亏</th><th>原因</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 策略对比区 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>策略对比</span>
+          <span class="hint-badge">勾选 ≥1 条历史记录后点上方"对比勾选"</span>
+        </div>
+        <div class="paper-chart-label" style="margin:10px 16px 4px;font-size:13px;color:var(--text2);font-weight:600;">总资产曲线</div>
+        <div id="picker-compare-chart" style="width:100%;height:300px;margin:0 0 10px;"></div>
+        <div class="paper-chart-label" style="margin:10px 16px 4px;font-size:13px;color:var(--text2);font-weight:600;">收益率曲线（%）</div>
+        <div id="picker-compare-return-chart" style="width:100%;height:260px;"></div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:200px;margin-top:10px;">
+          <table class="quote-table small">
+            <thead><tr>
+              <th>ID</th><th>策略</th><th>区间</th>
+              <th class="num">初始</th><th class="num">期末</th>
+              <th class="num">收益率</th><th class="num">回撤</th>
+              <th class="num">夏普</th><th class="num">胜率</th><th class="num">交易</th>
+            </tr></thead>
+            <tbody id="picker-compare-detail"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rec-disclaimer">
+        选股策略：基于全市场历史数据回测，每个调仓日动态筛选标的。回测结果仅供参考，不构成投资建议。实际交易会受流动性、滑点、停牌等因素影响。
+      </div>
+    </div>
+
+    <!-- 涨停预测视图（每日预测次日涨停板，D+1 自动验证准确率） -->
+    <div class="view scroll-view" id="view-predictor" style="display:none;">
+      <!-- 进度条 -->
+      <div class="panel predictor-progress-panel" id="predictor-progress-panel" style="display:none;">
+        <div class="predictor-progress-header">
+          <span id="predictor-progress-title">任务进行中</span>
+          <span class="predictor-progress-pct" id="predictor-progress-pct">0%</span>
+        </div>
+        <div class="predictor-progress-bar">
+          <div class="predictor-progress-fill" id="predictor-progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="predictor-progress-msg" id="predictor-progress-msg">排队中...</div>
+      </div>
+
+      <!-- 预测工作区 / 命中趋势 / 历史回测：生成与查看统一在预测工作区完成 -->
+      <div class="top-scope-tabs" id="predictor-caps" style="margin:0 0 10px;">
+        <button class="scope-pill active" data-pcard="predict" onclick="switchPredictorCard('predict')">🎯 预测工作区</button>
+        <button class="scope-pill" data-pcard="trend" onclick="switchPredictorCard('trend')">📈 命中趋势</button>
+        <button class="scope-pill" data-pcard="backtest" onclick="switchPredictorCard('backtest')">🧪 历史回测</button>
+      </div>
+
+      <!-- 顶部模型信息 + 4 张统计卡片 + 生成预测入口按钮 -->
+      <div class="panel paper-strategy-panel" data-pcard="predict">
+        <div class="panel-header">
+          <span>涨停预测模型</span>
+          <span class="hint-badge" id="predictor-model-info">—</span>
+          <button type="button" id="predictor-config-btn" class="qmt-secondary-btn"
+            style="margin-left:auto;background:var(--accent);color:#fff;border:none;border-radius:11px;font-weight:600;box-shadow:0 1px 3px rgba(0,122,255,.35);">
+            ⚙️ 生成预测
+          </button>
+          <button type="button" id="predictor-logic-btn" onclick="openPredictorLogic()" title="预测逻辑说明"
+            style="background:var(--accent);color:#fff;border:none;border-radius:11px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,122,255,.35);">
+            ℹ️ 预测逻辑
+          </button>
+          <button type="button" id="predictor-fields-btn" onclick="openPredictorFields()" title="数据字段说明"
+            style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;">
+            📋 数据字段
+          </button>
+        </div>
+        <div class="pos-summary" id="predictor-overall-stats">
+          <div class="summary-card">
+            <div class="summary-label">累计命中率</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">待统计</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">🌟高置信命中率</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">次日摸板口径</div>
+          </div>
+          <!-- 可交易命中率（2026-10-13）：剔除「次日开盘即涨停买不进」样本后的命中率，
+               回答"实际能买到的票里有多少摸到板"，比原始命中率更接近可执行收益 -->
+          <div class="summary-card">
+            <div class="summary-label">🎯可交易命中率</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">剔除买不进</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">已验证天数</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">累计预测</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">累计命中</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 预测配置详情弹窗（点击「⚙️ 生成预测」入口按钮弹出，包含全部配置项 + 操作按钮） -->
+      <div id="predictor-config-modal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:flex-start;justify-content:center;"
+        onclick="if(event.target===this)closePredictorConfig()">
+        <div style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;margin-top:64px;width:min(560px,94vw);max-height:84vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35);">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);">
+            <b style="font-size:14px;">预测配置详情</b>
+            <span class="hint-badge">策略 / 日期 / 数量 / 剔除 / 操作</span>
+            <button type="button" onclick="closePredictorConfig()" title="关闭"
+              style="margin-left:auto;background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;line-height:1;">✕</button>
+          </div>
+          <div style="padding:14px 16px;overflow:auto;">
+            <div class="form-group">
+              <label>预测策略</label>
+              <select id="predictor-strategy" class="qmt-input"></select>
+              <span class="form-hint" id="predictor-strategy-summary"></span>
+            </div>
+            <div class="form-group">
+              <label>基准日（D 日）</label>
+              <input type="date" id="predictor-date" class="qmt-input" />
+              <span class="form-hint">用 D 日收盘数据预测 D+1（下一交易日）涨停板</span>
+            </div>
+            <div class="form-group">
+              <label>预测数量 Top K</label>
+              <input type="number" id="predictor-topk" class="qmt-input" value="20" min="5" max="100" />
+            </div>
+            <div class="form-group">
+              <label>候选剔除</label>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;">
+                <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text1);"><input type="checkbox" id="predictor-exclude-delisted" checked /> 退市</label>
+                <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text1);"><input type="checkbox" id="predictor-exclude-cyb" checked /> 创业/科创/北交所</label>
+                <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text1);"><input type="checkbox" id="predictor-exclude-st" checked /> ST</label>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <button type="button" class="qmt-submit-btn" id="predictor-generate-btn" style="flex:1;">▶ 生成预测</button>
+              <button type="button" class="btn-sm" id="predictor-verify-btn">验证最近未验证预测</button>
+              <button type="button" class="btn-sm" id="predictor-run-all" style="background:#34c759;color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(52,199,89,.35);">运行全部策略</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="predictor-logic-modal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:flex-start;justify-content:center;"
+        onclick="if(event.target===this)closePredictorLogic()">
+        <div style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;margin-top:64px;width:min(720px,92vw);max-height:80vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35);">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);">
+            <b style="font-size:14px;">预测逻辑说明</b>
+            <span class="hint-badge" id="predictor-logic-meta">多策略并行</span>
+            <button type="button" onclick="closePredictorLogic()" title="关闭"
+              style="margin-left:auto;background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;line-height:1;">✕</button>
+          </div>
+          <div id="predictor-logic-body" class="predictor-doc-grid" style="padding:12px 16px;overflow:auto;"></div>
+        </div>
+      </div>
+
+      <!-- 数据字段说明：收起到右上角按钮，点击弹出 -->
+      <div id="predictor-fields-modal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:flex-start;justify-content:center;"
+        onclick="if(event.target===this)closePredictorFields()">
+        <div style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;margin-top:64px;width:min(760px,94vw);max-height:80vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35);">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);">
+            <b style="font-size:14px;">数据字段说明</b>
+            <span class="hint-badge">预测所用的全部特征字段</span>
+            <button type="button" onclick="closePredictorFields()" title="关闭"
+              style="margin-left:auto;background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;line-height:1;">✕</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;overflow:auto;padding:4px 8px;">
+            <table class="quote-table small" id="predictor-fields-table">
+              <thead><tr>
+                <th>字段</th><th>含义</th><th>数据来源</th><th>说明</th>
+              </tr></thead>
+              <tbody><tr><td colspan="4" style="text-align:center;color:var(--text2);">加载中...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 今日预测列表 -->
+      <div class="panel" data-pcard="predict">
+        <div class="panel-header">
+          <span class="paper-current-title" id="predictor-today-title">预测详情</span>
+          <span class="hint-badge" id="predictor-today-date">预测时间：—</span>
+          <span class="predictor-date-picker">
+            <label for="predictor-view-date">查看日期</label>
+            <input type="date" id="predictor-view-date" class="qmt-input" />
+            <button type="button" class="btn-sm" id="predictor-view-date-btn">查看预测</button>
+          </span>
+          <!-- 策略胶囊切换（2026-09-15：原来的统计徽章串整行去掉，只留不同策略的胶囊；
+               与弹窗内的 predictor-strategy 下拉是同一个状态源，点谁看谁的预测明细） -->
+          <span class="top-scope-tabs" id="predictor-strategy-pills" style="margin:0 auto 0 0;gap:6px;flex-wrap:wrap;"></span>
+          <!-- 类型过滤（2026-09-18）：北交所/创业板/ST 的涨跌幅规则与风险偏好都不同，做成
+               可单独开关的「排除」项；选中=剔除，选择记在 localStorage，跨会话保留 -->
+          <span class="pred-filters" id="predictor-today-filters">
+            <span class="pred-filters-label">排除</span>
+            <button type="button" class="pred-filter-chip" data-filter="bj" title="剔除北交所个股（涨跌幅 30%，流动性差异大）">北交所</button>
+            <button type="button" class="pred-filter-chip" data-filter="cyb" title="剔除创业板个股（300/301，涨跌幅 20%）">创业板</button>
+            <button type="button" class="pred-filter-chip" data-filter="st" title="剔除 ST / *ST 风险警示股（涨跌幅 5%）">ST</button>
+            <span class="pred-filters-count" id="predictor-filter-count"></span>
+          </span>
+          <!-- 可买性分组（2026-10-13）：连板/封死的票次日大概率一字板，挂单买不进，
+               拆成「可买名单」（可买+谨慎）和「观察名单」（买不进）两个视图（单选），默认可买名单。
+               与左边「排除」不同：这是视图切换不是剔除开关，active 态用主题蓝与红色区分 -->
+          <span class="pred-filters" id="predictor-tgroup-filters">
+            <span class="pred-filters-label">名单</span>
+            <button type="button" class="pred-filter-chip" data-tgroup="buyable" title="可买名单：次日开盘未涨停、存在成交机会的标的（含「谨慎」档）">可买</button>
+            <button type="button" class="pred-filter-chip" data-tgroup="unfillable" title="观察名单：连板/封死，次日大概率一字板买不进，仅供跟踪">观察</button>
+            <button type="button" class="pred-filter-chip" data-tgroup="all" title="显示全部（可买 + 观察，可买组排在前面）">全部</button>
+            <span class="pred-filters-count" id="predictor-tgroup-count"></span>
+          </span>
+          <!-- 三个操作按钮打包成一组（2026-09-18）：panel-header 是 space-between + wrap，
+               三个按钮各自独立换行时会把其中一个单独甩到第二行左端，很难看；
+               包成 inline-flex 后整组一起换行 -->
+          <span class="today-actions">
+            <!-- 逐股 AI 复核：一键给该预测日所有个股各跑一次 AI 快评，已有结论的自动跳过；
+                 运行中按钮本身显示 done/total 进度（见 limit_up_predictor.js 的 renderAiRunBtn），
+                 Shift+点击 = 强制全部重跑 -->
+            <button type="button" id="predictor-ai-run-btn" class="btn-sm ai-run-btn"
+              title="对该预测日全部个股逐只跑一次 AI 快评（买入/观望/回避），已有结论的自动跳过；按住 Shift 点击 = 全部重跑（覆盖已有结论，耗时较长）">🤖 AI复核</button>
+            <button type="button" id="predictor-today-btn" class="btn-sm"
+              style="background:var(--accent);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(0,122,255,.35);">📅 今日预测</button>
+            <button type="button" id="predictor-qmt-order-btn" class="btn-sm"
+              style="background:var(--up);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(255,59,48,.35);"
+              title="一键把当前策略 Top-5 预测股下市价买单到 QMT 模拟交易终端（每只 100 股）">⚡ QMT模拟下单</button>
+          </span>
+        </div>
+        <div class="predictor-selected-accuracy" id="predictor-selected-accuracy" aria-live="polite">
+          <span class="predictor-selected-accuracy-label">所选日期准确率</span>
+          <strong>—</strong>
+          <span>选择已验证的历史日期查看结果</span>
+        </div>
+        <!-- 顶部同步横滚条：预测明细 24 列，窄窗口下右侧列直接超出容器（原来 overflow:hidden
+             连滚都不能滚）；而表本身几十行很长，原生底部横滚条要滚到页面底部才够得着，
+             所以在表格上方常驻一条与表格 scrollLeft 双向同步的横滚条（2026-09-17） -->
+        <div class="table-xscroll" id="predictor-today-xscroll" title="左右拖动可横向查看全部列">
+          <div class="table-xscroll-track"></div>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;">
+          <table class="quote-table small" id="predictor-today-table">
+            <thead><tr>
+              <th class="num">排名</th><th>代码</th><th>名称</th><th>类型</th>
+              <th class="num" title="该股被多少套策略同时预测（含当前策略）；≥2 说明多策略共振">重复预测</th>
+              <th class="num">综合分</th><th class="num">ML概率</th>              <th class="num" title="高置信子集：次日摸板概率≥OOF校准门槛，历史精度≥60%">高置信</th>
+              <!-- 可买性（2026-10-13）：连板/封死的票次日一字板挂单买不进，一眼标出能否成交 -->
+              <th class="num" title="可买性（次日能否挂单买进）：可买=开盘未涨停、有机会成交；谨慎=连板等风险偏高但仍可能成交；买不进=次日大概率一字板（连板/封死），挂单无法成交，归入观察名单">可买性</th>
+              <!-- AI 复核 4 列（2026-09-18）：决策 / 置信 / 依据 / 风险。
+                   依据·风险原本只藏在决策徽章的 title 里，得逐行悬停才看得到，
+                   而「为什么给这个结论」恰恰是最该一眼能扫的信息，所以摊成列。
+                   四个表头都带 AI 前缀：表里已有「综合分」「ML概率」这类列，
+                   不加前缀会分不清「依据」「风险」是谁的依据。 -->
+              <th class="ai-col" title="AI 对每只个股的独立复核结论：买入 / 观望 / 回避。与「AI多智能体决策」页的单票深度流水线不同，这里是单次调用的快评，每天预测生成后自动跑；点击徽章可重新复核该股">AI决策</th>
+              <th class="num ai-col" title="模型给出该结论的置信度（0-100，越高越坚定）。颜色跟随决策档位：买入红 / 回避绿 / 观望灰">AI置信</th>
+              <th class="ai-col" title="AI 复核的核心依据。列内最多显示两行、超出省略，鼠标悬停看全文">AI依据</th>
+              <th class="ai-col" title="AI 提示的主要风险。列内最多显示两行、超出省略，鼠标悬停看全文">AI风险</th>
+              <th class="num">今日涨幅%</th><th class="num">连板数</th>
+              <th class="num">量比</th><th class="num">换手率%</th>
+              <th>板块</th><th class="num">成交量</th>
+              <th class="num">封板</th><th class="num">高开%</th><th class="num">振幅%</th>
+              <th class="num">RSI</th>
+              <th class="num">距新高%</th><th class="num">5日%</th><th class="num">10日%</th>
+              <th class="num">收盘价</th><th class="num">实际涨幅%</th><th class="num">验证结果</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 准确率趋势 / 策略对比（tab 切换） -->
+      <div class="panel" data-pcard="trend">
+        <div class="panel-header">
+          <div class="predictor-chart-tabs">
+            <button type="button" class="predictor-chart-tab active" data-chart-tab="accuracy">命中率趋势</button>
+            <button type="button" class="predictor-chart-tab" data-chart-tab="compare">策略对比</button>
+            <button type="button" class="predictor-chart-tab" data-chart-tab="stats">历史统计</button>
+          </div>
+          <span class="hint-badge" id="predictor-trend-meta">—</span>
+        </div>
+        <div id="predictor-accuracy-chart" class="predictor-chart-pane" style="width:100%;height:340px;"></div>
+        <div id="predictor-compare-chart" class="predictor-chart-pane" style="display:none;width:100%;height:340px;"></div>
+
+        <!-- 历史统计（子 tab 页：原独立「历史统计」卡片并入命中趋势） -->
+        <div id="predictor-stats-pane" style="display:none;">
+          <div class="predictor-stats-toolbar" style="display:flex;align-items:center;gap:8px;margin:4px 16px 8px;">
+            <span class="hint-badge">已验证的预测记录</span>
+            <button class="btn-sm" id="predictor-history-refresh" style="margin-left:auto;">刷新</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:340px;">
+            <table class="quote-table small" id="predictor-history-table">
+              <thead><tr>
+                <th>预测日</th><th>目标日</th>
+                <th class="num">预测数</th><th class="num">命中数</th>
+                <th class="num">命中率%</th>
+                <th class="num" title="高置信子集：次日摸板命中数/总数">高置信</th>
+                <th class="num" title="高置信子集次日摸板命中率">高置信率%</th>
+                <!-- 可交易口径（2026-10-13）：剔除"次日开盘即涨停买不进"样本后的命中率，5 日窗口验证后才有值 -->
+                <th class="num" title="可交易口径：能挂单成交的预测数（剔除次日开盘即涨停买不进的标的）中，最终摸到涨停的只数">可交易</th>
+                <th class="num" title="可交易命中率：能成交的标的里最终摸到涨停的比例（剔除买不进的假命中）；该批 5 日窗口验证后才有值">可交易率%</th>
+                <th class="num">平均分</th><th class="num">验证时间</th><th>操作</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 回测表单 + 结果 -->
+      <div class="panel" data-pcard="backtest">
+        <div class="panel-header">
+          <span>历史回测</span>
+          <span class="hint-badge">逐日生成预测 → 5 日窗口摸板验证</span>
+        </div>
+        <div class="paper-strategy-body">
+          <div class="paper-strategy-left">
+            <div class="form-group">
+              <label>开始日期</label>
+              <input type="date" id="predictor-bt-start" class="qmt-input" value="2026-01-01" />
+            </div>
+            <div class="form-group">
+              <label>结束日期</label>
+              <input type="date" id="predictor-bt-end" class="qmt-input" value="2026-07-24" />
+            </div>
+          </div>
+          <div class="paper-strategy-right">
+            <div class="form-group">
+              <label>回测策略</label>
+              <select id="predictor-bt-strategy" class="qmt-input"></select>
+            </div>
+            <div class="form-group">
+              <label>每预测日 Top K</label>
+              <input type="number" id="predictor-bt-topk" class="qmt-input" value="20" min="5" max="100" />
+            </div>
+            <button type="button" class="qmt-submit-btn" id="predictor-bt-run">运行回测</button>
+          </div>
+        </div>
+        <div class="pos-summary" id="predictor-bt-stats">
+          <div class="summary-card">
+            <div class="summary-label">回测区间</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">预测天数</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">平均命中率</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">总预测 / 命中</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+        </div>
+        <div class="paper-chart-label" style="margin:10px 16px 4px;font-size:13px;color:var(--text2);font-weight:600;">每日命中率曲线</div>
+        <div id="predictor-bt-chart" style="width:100%;height:280px;"></div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:300px;margin-top:10px;">
+          <table class="quote-table small" id="predictor-bt-detail-table">
+            <thead><tr>
+              <th>预测日</th><th>目标日</th>
+              <th class="num">预测数</th><th class="num">命中数</th>
+              <th class="num">命中率%</th>
+              <th>命中明细</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 历史预测统计已并入「命中趋势」卡的子 tab（#predictor-stats-pane） -->
+
+      <!-- QMT 实盘表现（模拟交易终端） -->
+
+      <div class="rec-disclaimer">
+        涨停预测：基于规则初筛 + 机器学习排序生成 D+1 涨停板预测。<b>命中率曲线横坐标为「结果日」</b>——即命中率算出来的那个交易日，它对应的是<u>前一交易日</u>生成的预测（例：9-11 这一列 = 9-10 那批预测的命中率）。纵坐标为当日算出的命中率。曲线含三条：绿色「主名单 · 次日摸板率」于预测次日收盘后刷新；橙色「高置信 · 次日」为模型打分最高子集的次日摸板率；紫色「可交易 · 5日窗口」剔除「次日开盘即涨停买不进」的样本后统计，回答"实际能买到的票里有多少摸到板"（该批 5 日窗口验证完成后才出点，故曲线滞后）。预测仅供研究，不构成投资建议。实盘涨停板流动性极差，封单无法成交属正常现象，明细表已按可买性分组：连板/封死的票归入「观察名单」、不参与一键下单。
+      </div>
+    </div>
+
+    <!-- QMT 实盘视图（原涨停预测内「QMT 实盘」卡片独立成页） -->
+    <div class="view scroll-view" id="view-qmtlive" style="display:none;">
+      <div class="panel" id="predictor-qmt-panel" data-pcard="qmt">
+        <div class="panel-header">
+          <span>本地模拟 · 涨停策略表现</span>
+          <span class="hint-badge" id="predictor-qmt-status">本地撮合</span>
+          <span class="hint-badge" id="predictor-qmt-updated">—</span>
+          <button class="btn-sm" id="predictor-qmt-refresh" style="margin-left:auto;">刷新</button>
+          <label style="font-size:12px;color:var(--text2);margin-left:8px;cursor:pointer;">
+            <input type="checkbox" id="predictor-qmt-autopoll" style="vertical-align:middle;"> 30s 自动刷新
+          </label>
+        </div>
+
+        <!-- 策略选择器 + 自动买卖操作 -->
+        <div class="qmt-strategy-toolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <span style="font-size:13px;color:var(--text2);">策略：</span>
+          <div id="predictor-qmt-strategy-picker" class="sim-strategy-picker" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <span class="hint-badge" id="predictor-qmt-mode-badge"
+            style="font-size:12px;" title="paper=本地纸面模拟（用本地日K撮合，7x24 无人值守）；live=QMT 真实下单（需交易端+网关在线）">模式 —</span>
+          <button type="button" id="predictor-qmt-paper-btn" class="btn-sm"
+            style="background:var(--accent);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;"
+            title="按当前设置立即跑一次本地模拟闭环：成交昨日挂单 → 卖出 → 挂新单 → 刷新权益">▶ 跑一次模拟</button>
+          <button type="button" id="predictor-qmt-buy-btn" class="btn-sm"
+            style="background:var(--up);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(255,59,48,.35);margin-left:8px;"
+            title="按当前策略 Top-5 预测股下市价买单到 QMT（仅 live 模式可用）">⚡ 实盘买入</button>
+          <button type="button" id="predictor-qmt-sell-btn" class="btn-sm"
+            style="background:var(--down);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(52,199,89,.35);"
+            title="卖出当前策略的全部持仓到 QMT（仅 live 模式可用）">💰 实盘卖出</button>
+          <button type="button" id="predictor-qmt-reset-btn" class="btn-sm"
+            style="background:var(--text3);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;font-size:13px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);"
+            title="清空当前策略的持仓/交易/权益记录">↻ 重置</button>
+        </div>
+
+        <!-- 策略汇总卡片（独立核算） -->
+        <div class="pos-summary" id="predictor-qmt-strategy-summary" style="margin-bottom:12px;display:none;">
+          <div class="summary-card"><div class="summary-label">策略总权益</div><div class="summary-value" id="qmt-strategy-total">—</div><div class="summary-sub" id="qmt-strategy-total-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">累计收益</div><div class="summary-value" id="qmt-strategy-return">—</div><div class="summary-sub" id="qmt-strategy-return-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">持仓市值</div><div class="summary-value" id="qmt-strategy-mv">—</div><div class="summary-sub" id="qmt-strategy-mv-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">胜率</div><div class="summary-value" id="qmt-strategy-winrate">—</div><div class="summary-sub" id="qmt-strategy-winrate-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">交易次数</div><div class="summary-value" id="qmt-strategy-trades">—</div><div class="summary-sub" id="qmt-strategy-trades-sub">—</div></div>
+        </div>
+
+        <!-- 收益曲线（SVG，复用 sim 风格） -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">策略收益曲线</div>
+          <div id="predictor-qmt-equity-chart" class="sim-equity-chart"
+               style="width:100%;height:200px;border:1px solid var(--border);border-radius:6px;padding:8px;box-sizing:border-box;">
+            <div class="empty" style="text-align:center;color:var(--text2);line-height:184px;">选择策略后显示收益曲线</div>
+          </div>
+        </div>
+
+        <div class="pos-summary" id="predictor-qmt-account" style="margin-bottom:12px;">
+          <div class="summary-card"><div class="summary-label">总资产</div><div class="summary-value" id="predictor-qmt-total">—</div><div class="summary-sub" id="predictor-qmt-total-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">可用资金</div><div class="summary-value" id="predictor-qmt-available">—</div><div class="summary-sub" id="predictor-qmt-available-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">持仓市值</div><div class="summary-value" id="predictor-qmt-mv">—</div><div class="summary-sub" id="predictor-qmt-mv-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">持仓盈亏</div><div class="summary-value" id="predictor-qmt-profit">—</div><div class="summary-sub" id="predictor-qmt-profit-sub">—</div></div>
+          <div class="summary-card"><div class="summary-label">今日下单</div><div class="summary-value" id="predictor-qmt-orders-count">—</div><div class="summary-sub" id="predictor-qmt-orders-sub">—</div></div>
+        </div>
+        <!-- paper 模式待买入挂单（D 日收盘后挂出，D+1 开盘价成交） -->
+        <div id="predictor-qmt-pending-block" style="margin-bottom:12px;display:none;">
+          <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">
+            待买入挂单
+            <span id="predictor-qmt-pending-hint" style="font-size:11px;color:var(--text3);"></span>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:200px;">
+            <table class="quote-table small" id="predictor-qmt-pending-table">
+              <thead><tr>
+                <th>代码</th><th>名称</th><th class="num">预测排名</th><th class="num">参考股数</th><th>挂单日</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="qmt-row-3col" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">策略持仓</div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+              <table class="quote-table small" id="predictor-qmt-positions-table">
+                <thead><tr>
+                  <th>代码</th><th>名称</th><th class="num">持仓</th>
+                  <th class="num">成本</th><th class="num">买入日</th>
+                </tr></thead>
+                <tbody><tr><td colspan="5" style="text-align:center;color:var(--text2);">未查询</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">QMT 当日委托</div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+              <table class="quote-table small" id="predictor-qmt-orders-table">
+                <thead><tr>
+                  <th>订单号</th><th>代码</th><th>方向</th>
+                  <th class="num">价格</th><th class="num">委托</th>
+                  <th class="num">已成</th><th>状态</th>
+                </tr></thead>
+                <tbody><tr><td colspan="7" style="text-align:center;color:var(--text2);">未查询</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- 结构化交易记录（带盈亏配对） -->
+        <div style="margin-top:12px;">
+          <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">策略交易记录（最近 60 条，含盈亏）</div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:280px;">
+            <table class="quote-table small" id="predictor-qmt-strategy-trades-table">
+              <thead><tr>
+                <th>日期</th><th>方向</th><th>代码</th><th>名称</th>
+                <th class="num">价格</th><th class="num">数量</th>
+                <th class="num">金额</th><th class="num">盈亏</th>
+                <th class="num">盈亏%</th><th>备注</th>
+              </tr></thead>
+              <tbody><tr><td colspan="10" style="text-align:center;color:var(--text2);">无交易记录</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 策略优化视图（网格搜索自动寻找最优参数组合） -->
+    <div class="view scroll-view" id="view-optimizer" style="display:none;">
+      <!-- 进度条 -->
+      <div class="panel predictor-progress-panel" id="optimizer-progress-panel" style="display:none;">
+        <div class="predictor-progress-header">
+          <span id="optimizer-progress-title">网格搜索进行中</span>
+          <span class="predictor-progress-pct" id="optimizer-progress-pct">0%</span>
+        </div>
+        <div class="predictor-progress-bar">
+          <div class="predictor-progress-fill" id="optimizer-progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="predictor-progress-msg" id="optimizer-progress-msg">排队中...</div>
+      </div>
+
+      <!-- 配置面板 -->
+      <div class="panel paper-strategy-panel">
+        <div class="panel-header">
+          <span>策略参数优化</span>
+          <span class="hint-badge">网格搜索 · 综合得分 = 0.6×收益率 - 0.4×最大回撤</span>
+        </div>
+        <div class="paper-strategy-body">
+          <div class="paper-strategy-left">
+            <div class="form-group">
+              <label>优化模块</label>
+              <select id="optimizer-module" class="qmt-input">
+                <option value="">— 选择模块 —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>优化策略</label>
+              <select id="optimizer-strategy" class="qmt-input">
+                <option value="">— 先选模块 —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>开始日期 <span class="hint-badge">回测起点</span></label>
+              <input type="date" id="optimizer-start" class="qmt-input" value="2025-01-01" />
+              <span class="form-hint">回测区间起始日</span>
+            </div>
+            <div class="form-group">
+              <label>结束日期 <span class="hint-badge">回测终点</span></label>
+              <input type="date" id="optimizer-end" class="qmt-input" value="2026-07-15" />
+              <span class="form-hint">回测区间结束日</span>
+            </div>
+          </div>
+          <div class="paper-strategy-right">
+            <div class="form-group">
+              <label>初始资金</label>
+              <input type="number" id="optimizer-cash" class="qmt-input" value="1000000" step="100000" min="100000" />
+            </div>
+            <div class="form-group">
+              <label>最大允许回撤% <span class="hint-badge">超过直接淘汰</span></label>
+              <input type="number" id="optimizer-max-dd" class="qmt-input" value="25" step="5" min="5" max="80" />
+              <span class="form-hint">默认 25%，回撤超此值的参数组合直接淘汰</span>
+            </div>
+            <div class="form-group">
+              <label>待优化参数 <span class="hint-badge">勾选参与网格搜索的参数</span></label>
+              <div id="optimizer-params" class="optimizer-params-list">
+                <span class="form-hint">选择策略后显示可调参数</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>网格组合数预估</label>
+              <div id="optimizer-grid-preview" class="optimizer-grid-preview">—</div>
+            </div>
+            <button type="button" class="qmt-submit-btn" id="optimizer-run-btn">开始优化</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最优结果 -->
+      <div class="panel" id="optimizer-best-panel" style="display:none;">
+        <div class="panel-header">
+          <span>最优参数组合</span>
+          <span class="hint-badge" id="optimizer-best-meta">—</span>
+        </div>
+        <div class="pos-summary" id="optimizer-best-cards">
+          <div class="summary-card">
+            <div class="summary-label">综合得分</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">越高越好</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">收益率</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">最大回撤</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">越小越好</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">胜率 / 交易数</div>
+            <div class="summary-value">—</div>
+            <div class="summary-sub">—</div>
+          </div>
+        </div>
+        <div class="optimizer-best-params" id="optimizer-best-params"></div>
+      </div>
+
+      <!-- 全部结果表 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>全部参数组合排名</span>
+          <span class="hint-badge" id="optimizer-results-meta">—</span>
+          <button class="btn-sm" id="optimizer-history-btn" style="margin-left:auto;">查看历史</button>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:420px;">
+          <table class="quote-table small" id="optimizer-results-table">
+            <thead><tr>
+              <th class="num">排名</th>
+              <th>参数组合</th>
+              <th class="num">综合得分</th>
+              <th class="num">收益率%</th>
+              <th class="num">最大回撤%</th>
+              <th class="num">胜率%</th>
+              <th class="num">夏普</th>
+              <th class="num">交易数</th>
+              <th>状态</th>
+              <th>风控</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 历史优化记录 -->
+      <div class="panel" id="optimizer-history-panel" style="display:none;">
+        <div class="panel-header">
+          <span>历史优化记录</span>
+          <button class="btn-sm" id="optimizer-history-close" style="margin-left:auto;">关闭</button>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:340px;">
+          <table class="quote-table small" id="optimizer-history-table">
+            <thead><tr>
+              <th class="num">ID</th><th>模块</th><th>策略</th>
+              <th>区间</th>
+              <th class="num">组合数</th>
+              <th class="num">最优得分</th>
+              <th>最优参数</th>
+              <th>时间</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rec-disclaimer">
+        策略优化：网格搜索枚举参数组合，按综合得分（0.6×收益率 - 0.4×最大回撤）排序。历史优化结果不代表未来收益，过拟合风险存在，建议在样本外区间验证最优参数。
+      </div>
+    </div>
+
+    <!-- 数据中心视图：库 / 表 / 字段 / 覆盖完整性盘点 -->
+    <div class="view scroll-view" id="view-datacenter" style="display:none;">
+      <!-- 补数据面板 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>📥 补数据</span>
+          <span class="hint-badge">qfq_daily 前复权日K · 先定位缺口，只请求缺的股票</span>
+        </div>
+        <div style="padding:12px 16px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn-sm" id="dc-bf-gap" style="background:var(--accent);color:#fff;">⚡ 补齐最新交易日</button>
+            <span style="color:var(--border);">|</span>
+            <label style="font-size:13px;">开始日期
+              <input type="date" id="dc-bf-start" class="qmt-input" style="margin-left:4px;" />
+            </label>
+            <label style="font-size:13px;">结束日期
+              <input type="date" id="dc-bf-end" class="qmt-input" style="margin-left:4px;" />
+            </label>
+            <button class="btn-sm" id="dc-bf-run">▶ 按区间回填</button>
+            <button class="btn-sm" id="dc-bf-cancel" style="display:none;">✖ 取消</button>
+            <span id="dc-bf-meta" style="font-size:12px;color:var(--text2);"></span>
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-top:6px;">
+            补齐最新交易日：自动算目标交易日（周末回退周五），只请求缺数据的那几十只，已覆盖的一个请求都不发；连续拉空 3 次的停牌/退市票静默 7 天。
+            按区间回填：显式指定历史区间，逐只从自己的最新日期续拉。
+          </div>
+          <div id="dc-bf-progress-wrap" style="display:none;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px;">
+              <span id="dc-bf-progress-label">准备中…</span>
+              <span id="dc-bf-progress-pct" style="font-weight:700;color:var(--accent);">0%</span>
+            </div>
+            <div style="height:10px;background:var(--border);border-radius:5px;overflow:hidden;">
+              <div id="dc-bf-progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .4s;"></div>
+            </div>
+            <div id="dc-bf-stats" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+        <div class="panel-header">
+          <span>数据中心</span>
+          <span class="hint-badge">库名 · 表名 · 字段 · 日期范围 · 覆盖完整性</span>
+          <button class="btn-sm" id="dc-refresh" style="margin-left:auto;">刷新盘点</button>
+        </div>
+        <div id="dc-body" style="padding:12px 16px;">
+          <div style="padding:30px;text-align:center;color:var(--text2);">加载中…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QMT 视图（独立实盘行情与交易，与现有 finacal 行情隔离） -->
+    <!-- QMT 账号视图：交易终端 / 东方财富 启动入口（QMT 连接卡片已移除，网关进 QMT行情 时自动启动） -->
+    <div class="view scroll-view" id="view-qmtaccount" style="display:none;">
+      <!-- 实盘收益：两块并排（QMT 账户资产 / 东财收益分析）——数据来自 /api/account/realtime -->
+      <div class="panel" id="acct-income-panel">
+        <div class="panel-header">
+          <span>实盘收益</span>
+          <span class="hint-badge" id="acct-income-meta">QMT：xtquant 账户 + 持仓浮盈 · 东财：直连客户端收益分析接口（读登录态，不抓屏）</span>
+          <button class="btn-sm" id="acct-income-refresh" style="margin-left:auto;" title="重新读取两个数据源（不会触发东财抓取）">刷新</button>
+        </div>
+        <div class="acct-income-grid">
+          <div class="acct-income-card" id="acct-qmt-card">
+            <div class="acct-income-head">
+              <span class="acct-income-title">QMT 实盘</span>
+              <span class="acct-income-badge" id="acct-qmt-badge">检测中…</span>
+              <span class="acct-income-more" id="acct-qmt-more" title="打开「QMT 行情」页：账户资金 / 持仓 / 委托">QMT 行情 ›</span>
+            </div>
+            <div id="acct-qmt-body"><div class="acct-income-empty">读取中…</div></div>
+          </div>
+          <div class="acct-income-card" id="acct-em-card">
+            <div class="acct-income-head">
+              <span class="acct-income-title">东财实盘</span>
+              <span class="acct-income-badge" id="acct-em-badge">检测中…</span>
+              <span class="acct-income-more" id="acct-em-more" title="打开「东财收益」页：收益日历 + 每日贡献">收益日历 ›</span>
+              <span class="acct-em-auth" id="acct-em-auth" title="东财客户端登录态：cookie 与服务端会话都可用才算有效">登录态检测中…</span>
+            </div>
+            <div class="acct-em-pills" id="acct-em-pills"></div>
+            <div id="acct-em-body"><div class="acct-income-empty">读取中…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 星财智 OpenAPI：只读接入（行情 + 账户资金），卡片轮播 -->
+      <div class="panel" id="fx-panel">
+        <div class="panel-header">
+          <span>星财智 OpenAPI</span>
+          <span class="hint-badge" id="fx-meta">只读接入 · 读取中…</span>
+          <button class="btn-sm" id="fx-refresh" style="margin-left:auto;"
+            title="立即刷新（后端有缓存，5 秒内不重复请求以保护接口限流）">刷新</button>
+        </div>
+        <div class="fx-carousel" id="fx-carousel">
+          <div class="fx-viewport">
+            <div class="fx-track" id="fx-track"></div>
+          </div>
+        </div>
+        <div class="fx-dots" id="fx-dots"></div>
+      </div>
+
+      <!-- 星财智详情弹层：点上面任意一张卡打开（账户/总资产 → 币种+持仓明细；行情 → 标的明细） -->
+      <div class="modal-mask" id="fx-modal" style="display:none;z-index:60;">
+        <div class="modal-box" style="max-width:920px;">
+          <div class="panel-header">
+            <span id="fx-modal-title">星财智</span>
+            <span style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+              <button class="btn-sm" id="fx-modal-close">✕ 关闭</button>
+            </span>
+          </div>
+          <div id="fx-modal-body" style="padding:16px;max-height:68vh;overflow:auto;"></div>
+        </div>
+      </div>
+
+      <!-- 交易终端启动器：点击图标拉起对应桌面程序 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>交易终端</span>
+          <span class="hint-badge">点击图标拉起桌面程序 · 路径可配置 data/terminal_launchers.json</span>
+        </div>
+        <div class="terminal-launcher-grid" id="qmt-launcher-grid"></div>
+      </div>
+
+      <!-- 东方财富：客户端 + 掘金量化 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>东方财富</span>
+          <span class="hint-badge">东方财富客户端 · 东财量化掘金（Goldminer3）</span>
+        </div>
+        <div class="terminal-launcher-grid" id="em-launcher-grid"></div>
+      </div>
+
+      <!-- 东财 EMT 极速柜台：C API（emt_trader_api_c.dll）经独立网关 57802 直连 -->
+      <div class="panel" id="emtfast-panel" style="display:none;">
+        <div class="panel-header">
+          <span>东财 EMT 极速柜台</span>
+          <span class="hint-badge" id="emtfast-badge">检测中…</span>
+          <button class="btn-sm" id="emtfast-cfg-btn" style="margin-left:auto;">配置</button>
+          <button class="btn-sm" id="emtfast-conn-btn">连接</button>
+          <button class="btn-sm" id="emtfast-refresh-btn">刷新</button>
+        </div>
+
+        <!-- 配置（默认折叠）：写在 backend/data/emtfast.json，密码不回传前端 -->
+        <div class="config-form" id="emtfast-cfg" style="display:none;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+            <div class="form-group"><label>柜台地址 IP</label>
+              <input id="emtfast-host" placeholder="官方 demo：61.152.230.41"></div>
+            <div class="form-group"><label>端口</label>
+              <input id="emtfast-port" placeholder="官方 demo：19088" inputmode="numeric"></div>
+            <div class="form-group"><label>资金账号</label>
+              <input id="emtfast-user" placeholder="券商开通 EMT 时给的资金账号"></div>
+            <div class="form-group"><label>密码（通常留空）</label>
+              <input id="emtfast-pwd" type="password" placeholder="柜台按 IP 白名单鉴权，不校验密码"></div>
+            <div class="form-group"><label>client_id（1-127）</label>
+              <input id="emtfast-clientid" placeholder="1" inputmode="numeric"></div>
+            <div class="form-group"><label>链路（仿真必须 TCP）</label>
+              <select id="emtfast-socktype">
+                <option value="1">TCP</option>
+                <option value="2">UDP</option>
+              </select></div>
+            <div class="form-group"><label>单笔金额上限（元）</label>
+              <input id="emtfast-maxamt" placeholder="500000" inputmode="numeric"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn-sm" id="emtfast-cfg-save" style="background:var(--accent);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;cursor:pointer;">保存配置</button>
+            <button class="btn-sm" id="emtfast-cfg-demo" title="填官方 demo 的示例地址（61.152.230.41:19088），只为验证网络可达，登录仍需真实资金账号">填入 demo 地址</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--text3);line-height:1.7;">
+            地址取自官方 demo（<code>demo/trade_demo.cpp</code>），实际以券商开通通知为准 ·
+            柜台按客户机 IP 白名单鉴权，密码字段不校验，通常留空 ·
+            密码明文存 <code>backend/data/emtfast.json</code>，仅本机，接口不回传
+          </div>
+        </div>
+
+        <!-- 资金摘要 -->
+        <div class="pos-summary" id="emtfast-summary" style="display:none;padding:0 16px 12px;"></div>
+
+        <!-- 持仓 -->
+        <div style="padding:0 16px 6px;font-size:11.5px;color:var(--text3);" id="emtfast-pos-hint"></div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:300px;">
+          <table class="quote-table small" id="emtfast-pos-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th>
+              <th class="num">总持仓</th><th class="num">可卖</th>
+              <th class="num">成本价</th><th class="num">成本金额</th>
+            </tr></thead>
+            <tbody id="emtfast-pos-tbody"><tr><td colspan="6" style="color:var(--text3);padding:14px;">未连接 · 点「连接」登录柜台后自动拉取</td></tr></tbody>
+          </table>
+        </div>
+
+        <!-- 当日委托 -->
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:300px;margin-top:8px;">
+          <table class="quote-table small" id="emtfast-order-table">
+            <thead><tr>
+              <th>时间</th><th>代码</th><th>方向</th>
+              <th class="num">价格</th><th class="num">委托量</th><th class="num">已成</th>
+              <th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody id="emtfast-order-tbody"><tr><td colspan="8" style="color:var(--text3);padding:14px;">未连接</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 东财自选：读客户端本地 self_stock.db，名称/行情由公开接口补充 -->
+    <div class="view scroll-view" id="view-emwatch" style="display:none;">
+      <!-- 登录态探针：cookie 掉了是静默失效（自选拉不到 / 收益停更），必须显式提示 -->
+      <div class="em-cookie-alert" id="em-cookie-alert-watch" style="display:none;"></div>
+      <div class="panel">
+        <div class="panel-header">
+          <span>东财自选</span>
+          <span class="hint-badge" id="em-watch-meta">来源：客户端本地 self_stock.db</span>
+          <button class="btn-sm" id="em-watch-refresh">刷新</button>
+        </div>
+        <div class="em-group-pills" id="em-group-pills"></div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:560px;">
+          <table class="quote-table small" id="em-watch-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th><th>类型</th>
+              <th class="num">现价</th><th class="num">涨跌幅</th><th class="num">加入价</th>
+            </tr></thead>
+            <tbody id="em-watch-tbody"><tr><td colspan="6" style="color:var(--text3);padding:14px;">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 已有持仓：直接读「东财持仓」的抓取缓存，不触发客户端读屏 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>已有持仓</span>
+          <span class="hint-badge" id="em-watch-pos-meta">读取「东财持仓」的缓存</span>
+          <button class="btn-sm" id="em-watch-pos-refresh">刷新</button>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:360px;">
+          <table class="quote-table small" id="em-watch-pos-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th>
+              <th class="num">持仓</th><th class="num">可用</th>
+              <th class="num">成本价</th><th class="num">现价</th>
+              <th class="num">盈亏比例</th><th class="num">持仓盈亏</th>
+            </tr></thead>
+            <tbody id="em-watch-pos-tbody"><tr><td colspan="8" style="color:var(--text3);padding:14px;">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 东财持仓：模仿真人操作客户端（登录/关弹窗/开交易面板），读屏 OCR 解析资金持仓表格 -->
+    <div class="view scroll-view" id="view-empos" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <span>东财持仓</span>
+          <span class="hint-badge" id="em-pos-meta">读客户端右下持仓面板 · 抓取期间（约 10-40 秒）请勿动鼠标 · 结果缓存 5 分钟</span>
+          <button class="btn-sm" id="em-pos-grab">抓取持仓</button>
+        </div>
+        <div class="pos-summary" id="em-pos-summary" style="display:none;"></div>
+        <div class="table-wrap" style="border:none;border-radius:0;max-height:560px;">
+          <table class="quote-table small" id="em-pos-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th>
+              <th class="num">持仓数量</th><th class="num">可用数量</th>
+              <th class="num">成本价</th><th class="num">最新价</th>
+              <th class="num">盈亏比例</th><th class="num">持仓盈亏</th>
+            </tr></thead>
+            <tbody id="em-pos-tbody"><tr><td colspan="8" style="color:var(--text3);padding:14px;">点击「抓取持仓」开始 · 首次需加载识别模型（约多 10 秒）</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 东财收益：直连客户端「收益分析」的 HTTP 接口（日历 + 本月总收益 + 每日贡献） -->
+    <div class="view scroll-view" id="view-emprofit" style="display:none;">
+      <!-- 登录态探针：.18.cn 的 cookie 只在客户端打开收益分析页时才写，掉了会静默退旧快照 -->
+      <div class="em-cookie-alert" id="em-cookie-alert-profit" style="display:none;"></div>
+
+      <!-- ① 收益趋势：资产 / 盈亏 / 收益率（可叠基准） -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>收益趋势</span>
+          <span class="em-trend-bar">
+            <span class="qmt-period-group" id="em-trend-grains" title="粒度：日=近一年逐日，周=近一年按周汇总，月=全部月份，年=全部年份"></span>
+            <span class="qmt-period-group" id="em-trend-view" title="视图：曲线（面积式）/ 柱状 / 日历"></span>
+            <span class="qmt-period-group" id="em-trend-modes"></span>
+            <select class="em-bench-select" id="em-trend-bench" style="display:none;"
+              title="收益率曲线的对比基准（东财页面里那 9 个指数）"></select>
+          </span>
+        </div>
+        <div class="em-kpi-row" id="em-trend-kpi"></div>
+        <div class="em-chart" id="em-trend-chart"></div>
+        <div class="em-foot" id="em-trend-foot">—</div>
+      </div>
+
+      <!-- ③ 当月明细：收益日历 + 每日贡献 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>东财收益</span>
+          <span class="hint-badge" id="em-profit-meta">直连 jywgmix.18.cn 收益分析接口 · 读客户端登录态，不抓屏</span>
+          <span class="em-month-nav">
+            <button class="btn-sm" id="em-profit-prev" title="上一月">‹</button>
+            <span id="em-profit-month">—</span>
+            <button class="btn-sm" id="em-profit-next" title="下一月">›</button>
+          </span>
+          <button class="btn-sm" id="em-profit-refresh" title="重新拉取当月数据">刷新</button>
+        </div>
+        <div class="pos-summary" id="em-profit-summary"></div>
+        <div class="em-daypick" id="em-profit-daypick"></div>
+        <div class="em-contrib-head">
+          <span>收益贡献 <b id="em-contrib-date">—</b></span>
+          <span class="hint-badge" id="em-contrib-meta">点上方的日期看当天贡献</span>
+        </div>
+        <div class="table-wrap" style="border-left:none;border-right:none;border-bottom:none;">
+          <table class="quote-table small" id="em-contrib-table">
+            <thead><tr>
+              <th>名称</th><th>代码</th><th>所属行业</th>
+              <th class="num">日收益率</th><th class="num">日收益额</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ④ 交易画像：区间统计（交易次数/胜率/盈亏比/击败投资者/资产构成） -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>交易画像</span>
+          <span class="qmt-period-group" id="em-stats-units"></span>
+          <span class="hint-badge" id="em-stats-meta">按区间统计，短窗口没有成交时显示「—」</span>
+        </div>
+        <div class="em-kpi-row em-kpi-row-4" id="em-stats-grid"></div>
+      </div>
+    </div>
+
+    <!-- 星财富持仓：官方 OpenAPI 只读，不抓屏 -->
+    <div class="view scroll-view" id="view-fxpos" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <span>星财富持仓</span>
+          <span class="hint-badge" id="fxpos-meta">官方 OpenAPI · 只读</span>
+          <button class="btn-sm" id="fxpos-refresh" style="margin-left:auto;">刷新</button>
+        </div>
+        <div class="fx-kpi-row" id="fxpos-kpi"></div>
+        <div class="table-wrap" style="border:none;border-radius:0;">
+          <table class="fx-table" id="fxpos-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th><th>市场</th>
+              <th class="num">持仓</th><th class="num">可卖</th>
+              <th class="num">成本价</th><th class="num">昨收</th><th class="num">现价</th>
+              <th class="num">市值</th>
+              <th class="num">当日盈亏</th><th class="num">当日%</th>
+              <th class="num">浮动盈亏</th><th class="num">盈亏%</th>
+            </tr></thead>
+            <tbody id="fxpos-tbody">
+              <tr><td colspan="13" class="fx-empty-cell">读取中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fx-foot-note" id="fxpos-note"></div>
+      </div>
+    </div>
+
+    <!-- 星财富自选：官方 OpenAPI 行情 -->
+    <div class="view scroll-view" id="view-fxwatch" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <span>星财富自选</span>
+          <span class="hint-badge" id="fxwatch-meta">官方 OpenAPI 行情</span>
+          <button class="btn-sm" id="fxwatch-refresh" style="margin-left:auto;">刷新</button>
+        </div>
+        <div class="fx-toolbar">
+          <input class="fx-input" id="fxwatch-input" placeholder="加自选：hk00700 / usAAPL" autocomplete="off">
+          <button class="btn-sm" id="fxwatch-add">添加</button>
+          <span class="fx-toolbar-hint" id="fxwatch-hint">代码格式＝市场代码+标的，如 hk00700、usAAPL</span>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;">
+          <table class="fx-table" id="fxwatch-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th><th>市场</th>
+              <th class="num">现价</th><th class="num">涨跌幅</th><th class="num">涨跌额</th>
+              <th class="num">今开</th><th class="num">最高</th><th class="num">最低</th>
+              <th class="num">成交额</th><th style="width:56px;">操作</th>
+            </tr></thead>
+            <tbody id="fxwatch-tbody">
+              <tr><td colspan="11" class="fx-empty-cell">读取中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 星财富仿真：独立模拟子账户，不碰真实资金 -->
+    <div class="view scroll-view" id="view-fxsim" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <span>星财富仿真</span>
+          <span class="hint-badge" id="fxsim-meta">模拟子账户 · 与真实资金物理隔离</span>
+          <button class="btn-sm" id="fxsim-refresh" style="margin-left:auto;">刷新</button>
+        </div>
+        <div id="fxsim-body">
+          <div class="fx-empty-cell" style="padding:26px 16px;">读取中…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 星财富收益：总资产折 HKD + 当日盈亏贡献 + 币种分布（卡片骨架对齐东财收益页） -->
+    <div class="view scroll-view" id="view-fxprofit" style="display:none;">
+      <!-- ① 账户总览 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>账户总览</span>
+          <span class="hint-badge" id="fxprofit-meta">折 HKD · 汇率取自券商资金汇总</span>
+          <button class="btn-sm" id="fxprofit-refresh" style="margin-left:auto;"
+            title="重新拉取资金 + 持仓 + 行情（后端有缓存，5 秒内不重复请求）">刷新</button>
+        </div>
+        <div class="fx-kpi-row" id="fxprofit-kpi"></div>
+        <div class="fx-foot-note" id="fxprofit-note"></div>
+      </div>
+
+      <!-- ② 当日收益贡献（对应东财收益页的「收益贡献」） -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>当日收益贡献</span>
+          <span class="hint-badge" id="fxprofit-contrib-meta">按当日盈亏降序 · 持仓浮动，不含已实现</span>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;">
+          <table class="fx-table" id="fxprofit-contrib-table">
+            <thead><tr>
+              <th>标的</th><th>币种</th>
+              <th class="num">持仓</th><th class="num">市值</th>
+              <th class="num">当日盈亏</th><th class="num">当日%</th>
+              <th class="num">折HKD</th><th class="num">贡献占比</th><th class="num">浮动盈亏</th>
+            </tr></thead>
+            <tbody id="fxprofit-contrib-tbody">
+              <tr><td colspan="9" class="fx-empty-cell">读取中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ③ 币种分布 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>币种分布</span>
+          <span class="hint-badge" id="fxprofit-cur-meta">现金余额按币种 · 折 HKD 用券商给的汇率</span>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0;">
+          <table class="fx-table" id="fxprofit-cur-table">
+            <thead><tr>
+              <th>币种</th><th class="num">余额</th><th class="num">可买力</th>
+              <th class="num">折 HKD 汇率</th><th class="num">折 HKD</th><th class="num">占比</th>
+            </tr></thead>
+            <tbody id="fxprofit-cur-tbody">
+              <tr><td colspan="6" class="fx-empty-cell">读取中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fx-foot-note" id="fxprofit-cur-note"></div>
+      </div>
+    </div>
+
+    <!-- QMT模拟：真实 QMT 模拟盘接入控制台（客户端/网关/连接 + 运行模式 + 模拟账户） -->
+    <div class="view scroll-view" id="view-qmtsim" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <span>QMT 模拟盘接入</span>
+          <span class="hint-badge" id="qmtsim-badge">检测中…</span>
+          <button class="btn-sm" id="qmtsim-bringup"
+            style="margin-left:auto;background:var(--accent);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;cursor:pointer;"
+            title="依次：拉起 QMT 模拟客户端 → 起行情网关 → 连接交易账号">⚡ 一键接入</button>
+          <button class="btn-sm" id="qmtsim-refresh" title="重新检测客户端 / 网关 / 连接状态">刷新状态</button>
+        </div>
+
+        <!-- 一键接入的分步结果 / 当前卡点 -->
+        <div id="qmtsim-steps" style="font-size:12px;line-height:1.9;margin-bottom:10px;color:var(--text2);"></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+          <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:600;">① QMT 模拟客户端</span>
+              <span class="hint-badge" id="qmtsim-client-badge">—</span>
+            </div>
+            <div id="qmtsim-client-info" style="font-size:12px;color:var(--text2);line-height:1.8;word-break:break-all;">—</div>
+            <button class="btn-sm" id="qmtsim-launch-client" style="margin-top:8px;"
+              title="拉起国金QMT交易端模拟（XtItClient.exe），登录态由客户端自己记住">启动客户端</button>
+          </div>
+
+          <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:600;">② 行情网关</span>
+              <span class="hint-badge" id="qmtsim-gw-badge">—</span>
+            </div>
+            <div id="qmtsim-gw-info" style="font-size:12px;color:var(--text2);line-height:1.8;">—</div>
+            <button class="btn-sm" id="qmtsim-start-gw" style="margin-top:8px;"
+              title="启动 qmt_gateway 子进程（TCP 57800），行情与下单都经它转发">启动网关</button>
+          </div>
+
+          <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:600;">③ 交易连接</span>
+              <span class="hint-badge" id="qmtsim-conn-badge">—</span>
+            </div>
+            <div id="qmtsim-conn-info" style="font-size:12px;color:var(--text2);line-height:1.8;">—</div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+              <input type="text" id="qmtsim-account-input" placeholder="账号（留空=自动取）"
+                style="flex:1;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font-size:12px;" />
+              <button class="btn-sm" id="qmtsim-connect">连接</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span>策略运行模式</span>
+          <span class="hint-badge" id="qmtsim-mode-badge">—</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn-sm" id="qmtsim-mode-live"
+            style="background:var(--up);color:#fff;border:none;border-radius:11px;font-weight:600;padding:7px 14px;cursor:pointer;"
+            title="切到 live：定时任务会经网关真实下单到 QMT 模拟账号（09:35 买 / 14:55 卖）">切换到 QMT 实盘（live）</button>
+          <button class="btn-sm" id="qmtsim-mode-paper"
+            style="border-radius:11px;font-weight:600;padding:7px 14px;cursor:pointer;"
+            title="切回 paper：本地日K撮合，收盘后自动跑，不需要交易端">切回本地模拟（paper）</button>
+          <span style="font-size:12px;color:var(--text2);">
+            paper = 本地日K撮合、7x24 无人值守（默认）；live = 真实下单，需客户端+网关在线（可一键拉起）。
+            实盘策略买卖按钮在「策略 → 本地模拟」页（只有 live 模式才可点）。
+          </span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span>QMT 模拟账户</span>
+          <span class="hint-badge" id="qmtsim-account-meta">连接成功后自动刷新</span>
+          <button class="btn-sm" id="qmtsim-load-account">刷新账户</button>
+        </div>
+        <div class="pos-summary" id="qmtsim-account-summary"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;">
+          <div>
+            <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">持仓</div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:260px;">
+              <table class="quote-table small" id="qmtsim-positions-table">
+                <thead><tr>
+                  <th>代码</th><th class="num">持仓</th><th class="num">可用</th>
+                  <th class="num">成本</th><th class="num">市值</th><th class="num">盈亏</th>
+                </tr></thead>
+                <tbody><tr><td colspan="6" style="text-align:center;color:var(--text2);">未查询</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;color:var(--text2);margin:4px 0 6px;">当日委托</div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:260px;">
+              <table class="quote-table small" id="qmtsim-orders-table">
+                <thead><tr>
+                  <th>订单号</th><th>代码</th><th>方向</th>
+                  <th class="num">价格</th><th class="num">委托</th><th class="num">已成</th><th>状态</th>
+                </tr></thead>
+                <tbody><tr><td colspan="7" style="text-align:center;color:var(--text2);">未查询</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view scroll-view" id="view-qmt" style="display:none;">
+      <!-- 连接状态条已独立成「账号」视图（#view-qmtaccount） -->
+
+      <!-- 账户资金卡片（对齐 pos-summary 风格） -->
+      <div class="pos-summary" id="qmt-account-info"></div>
+
+      <!-- 实盘收益：每日本地快照（XtAsset 没有收益字段，收益 = 总资产差分 − 出入金） -->
+      <div class="panel" id="qmt-income-panel">
+        <div class="panel-header">
+          <span>实盘收益</span>
+          <span class="hint-badge" id="qmt-income-meta">每日本地快照 · 收益 = 总资产逐日差分（转入转出请点「记出入金」）</span>
+          <span class="em-trend-bar">
+            <span class="qmt-period-group" id="qmt-income-units"></span>
+            <span class="qmt-period-group" id="qmt-income-modes"></span>
+          </span>
+          <button class="btn-sm" id="qmt-income-transfer" style="margin-left:auto;"
+            title="登记出入金：不登记的话，转进 QMT 的钱会被算成当日盈利">记出入金</button>
+          <button class="btn-sm" id="qmt-income-refresh" title="重新读取 QMT 网关并重建今日快照">刷新</button>
+        </div>
+        <div class="em-kpi-row" id="qmt-income-kpi"></div>
+        <div class="em-chart" id="qmt-income-chart"></div>
+        <div class="em-foot" id="qmt-income-foot">—</div>
+      </div>
+
+      <!-- 月度与年度 -->
+      <div class="panel" id="qmt-income-my-panel">
+        <div class="panel-header">
+          <span>月度与年度</span>
+          <span class="hint-badge" id="qmt-income-my-meta">逐月盈亏（左轴）＋ 月收益率（右轴）；数据来自每日资产快照</span>
+        </div>
+        <div class="em-chart em-chart-sm" id="qmt-income-month-chart"></div>
+        <div class="table-wrap" style="border-left:none;border-right:none;border-bottom:none;">
+          <table class="quote-table small" id="qmt-income-year-table">
+            <thead><tr>
+              <th>年份</th>
+              <th class="num">收益额</th>
+              <th class="num">收益率</th>
+              <th class="num">涨/跌天</th>
+              <th>最好</th>
+              <th>最差</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 主区：左行情+K线 / 右下单 -->
+      <div class="qmt-main">
+        <div class="qmt-main-left">
+          <!-- 实时行情 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>实时行情</span>
+              <div class="qmt-search-box">
+                <input type="text" id="qmt-symbol-input" class="qmt-input" placeholder="代码，逗号分隔，如 600519,000001" />
+                <button class="btn-sm" id="qmt-refresh-quotes">查询</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0;max-height:260px;">
+              <table class="quote-table small" id="qmt-quotes-table">
+                <thead><tr>
+                  <th>代码</th><th>名称</th>
+                  <th class="num">现价</th><th class="num">涨跌幅</th>
+                  <th class="num">开盘</th><th class="num">高/低</th><th class="num">成交量</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- K 线图 -->
+          <div class="panel">
+            <div class="panel-header">
+              <span id="qmt-kline-title">点击行情行查看 K 线</span>
+              <span class="qmt-period-group">
+                <button class="qmt-period-btn active" data-period="1d">日K</button>
+                <button class="qmt-period-btn" data-period="1m">1分</button>
+                <button class="qmt-period-btn" data-period="5m">5分</button>
+                <button class="qmt-period-btn" data-period="15m">15分</button>
+                <button class="qmt-period-btn" data-period="30m">30分</button>
+                <button class="qmt-period-btn" data-period="60m">60分</button>
+              </span>
+            </div>
+            <div id="qmt-kline-chart" style="width:100%;height:340px;"></div>
+          </div>
+        </div>
+
+        <!-- 右：实盘下单 -->
+        <div class="qmt-main-right">
+          <div class="panel qmt-order-panel">
+            <div class="panel-header">
+              <span>实盘下单</span>
+              <span class="hint-badge qmt-warn-badge">真实委托 · 谨慎操作</span>
+            </div>
+            <form class="qmt-order-form" onsubmit="return false;">
+              <div class="form-group">
+                <label>股票代码</label>
+                <input type="text" id="qmt-order-symbol" class="qmt-input" placeholder="600519" />
+              </div>
+              <div class="form-group">
+                <label>方向</label>
+                <select id="qmt-order-side" class="qmt-input">
+                  <option value="buy">买入</option>
+                  <option value="sell">卖出</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>价格</label>
+                <input type="number" id="qmt-order-price" class="qmt-input" step="0.01" min="0.01" placeholder="1800.00" />
+              </div>
+              <div class="form-group">
+                <label>数量（股）</label>
+                <input type="number" id="qmt-order-quantity" class="qmt-input" step="100" min="100" placeholder="100" />
+              </div>
+              <div class="form-group">
+                <label>类型</label>
+                <select id="qmt-order-type" class="qmt-input">
+                  <option value="limit">限价</option>
+                  <option value="market">市价</option>
+                </select>
+              </div>
+              <div class="qmt-confirm-row">
+                <input type="checkbox" id="qmt-order-confirm" />
+                <label for="qmt-order-confirm">确认实盘下单</label>
+              </div>
+              <button class="qmt-submit-btn" id="qmt-place-order">提交委托</button>
+            </form>
+            <!-- 下单通道探针：xtquant 要 miniQMT 权限，没有就退到「内置策略桥」 -->
+            <div class="qmt-bridge-line" id="qmt-bridge-line">
+              <b>下单通道</b><span id="qmt-bridge-text">读取中…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 持仓 + 委托 + 日志 -->
+      <div class="qmt-row-3col">
+        <div class="panel">
+          <div class="panel-header">
+            <span>实盘持仓</span>
+            <button class="btn-sm" id="qmt-query-positions">查询</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+            <table class="quote-table small" id="qmt-positions-table">
+              <thead><tr>
+                <th>代码</th><th class="num">持仓</th><th class="num">可用</th>
+                <th class="num">成本</th><th class="num">市值</th><th class="num">盈亏</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span>当日委托</span>
+            <button class="btn-sm" id="qmt-query-orders">查询</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+            <table class="quote-table small" id="qmt-orders-table">
+              <thead><tr>
+                <th>订单号</th><th>代码</th><th>方向</th>
+                <th class="num">价格</th><th class="num">委托</th><th class="num">已成</th><th>状态</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span>交易日志</span>
+            <button class="btn-sm" id="qmt-query-log">查询</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;max-height:240px;">
+            <table class="quote-table small" id="qmt-log-table">
+              <thead><tr>
+                <th>时间</th><th>代码</th><th>方向</th>
+                <th class="num">价格</th><th class="num">数量</th><th class="num">金额</th><th>状态</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 账户查询按钮（独立一行，因为卡片可能为空） -->
+      <div class="panel" style="padding:8px 16px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;color:var(--text2);">账户资金查询：</span>
+        <button class="btn-sm" id="qmt-query-account">刷新账户</button>
+      </div>
+    </div>
+
+    <!-- Admin 视图 -->
+    <div class="view scroll-view" id="view-admin" style="display:none;">
+      <div class="admin-grid">
+        <!-- 告警配置 -->
+        <div class="panel">
+          <div class="panel-header"><span>📢 告警阈值配置</span></div>
+          <form class="config-form" onsubmit="saveAlertConfig(event)">
+            <div class="form-group">
+              <label>上涨告警阈值（%）</label>
+              <input type="number" id="cfg-up" value="5" step="0.5" min="0.5" max="20" />
+            </div>
+            <div class="form-group">
+              <label>下跌告警阈值（%）</label>
+              <input type="number" id="cfg-down" value="3" step="0.5" min="0.5" max="20" />
+            </div>
+            <div class="form-group">
+              <label>冷却时间（分钟，同一品种）</label>
+              <input type="number" id="cfg-cooldown" value="30" min="5" max="240" />
+            </div>
+            <button type="submit" class="btn-submit">保存告警配置</button>
+          </form>
+        </div>
+
+        <!-- 邮件配置 -->
+        <div class="panel">
+          <div class="panel-header"><span>✉️ 邮件通知配置</span></div>
+          <form class="config-form" onsubmit="saveEmailConfig(event)">
+            <div class="form-group">
+              <label>SMTP 服务器</label>
+              <input type="text" id="cfg-smtp-host" value="smtp.qq.com" />
+            </div>
+            <div class="form-group">
+              <label>端口（SSL）</label>
+              <input type="number" id="cfg-smtp-port" value="465" />
+            </div>
+            <div class="form-group">
+              <label>发件邮箱</label>
+              <input type="email" id="cfg-smtp-user" placeholder="<EMAIL>" />
+            </div>
+            <div class="form-group">
+              <label>授权码（非登录密码）</label>
+              <input type="password" id="cfg-smtp-pass" placeholder="QQ 邮箱授权码" />
+            </div>
+            <div class="form-group">
+              <label>告警接收邮箱</label>
+              <input type="email" id="cfg-email" placeholder="alert@example.com" />
+            </div>
+            <button type="submit" class="btn-submit">保存邮件配置</button>
+          </form>
+        </div>
+
+        <!-- 告警日志 -->
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="panel-header">
+            <span>🔔 最近告警日志</span>
+            <button class="btn-sm" onclick="refreshAlertLog()">刷新</button>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;">
+            <table class="quote-table">
+              <thead>
+                <tr>
+                  <th>时间</th><th>品种</th><th>类型</th>
+                  <th class="num">价格</th><th class="num">涨跌幅</th><th>发送状态</th>
+                </tr>
+              </thead>
+              <tbody id="alert-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 运行状态（原侧栏底部徽标移入） -->
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="panel-header">
+            <span>📡 运行状态</span>
+            <button class="btn-sm" onclick="refreshRunStatus()">刷新</button>
+          </div>
+          <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;padding:14px 18px;font-size:13px;color:var(--text2);">
+            <span>外部 API 调用：<span class="api-stats" id="api-stats" title="今日外部API调用次数 / 近1分钟次数">—</span></span>
+            <span class="snapshot-status" id="snapshot-status" title="启动时自动补今日全市场快照（PE/PB/市值/换手率等）">—</span>
+          </div>
+        </div>
+
+        <!-- 系统操作 -->
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="panel-header"><span>⚙️ 系统操作</span></div>
+          <div class="admin-actions">
+            <button class="btn-action" onclick="manualRefresh()">🔄 手动刷新行情</button>
+            <button class="btn-action" onclick="saveTodaySnapshot()" title="拉取全 A 行情并写入 daily_snapshot 表，供策略回测使用。完成后即可在「策略 → 回测」里选今日为基准日。">💾 保存今日快照到 DB</button>
+            <button class="btn-action" onclick="backupDb()">💾 手动备份数据库</button>
+            <span class="admin-tip">
+              后端服务：<span class="badge-offline" id="backend-status">未启动</span>
+            </span>
+          </div>
+        </div>
+        <!-- 自动定时任务 -->
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="panel-header">
+            <span>⏰ 每日自动拉快照（APScheduler）</span>
+            <span style="margin-left:auto;display:flex;gap:6px;">
+              <button class="btn-sm" onclick="refreshScheduleStatus()">⟳ 刷新状态</button>
+            </span>
+          </div>
+          <div style="padding:12px 16px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="sched-enabled" onchange="toggleSchedule(this.checked)" style="width:18px;height:18px;">
+                <span style="font-size:13px;">启用每日 15:35 自动拉取（仅周一至周五）</span>
+              </label>
+              <button class="btn-sm" onclick="runScheduleNow()" style="background:var(--accent);color:#fff;">▶ 立即执行一次</button>
+            </div>
+            <div id="sched-status" style="font-family:monospace;font-size:12px;line-height:1.7;color:var(--text2);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TSP 量化面板：在 finacal 内以 iframe 嵌入 tick-stock-panel（由工作台独立子应用拉起） -->
+  <div class="view scroll-view" id="view-tsp" style="display:none;position:relative;">
+    <div id="tsp-frame-wrap" style="position:absolute;inset:0;"></div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <span class="version" id="version-btn" title="点击进入管理后台">v1.0.0</span>
+    <span class="disclaimer">
+      数据来源：zzshare / 新浪 / 腾讯财经 / 东方财富
+    </span>
+  </footer>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 进度条要先于 module 脚本执行，才能拦到它发出的 fetch -->
+  
+  <script type="module" src="./static/app.js?v=20261130a"></script>
+</body>
+</html>

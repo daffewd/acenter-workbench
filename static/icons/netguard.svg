@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".42" y2="1">
+<stop offset="0" stop-color="#33465c"/><stop offset="1" stop-color="#101a26"/>
+</linearGradient>
+<radialGradient id="hi" cx=".28" cy=".04" r=".95">
+<stop offset="0" stop-color="#fff" stop-opacity=".26"/>
+<stop offset=".55" stop-color="#fff" stop-opacity=".04"/>
+<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000" stop-opacity=".16"/>
+</linearGradient>
+</defs>
+<rect width="128" height="128" rx="29" fill="url(#bg)"/>
+<rect width="128" height="128" rx="29" fill="url(#hi)"/>
+<defs><clipPath id="ngshield">
+<path d="M64,22 L101,35 V63 C101,86 84,100 64,107 C44,100 27,86 27,63 V35 Z"/>
+</clipPath></defs>
+<g clip-path="url(#ngshield)">
+<rect x="27" y="22" width="37" height="43" fill="#2f80ed"/>
+<rect x="64" y="22" width="37" height="43" fill="#27ae60"/>
+<rect x="27" y="65" width="37" height="42" fill="#f2c94c"/>
+<rect x="64" y="65" width="37" height="42" fill="#eb5757"/>
+<path d="M64,22 V107 M27,65 H101" stroke="#fff" stroke-width="3.2"/>
+<circle cx="64" cy="64.5" r="13" fill="#fff"/>
+<path d="M58,64.5 l4.5,4.5 9,-10" fill="none" stroke="#16222c" stroke-width="4"
+ stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect width="128" height="128" rx="29" fill="url(#sh)"/>
+</svg>

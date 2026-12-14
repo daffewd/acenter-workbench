@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-05",
+  "default_topics": ["macro", "wealth", "health", "career", "city", "crossborder", "policy"],
+  "topics": {
+    "macro": "宏观",
+    "wealth": "财富",
+    "health": "健康",
+    "career": "职业",
+    "city": "城市",
+    "tech": "科技",
+    "crossborder": "跨境",
+    "policy": "政策"
+  },
+  "hotlist_sources": ["weibo", "zhihu", "baidu", "toutiao", "douyin", "bilibili"],
+  "hotlist_limit": 15,
+  "media_limit": 20,
+  "career_limit": 30,
+  "policy_limit": 30,
+  "rss_feeds": [],
+  "purge_days": 180,
+  "high_score": 0.8,
+  "_note": "RSS 外网源默认留空：本机网络不稳定时避免整轮采集被拖住。按需在 rss_feeds 增加 {name,url,region,trust,enabled} 即可启用。"
+}

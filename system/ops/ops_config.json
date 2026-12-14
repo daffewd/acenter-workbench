@@ -1,0 +1,16 @@
+{
+  "keep": 14,
+  "max_db_mb": 800,
+  "extra_db_dirs": [
+    "<PERSONAL_ROOT>/assets/app/data",
+    "<PERSONAL_ROOT>/career/app/backend/data"
+  ],
+  "offsite": {
+    "enabled": true,
+    "sync_dir": "",
+    "keep": 7,
+    "compress": 6,
+    "_note": "异地加密归档：AES-256-GCM，密钥只存 data/ops/offsite.key。sync_dir 填外置盘或已同步网盘目录即可自动复制（目录不存在不会自动创建）；留空则只保留本地加密归档。"
+  },
+  "_note": "只备份本地 SQLite；账号库（SQLCipher 加密）不在默认范围，避免无密钥打开失败。extra_db_dirs 按需增加。"
+}

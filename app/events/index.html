@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重要事件 · 国家数据与要闻</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════ 侧栏 ══════════ -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"></path><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"></path></svg>
+      </div>
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-name">重要事件</div>
+        <div class="sidebar-brand-sub">国家数据与要闻</div>
+      </div>
+      <button class="sidebar-toggle" id="btnCollapse" title="收起侧栏">
+        <span class="sidebar-toggle-icon" id="collapseIcon">
+          <svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"></path></svg>
+        </span>
+      </button>
+    </div>
+
+    <div class="sidebar-nav" id="nav">
+      <button class="menu-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <span class="menu-label">概览</span>
+      </button>
+      <button class="menu-item" data-view="xwlb">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="m17 2-5 5-5-5"></path></svg>
+        <span class="menu-label">新闻联播</span>
+      </button>
+      <button class="menu-item" data-view="metrics">
+        <svg viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>
+        <span class="menu-label">指标库</span>
+      </button>
+      <button class="menu-item" data-view="calendar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        <span class="menu-label">发布日历</span>
+      </button>
+      <button class="menu-item" data-view="sources">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span class="menu-label">数据源</span>
+      </button>
+      <button class="menu-item" data-view="settings">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M12 14v4M10 16h4"></path></svg>
+        <span class="menu-label">设置</span>
+      </button>
+    </div>
+
+    <div class="sidebar-foot">
+      数据源 <b id="srcFoot">—</b><br>
+      <span id="footTime">最近抓取 —</span>
+    </div>
+  </div>
+
+  <!-- ══════════ 主区 ══════════ -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1 class="page-heading" id="pageHeading">概览</h1>
+          <p class="page-subtitle" id="pageSubtitle">今天国家公布/播出了什么，数字是多少，原文在哪</p>
+        </div>
+        <div class="topbar-search">
+          <input class="ev-search" id="globalSearch" type="search" spellcheck="false"
+                 placeholder="搜索联播标题 / 指标名" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <div id="staleHost"></div>
+
+      <!-- ───── 概览 ───── -->
+      <div class="view active" id="view-dashboard">
+        <div class="card dashboard-header">
+          <div>
+            <div class="dashboard-title"><span class="dashboard-pulse" id="pulse"></span>今日概览</div>
+            <div class="dashboard-meta" id="dashMeta"></div>
+          </div>
+          <div class="dashboard-actions">
+            <button class="btn" id="btnSearchJump">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              搜索
+            </button>
+            <button class="btn btn-primary" id="btnSync">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+              立即同步
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="kpiRow"></div>
+
+        <div class="ev-sched-bar" id="schedBar"></div>
+
+        <div class="ev-two-col">
+          <div class="card">
+            <div class="card-title">
+              <span>最新一期联播</span>
+              <span class="ct-sub" id="latestEpSub">—</span>
+            </div>
+            <div id="latestItems"><div class="ev-loading"><span class="ev-spinner"></span>加载中…</div></div>
+            <div style="margin-top:12px;"><button class="btn btn-sm" data-goto="xwlb">查看全部 →</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>核心指标</span>
+              <span class="ct-sub">仅显示已交叉验证</span>
+            </div>
+            <div class="ev-metric-strip" id="coreStrip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── 新闻联播 ───── -->
+      <div class="view" id="view-xwlb">
+        <div class="ev-xwlb-wrap">
+          <div class="ev-date-rail" id="dateRail"></div>
+          <div class="card" id="xwlbCard">
+            <div class="ev-loading"><span class="ev-spinner"></span>加载中…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── 指标库 ───── -->
+      <div class="view" id="view-metrics">
+        <div class="ev-pills" id="metricPills"></div>
+        <div class="card" id="metricCard">
+          <div class="ev-loading"><span class="ev-spinner"></span>加载中…</div>
+        </div>
+      </div>
+
+      <!-- ───── 发布日历 ───── -->
+      <div class="view" id="view-calendar">
+        <div class="ev-toolbar">
+          <div class="segmented" id="calRange">
+            <button class="segment active" data-days="30">未来 30 天</button>
+            <button class="segment" data-days="90">未来 90 天</button>
+            <button class="segment" data-days="180">未来 180 天</button>
+          </div>
+          <span class="ct-sub" id="calHint">只显示 CITY=中国，不含境外数据</span>
+        </div>
+        <div class="card" id="calCard">
+          <div class="ev-loading"><span class="ev-spinner"></span>加载中…</div>
+        </div>
+      </div>
+
+      <!-- ───── 数据源 ───── -->
+      <div class="view" id="view-sources">
+        <div class="card">
+          <div class="card-title">
+            <span>数据源状态</span>
+            <span class="ct-sub" id="srcSub">第三方接口 + 官方机器接口（经 AKShare）；不抓官网网页，官网仅作核对外链</span>
+          </div>
+          <div id="srcTable"><div class="ev-loading"><span class="ev-spinner"></span>加载中…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>口径与验证情况</span>
+            <span class="ct-sub">数字对得上才准入</span>
+          </div>
+          <div id="verifyTable"><div class="ev-loading"><span class="ev-spinner"></span>加载中…</div></div>
+        </div>
+      </div>
+
+      <!-- ───── 设置 ───── -->
+      <div class="view" id="view-settings">
+        <div class="card">
+          <div class="card-title"><span>抓取设置</span><span class="ct-sub">改后点「保存设置」</span></div>
+          <div class="ev-form">
+            <div class="ev-field">
+              <label for="setEndpoint">RSSHub 端点</label>
+              <input type="text" id="setEndpoint" spellcheck="false">
+              <div class="hint">默认公共镜像 <code>https://rsshub.rssforever.com</code>。推荐本机自建（<code>npx rsshub</code> 起在 :1200），
+                公共镜像经常限流。自建后填 <code>http://127.0.0.1:1200</code> 即可。</div>
+            </div>
+            <div class="ev-field">
+              <label for="setInterval">同步间隔（分钟）</label>
+              <input type="number" id="setInterval" min="5" max="1440" step="5">
+              <div class="hint">缓存到期后后台自动补一次；联播 30 分钟、指标 2 小时、日历 30 分钟。</div>
+            </div>
+            <div class="ev-field">
+              <label class="ev-switch"><input type="checkbox" id="setAuto"> 开启自动同步</label>
+              <div class="hint">关闭后只能手动点「立即同步」。</div>
+            </div>
+            <div class="ev-actions">
+              <button class="btn btn-primary" id="btnSaveSettings">保存设置</button>
+              <button class="btn btn-danger" id="btnClearCache">清空本地缓存</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>数据与口径</span><span class="ct-sub">读就是这些</span></div>
+          <div class="ev-provenance" style="margin-top:0;padding-top:0;border-top:none">
+            <b>数据源：</b>RSSHub（新闻联播）、东方财富数据中心（宏观指标 / 发布日历）<br>
+            <b>不采集：</b>本应用运行时不请求任何 <code>.gov.cn</code> / <code>cctv.com</code> 页面；页面上的官方链接仅供人工核对<br>
+            <b>准入规则：</b>每个数值字段必须先与同一期官方原文比对，一致才进指标库；未验证的指标标灰且不进概览 KPI<br>
+            <b>空值：</b>取不到就显示「暂无数据」，绝不用 0 或估算值占位
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

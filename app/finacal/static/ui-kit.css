@@ -1,0 +1,404 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   ui-kit.css —— 工作台统一 UI 层（金融看板 / 媒体发帖中心 / 公考助手 共用）
+   ──────────────────────────────────────────────────────────────────────────
+   这份文件是「视觉规格」，不是「布局」。布局留在各应用自己的 style.css 里，
+   这里只干四件事，且只覆盖外观属性（圆角 / 背景 / 边框 / 阴影 / 字号）：
+
+     1. 圆角体系      —— 大圆角 + 嵌套圆角（外层比内层大一档）
+     2. 分段控件 tab  —— 灰底凹槽 + 白底选中块（内嵌式，不是并列胶囊）
+     3. 表格          —— 无竖线、浅灰表头、行悬停、容器圆角裁切
+     4. 加载进度条    —— 细圆角轨道 + 浅蓝→深蓝渐变填充
+
+   加载方式：在各自 <head> 里**放在 style.css 之后**（层叠最后），
+   配合 ui-kit.js 使用。三端同一份内容，改这里要同步三个目录：
+     app/gongkao/ui-kit.css
+     app/media/assets/ui-kit.css
+     app/finacal/static/ui-kit.css
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────── 1. 设计令牌 ─────────────────────────── */
+:root {
+  /* 圆角：外层容器比内层控件大一档，嵌套才不会「同心角」打架 */
+  --ui-r-xxl: 22px;   /* 页面级卡片 / 弹层 */
+  --ui-r-xl:  16px;   /* 面板 / 表格容器 */
+  --ui-r-lg:  14px;   /* 分段控件凹槽 / 大按钮 */
+  --ui-r-md:  10px;   /* 分段选中块 / 输入框 / 小按钮 */
+  --ui-r-sm:   7px;
+  --ui-r-pill: 999px;
+
+  /* 分段控件（参考图：灰底凹槽 + 纯白选中块 + 极轻投影） */
+  --ui-seg-bg:      rgba(118, 118, 128, .10);
+  --ui-seg-on:      #ffffff;
+  --ui-seg-fg:      #8a8a8e;
+  --ui-seg-fg-on:   #1d1d1f;
+  --ui-seg-fg-hover: #48484a;
+  --ui-seg-shadow:  0 1px 3px rgba(0, 0, 0, .10), 0 0 0 .5px rgba(0, 0, 0, .035);
+
+  /* 表格 */
+  --ui-line:      rgba(60, 60, 67, .09);
+  --ui-line-soft: rgba(60, 60, 67, .055);
+  --ui-th-bg:     #f6f6f8;
+  --ui-th-fg:     #86868b;
+  --ui-row-hover: rgba(0, 0, 0, .022);
+
+  /* 进度条（参考图：浅蓝 → 深蓝，圆角端头） */
+  --ui-bar-track: #eff0f2;
+  --ui-bar-a:     #93b8f4;
+  --ui-bar-b:     #1b5fd6;
+  /* 加载时铺满整屏的底板色：进度条浮在上面，背后不再露出旧数据 */
+  --ui-load-mask: #ffffff;
+
+  /* 控件通用投影 */
+  --ui-shadow-ctl: 0 1px 2px rgba(0, 0, 0, .05);
+  --ui-shadow-panel: 0 1px 3px rgba(0, 0, 0, .04), 0 0 0 .5px rgba(0, 0, 0, .03);
+}
+
+html[data-theme="dark"] {
+  --ui-seg-bg:      rgba(120, 120, 128, .20);
+  --ui-seg-on:      #464649;
+  --ui-seg-fg:      #98989d;
+  --ui-seg-fg-on:   #ffffff;
+  --ui-seg-fg-hover: #d1d1d6;
+  --ui-seg-shadow:  0 1px 3px rgba(0, 0, 0, .45), 0 0 0 .5px rgba(255, 255, 255, .06);
+
+  --ui-line:        rgba(255, 255, 255, .10);
+  --ui-line-soft:   rgba(255, 255, 255, .07);
+  --ui-th-bg:       #1c1c1e;
+  --ui-th-fg:       #8e8e93;
+  --ui-row-hover:   rgba(255, 255, 255, .045);
+
+  --ui-bar-track:   rgba(120, 120, 128, .24);
+  --ui-bar-a:       #4b7fd6;
+  --ui-bar-b:       #3b7ae8;
+  --ui-load-mask:   #1c1c1e;
+
+  --ui-shadow-ctl:  0 1px 2px rgba(0, 0, 0, .5);
+  --ui-shadow-panel: 0 1px 3px rgba(0, 0, 0, .5);
+}
+
+/* ═══════════════ 2. 分段控件（tab 切换） ═══════════════
+   参考图那个「老口径 / 新口径」：一个浅灰圆角凹槽，选中项是浮起来的白块。
+   关键点：
+     · 外层 padding 3px，内块圆角 = 外层 - 3px，视觉上同心
+     · 选中块只有一层极淡投影，不加边框也不加渐变
+     · 未选中项透明、灰字；hover 只提亮文字，不做背景
+   三端各自的类名都收进来，避免各写一份。 */
+
+/* —— 凹槽 —— */
+.seg-tabs,
+.settings-tabs,
+.view-mode-tabs,
+.market-subtabs,
+.table-tier,
+.dt-tabs {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 3px !important;
+  padding: 4px !important;
+  background: var(--ui-seg-bg) !important;
+  border: 0 !important;
+  border-radius: var(--ui-r-lg) !important;
+  box-shadow: inset 0 0 0 .5px var(--ui-line) !important;
+}
+/* .table-tier 原来是 <span>，被塞在工具条里，别让它吃掉整行 */
+.table-tier { vertical-align: middle; }
+
+/* —— 单项 —— */
+.seg-tab,
+.settings-tab,
+.view-mode-btn,
+.tier-btn,
+.rec-tab,
+.dt-tab {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0 !important;
+  padding: 7px 16px !important;
+  border: 0 !important;
+  border-radius: calc(var(--ui-r-lg) - 4px) !important;
+  background: transparent !important;
+  color: var(--ui-seg-fg) !important;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.35;
+  box-shadow: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .14s ease, color .14s ease, box-shadow .14s ease !important;
+}
+.seg-tab:hover,
+.settings-tab:hover,
+.view-mode-btn:hover,
+.tier-btn:hover,
+.rec-tab:hover,
+.dt-tab:hover {
+  background: transparent !important;
+  color: var(--ui-seg-fg-hover) !important;
+  border-color: transparent !important;
+}
+
+/* —— 选中块 —— */
+.seg-tab.on,
+.seg-tab.active,
+.settings-tab.active,
+.view-mode-btn.active,
+.tier-btn.active,
+.rec-tab.active,
+.dt-tab.on,
+.dt-tab.active {
+  background: var(--ui-seg-on) !important;
+  color: var(--ui-seg-fg-on) !important;
+  box-shadow: var(--ui-seg-shadow) !important;
+  border-color: transparent !important;
+}
+
+/* 公考的分段里带数字徽标：选中态从「白半透明」改成「浅灰底深字」 */
+.seg-tab.on .seg-num,
+.seg-tab.active .seg-num {
+  background: var(--ui-seg-bg) !important;
+  color: var(--ui-seg-fg-on) !important;
+}
+/* 工具条里的「全部 / 沪主板…」这类长条不分段的，保持原样 */
+.seg-note { color: var(--ui-seg-fg); }
+
+/* ═══════════════ 3. 表格 ═══════════════
+   参考 macOS 的 list：没有竖线，横线极淡，表头是浅灰小字，行高宽松。
+   圆角靠容器 overflow 裁切，表头 sticky 依然有效（sticky 不受 overflow 圆角影响）。 */
+
+/* —— 容器 —— */
+.table-wrap,
+.gk-table-wrap,
+.queue-table-wrap {
+  border-radius: var(--ui-r-xl) !important;
+  border: 1px solid var(--ui-line) !important;
+  background: var(--surface, #fff);
+}
+
+/* —— 表头压住表体 ——
+   finacal 原有层叠：`.quote-table thead { position: relative; z-index: 5 }`
+   而 tbody 的冻结列 `td:nth-child(1/2) { position: sticky; z-index: 6 }`。
+   thead 是一个层叠上下文，整体 z=5 < td 的 6 —— 滚动后冻结列的数据行会盖在
+   表头上，表现就是「代码 / 名称 两列看不到字段名」。把 thead 整体提到 20。 */
+.quote-table thead,
+.gk-table thead {
+  z-index: 20 !important;
+}
+
+.quote-table th,
+.gk-table thead th,
+.queue-table thead th,
+.cost-table thead th,
+.opl-head {
+  background: var(--ui-th-bg) !important;
+  background-image: none !important;
+  color: var(--ui-th-fg) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: .2px;
+  border-bottom: 1px solid var(--ui-line) !important;
+  border-right: 0 !important;
+}
+.quote-table th { padding: 8px 12px !important; }
+.gk-table thead th { padding: 8px 9px !important; }
+
+/* —— 单元格 —— */
+.quote-table td,
+.gk-table td,
+.queue-table td,
+.cost-table td,
+.opl-c {
+  border-bottom: 1px solid var(--ui-line-soft) !important;
+  border-right: 0 !important;
+}
+.quote-table td { padding: 8px 12px !important; }
+.gk-table td { padding: 8px 9px !important; }
+
+/* —— 行悬停：整行一层极淡灰，不是单元格各自变色 —— */
+.quote-table tbody tr:hover td { background: var(--ui-row-hover) !important; }
+.gk-table tbody tr.row:hover td { background: var(--ui-row-hover) !important; }
+.queue-table tbody tr:hover td { background: var(--ui-row-hover) !important; }
+
+/* —— 末行不留分隔线 —— */
+.quote-table tbody tr:last-child td,
+.gk-table tbody tr:last-child td,
+.queue-table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* —— 数字列对齐 —— */
+.quote-table .num,
+.gk-table .num,
+.queue-table .num { font-variant-numeric: tabular-nums; }
+
+/* ═══════════════ 4. 加载进度条 ═══════════════
+   两个层次：
+     A. 顶部全局细条（ui-kit.js 驱动）—— 页面/接口加载时贴顶出现
+     B. 行内加载条（纯 CSS，挂在现有 .loading 文字上方）—— 局部区域加载中
+   都用同一套渐变，视觉统一。 */
+
+/* —— A. 全局进度条：页面正中悬浮的一条 iOS 风格细条 ——
+   不贴边、不占布局（fixed + pointer-events:none），宽度收在 320px 以内，
+   深色主题自动换轨道色。加载时淡入，结束冲到 100% 再淡出。 */
+.ui-progress {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(320px, 62vw);
+  height: 5px;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: var(--ui-r-pill);
+  /* 轨道：iOS 的系统灰，比纯白背景深一档，白底上也看得清 */
+  background: var(--ui-bar-track);
+  box-shadow: 0 0 0 .5px var(--ui-line), 0 2px 10px rgba(0, 0, 0, .05);
+  transition: opacity .3s ease;
+}
+.ui-progress.is-on {
+  opacity: 1;
+  /* 露面时整屏铺一块纯色底板（用超大扩散阴影实现，不额外加节点）：
+     进度条居中悬浮在空白板上，背后不会露出任何旧数据。 */
+  box-shadow: 0 0 0 .5px var(--ui-line), 0 2px 10px rgba(0, 0, 0, .05),
+              0 0 0 100vmax var(--ui-load-mask);
+}
+/* 子应用可以 <body data-ui-mask="off"> 关掉这块整屏底板。
+   金融看板要这样：加载提示只出现在表格区域里，左边栏和 tab / 表头那一行
+   「不用动」（用户 2026-11-18 原话）—— 整屏泛白会让用户以为 tab 没了。 */
+body[data-ui-mask="off"] .ui-progress.is-on {
+  box-shadow: 0 0 0 .5px var(--ui-line), 0 2px 10px rgba(0, 0, 0, .05);
+}
+.ui-progress > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: var(--ui-r-pill);
+  /* 浅蓝起步、中段过渡、末端深蓝 —— 参考图那条的配比 */
+  background: linear-gradient(90deg, #aecbf7 0%, #79a3ee 32%, #3a78df 66%, #1b5fd6 100%);
+  /* 这里不写 transition：宽度由 ui-kit.js 按 rAF 每帧推进，
+     挂了过渡反而会被逐帧目标打断，变成一顿一顿的抽动。 */
+}
+/* 深色底上末端深蓝会糊进轨道，整条提亮一档 */
+html[data-theme="dark"] .ui-progress > i {
+  background: linear-gradient(90deg, #bdd5fa 0%, #8db4f3 32%, #5d92ea 66%, #4b85e2 100%);
+}
+
+/* —— A2. 有进度条就不再显示「加载中…」——
+   2026-11-20 老大原话：「有进度条就不要加载中了」。
+   条在转的时候（body.wb-loading），凡是标了 data-loading-text 的元素一律隐藏；
+   用 visibility 不用 display，是为了保住表格行高 / 面板高度，出条和收条时版面不跳。
+   条没露面时（纯刷新、有旧数据、短请求）它们照常显示，不会让页面「一点反馈都没有」。 */
+body.wb-loading [data-loading-text] {
+  visibility: hidden !important;
+}
+
+/* —— B. 行内加载条：给现有「加载中…」文字上方加一条 —— */
+.loading {
+  position: relative !important;
+  padding-top: 16px !important;
+}
+.loading::before,
+.loading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  border-radius: var(--ui-r-pill);
+}
+.loading::before { background: var(--ui-bar-track); }
+.loading::after {
+  right: auto;
+  /* 用 width 而不是 scaleX 做增长：scaleX 会把整条渐变一起压扁，
+     浅蓝段跟着变窄，越走近越看不出过渡。width 动画只动右边界。 */
+  width: 3%;
+  background: linear-gradient(90deg, #aecbf7 0%, #79a3ee 32%, #3a78df 66%, #1b5fd6 100%);
+  animation: ui-bar-grow 2.2s cubic-bezier(.15, .75, .25, 1) forwards;
+}
+@keyframes ui-bar-grow {
+  from { width: 3%; }
+  to   { width: 86%; }
+}
+
+/* 独立进度条（想手写的地方直接用这个结构）：
+   <div class="ui-bar"><i style="width:64%"></i></div> */
+.ui-bar {
+  height: 4px;
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-bar-track);
+  overflow: hidden;
+  margin: 10px 0;
+}
+.ui-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--ui-r-pill);
+  background: linear-gradient(90deg, #aecbf7 0%, #79a3ee 32%, #3a78df 66%, #1b5fd6 100%);
+  transition: width .3s cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ═══════════════ 5. 圆角统一（控件级） ═══════════════
+   不动布局，只把「方角的东西」收成参考图的圆角手感。 */
+
+/* 卡片 / 面板 / 指标块
+   三端各自一套类名，这里合并成一条规则：
+     公考   .panel .group-card .job-card
+     媒体   .card .stat-card .settings-summary
+     金融   .ov-market .ov-mk .ov-card .ov-pc
+   圆角比原来统一提一档（8~10px → 16px），和参考图的容器手感对齐。 */
+.panel,
+.group-card,
+.job-card,
+.card,
+.stat-card,
+.metric-card,
+.settings-summary,
+.ov-market,
+.ov-mk,
+.ov-card,
+.ov-pc,
+.tl,
+.tbl-wrap,
+.close-banner {
+  border-radius: var(--ui-r-xl) !important;
+}
+
+/* 按钮 */
+.btn,
+.btn-sm,
+.btn-default,
+.btn-primary,
+.tab-btn,
+.page-btn {
+  border-radius: var(--ui-r-md) !important;
+}
+
+/* 输入框 / 下拉 */
+.input,
+select,
+textarea,
+.gk-table thead tr.flt input,
+.gk-table thead tr.flt select {
+  border-radius: var(--ui-r-md) !important;
+}
+
+/* 徽标 / 标签保持胶囊 */
+.tag,
+.hint-badge,
+.source-badge,
+.fit-tag,
+.pill,
+.scope-pill {
+  border-radius: var(--ui-r-pill) !important;
+}
+
+/* 弹层 / 抽屉 */
+.modal,
+.popover,
+.dropdown-menu,
+.toast,
+.ui-pop {
+  border-radius: var(--ui-r-xxl) !important;
+}

@@ -1,0 +1,246 @@
+/* 本文件由 tools/sync_macos_theme.py 从 static/theme/macos.css 自动生成。
+   请勿直接编辑；要改令牌就改真源，然后重新跑同步脚本。 */
+/* ===========================================================================
+   macOS 设计令牌（权威副本）
+   ---------------------------------------------------------------------------
+   这份文件是**唯一真源**：桌面壳（static/style.css）与各应用页面
+   （app/*）的配色与控件规格都以它为准。
+
+   为什么单独一份：
+     - 应用页面跑在独立端口的 Flask 服务里（finacal :58006 / media :58005…），
+       以 iframe 嵌进桌面壳，**CSS 变量无法跨文档继承** —— 壳改了令牌，
+       iframe 里不会跟着变。之前每个应用各自硬编码一套颜色，才出现了
+       #3478f6 / #007aff / #2563eb 三种蓝并存的情况。
+     - 所以改成「一份真源 + 同步分发」：tools/sync_macos_theme.py 把本文件
+       复制到各应用的静态目录，并可校验是否漂移。
+
+   命名：--mac-* 。与桌面壳已有的 --wb-* 内容层取值保持一致
+   （--wb-panel / --wb-text / --wb-text-2 / --wb-text-3 / --wb-line …），
+   两边不会打架；壳里的 --wb-* 是它的别名来源，本文件是取值真源。
+
+   macOS 参照：Sonoma / Sequoia（Human Interface Guidelines）
+   =========================================================================== */
+
+:root {
+  /* ── 强调色 ──
+     macOS 的强调色跟随用户壁纸，默认蓝。桌面壳用的是 #3478f6，
+     本文件沿用同一个值，保证壳与应用完全一致。
+     想换成 macOS 系统蓝 #007AFF（暗色 #0A84FF）只需改这里一处。 */
+  --mac-accent:        #3478f6;
+  --mac-accent-hover:  #2a66da;
+  --mac-accent-soft:   rgba(52, 120, 246, .10);
+  --mac-accent-line:   rgba(52, 120, 246, .40);
+  --mac-on-accent:     #ffffff;
+
+  /* ── 材质（vibrancy）──
+     macOS 侧栏/工具栏不是纯色，是一层半透明材质叠在内容上。 */
+  --mac-sidebar:      rgba(246, 246, 248, .72);
+  --mac-sidebar-solid: #f6f6f8;
+  --mac-toolbar:       rgba(248, 248, 250, .78);
+  --mac-material-blur: saturate(180%) blur(20px);
+  --mac-material-thin: saturate(180%) blur(12px);
+
+  /* ── 内容层 ── */
+  --mac-panel:     #ffffff;               /* 内容区底 */
+  --mac-window:    #f5f5f7;               /* 窗口底（比内容区略深一档） */
+  --mac-group:     #f2f2f7;               /* 分组底 */
+  --mac-group-2:   #f7f7fa;               /* 组内次级行 */
+
+  --mac-text:      #1d1d1f;               /* Apple label */
+  --mac-text-2:    #6e6e73;               /* secondaryLabel */
+  --mac-text-3:    #86868b;               /* tertiaryLabel */
+  --mac-text-4:    #aeaeb2;               /* quaternaryLabel / 占位 */
+
+  --mac-sep:       rgba(0, 0, 0, .10);     /* 分组分隔线 */
+  --mac-sep-soft:  rgba(0, 0, 0, .06);
+  --mac-sep-hard:  rgba(0, 0, 0, .16);
+
+  --mac-hover:     rgba(0, 0, 0, .05);     /* 行悬停 */
+  --mac-active:    rgba(0, 0, 0, .10);     /* 按下 */
+  --mac-field:     #ffffff;
+  --mac-field-line: rgba(0, 0, 0, .18);
+  --mac-track:     rgba(120, 120, 128, .18);
+
+  --mac-ok:        #34c759;
+  --mac-warn:      #ff9f0a;
+  --mac-danger:    #ff3b30;
+  --mac-shadow:    0 1px 2px rgba(0, 0, 0, .06);
+  --mac-shadow-lg: 0 12px 32px rgba(0, 0, 0, .14);
+
+  /* ── 控件规格（HIG） ──
+     macOS 的控件比 Web 小一号：按钮 22px、侧栏行 28px、输入框 24px。
+     之前各页面沿用 Web 的 40~48px 按钮和 46px 侧栏行，
+     这是「一眼看出是网页」的主要来源。 */
+  --mac-btn-h:      22px;
+  --mac-btn-px:     12px;
+  --mac-btn-fs:     13px;
+  --mac-btn-radius: 6px;
+
+  --mac-field-h:    24px;
+  --mac-field-radius: 6px;
+
+  --mac-segment-h:  24px;
+  --mac-segment-radius: 6px;
+
+  --mac-side-item-h:    28px;
+  --mac-side-item-fs:   13px;
+  --mac-side-item-radius: 6px;
+  --mac-side-icon:      16px;
+  --mac-side-w:         220px;   /* 展开态侧栏宽 */
+
+  --mac-toolbar-h:   52px;    /* 工具栏高 */
+  --mac-titlebar-h:  36px;    /* 与桌面壳 .win-titlebar 同高（交通灯避让） */
+  --mac-row-h:       28px;
+}
+
+/* ===========================================================================
+   暗色（macOS Dark Mode）
+   Apple 的深色不是「白底反过来」：底是纯黑，层是 #1c1c1e，
+   分隔线用亮色低透明（暗底上画不出黑线），强调色换成深色变体。
+   =========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mac-accent:       #0a84ff;
+    --mac-accent-hover: #409cff;
+    --mac-accent-soft:  rgba(10, 132, 255, .18);
+    --mac-accent-line:  rgba(10, 132, 255, .45);
+    --mac-on-accent:    #ffffff;
+
+    --mac-sidebar:       rgba(40, 40, 43, .72);
+    --mac-sidebar-solid: #28282a;
+    --mac-toolbar:        rgba(46, 46, 48, .78);
+
+    --mac-panel:  #1c1c1e;
+    --mac-window: #000000;
+    --mac-group:  #1c1c1e;
+    --mac-group-2: #2c2c2e;
+
+    --mac-text:   #ffffff;
+    --mac-text-2: rgba(235, 235, 245, .60);
+    --mac-text-3: #98989d;
+    --mac-text-4: #636366;
+
+    --mac-sep:      rgba(84, 84, 88, .65);
+    --mac-sep-soft: rgba(84, 84, 88, .40);
+    --mac-sep-hard: rgba(84, 84, 88, .90);
+
+    --mac-hover:  rgba(255, 255, 255, .08);
+    --mac-active: rgba(255, 255, 255, .14);
+    --mac-field:  #1c1c1e;
+    --mac-field-line: rgba(84, 84, 88, .65);
+    --mac-track:  rgba(120, 120, 128, .30);
+
+    --mac-ok:     #30d158;
+    --mac-warn:   #ff9f0a;
+    --mac-danger: #ff453a;
+    --mac-shadow:    0 1px 2px rgba(0, 0, 0, .5);
+    --mac-shadow-lg: 0 12px 32px rgba(0, 0, 0, .6);
+  }
+}
+
+/* ===========================================================================
+   共用控件类
+   ---------------------------------------------------------------------------
+   应用页面按需引用这些类；不引也行，但引用了就是统一规格。
+   命名统一 mac-*，避免和应用自身的 .card/.btn 打架。
+   =========================================================================== */
+
+/* 工具栏：半透明材质 + 底部 hairline，内容垂直居中 */
+.mac-toolbar {
+  height: var(--mac-toolbar-h);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px;
+  background: var(--mac-toolbar);
+  backdrop-filter: var(--mac-material-blur);
+  -webkit-backdrop-filter: var(--mac-material-blur);
+  border-bottom: .5px solid var(--mac-sep-hard);
+}
+
+/* 侧栏：vibrancy 材质。顶部留出交通灯避让区（--mac-titlebar-h） */
+.mac-sidebar {
+  background: var(--mac-sidebar);
+  backdrop-filter: var(--mac-material-blur);
+  -webkit-backdrop-filter: var(--mac-material-blur);
+  border-right: .5px solid var(--mac-sep-hard);
+  padding-top: var(--mac-titlebar-h);
+}
+
+/* 侧栏行：28px / 13px / 圆角 6px */
+.mac-side-item {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--mac-side-item-h);
+  padding: 0 8px;
+  border-radius: var(--mac-side-item-radius);
+  font-size: var(--mac-side-item-fs);
+  color: var(--mac-text-2);
+  cursor: default;
+}
+.mac-side-item:hover { background: var(--mac-hover); color: var(--mac-text); }
+.mac-side-item.is-active {
+  background: var(--mac-accent);
+  color: var(--mac-on-accent);
+}
+
+/* 按钮：22px / 圆角 6px / 13px —— macOS 规格 */
+.mac-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: var(--mac-btn-h);
+  padding: 0 var(--mac-btn-px);
+  border-radius: var(--mac-btn-radius);
+  font-size: var(--mac-btn-fs);
+  color: var(--mac-text);
+  background: var(--mac-group);
+  border: .5px solid var(--mac-sep-hard);
+  cursor: default;
+  white-space: nowrap;
+}
+.mac-btn:hover { background: var(--mac-group-2); }
+.mac-btn:active { background: var(--mac-active); }
+.mac-btn.is-primary {
+  background: var(--mac-accent);
+  border-color: transparent;
+  color: var(--mac-on-accent);
+}
+.mac-btn.is-primary:hover { background: var(--mac-accent-hover); }
+
+/* 段控（segmented control）：24px / 圆角 6px / 浅灰底 */
+.mac-segment {
+  display: inline-flex;
+  height: var(--mac-segment-h);
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--mac-segment-radius);
+  background: var(--mac-group);
+}
+.mac-segment button {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: calc(var(--mac-segment-h) - 4px);
+  padding: 0 10px;
+  border: 0; border-radius: 4px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--mac-text-2);
+  cursor: default;
+}
+.mac-segment button.is-on {
+  background: var(--mac-panel);
+  color: var(--mac-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+/* 输入框：24px / 圆角 6px */
+.mac-field {
+  height: var(--mac-field-h);
+  padding: 0 8px;
+  border-radius: var(--mac-field-radius);
+  background: var(--mac-field);
+  border: .5px solid var(--mac-field-line);
+  font-size: 13px;
+  color: var(--mac-text);
+}
+.mac-field:focus {
+  outline: none;
+  border-color: var(--mac-accent);
+  box-shadow: 0 0 0 3px var(--mac-accent-soft);
+}
+.mac-field::placeholder { color: var(--mac-text-4); }

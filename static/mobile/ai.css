@@ -1,0 +1,58 @@
+/* AI 对话 · 手机版：顶栏 + 应用切换 + 消息流 + 底部输入，撑满一屏 */
+.ai-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.ai-page .pagehead { flex: none; }
+.ai-seg { flex: none; margin: 10px 18px 0; gap: 2px; padding: 3px; }
+.ai-seg button { height: 34px; font-size: 13px; border-radius: 11px; }
+.ai-status {
+  flex: none; margin: 7px 20px 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--sem-label3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ai-status .off { color: var(--ios-orange); }
+.ai-status .ai-launch {
+  padding: 0; border: 0; background: none;
+  color: var(--app-mint-ink); font-size: 11.5px; font-weight: 700;
+  text-decoration: underline;
+}
+
+.ai-log {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px 22px;
+}
+.ai-msg {
+  max-width: 87%; padding: 10px 13px; border-radius: 16px;
+  font-size: 14.5px; line-height: 1.62; white-space: pre-wrap; word-break: break-word;
+}
+.ai-msg.user {
+  align-self: flex-end; background: var(--app-mint); color: var(--app-mint-ink);
+  border-bottom-right-radius: 6px;
+}
+.ai-msg.bot {
+  align-self: flex-start; background: var(--sem-card);
+  border: 1px solid var(--sem-sep); border-bottom-left-radius: 6px;
+}
+.ai-empty {
+  margin: auto; padding: 0 26px; text-align: center;
+  font-size: 13px; line-height: 1.75; color: var(--sem-label3);
+}
+.ai-empty b { display: block; margin-bottom: 6px; font-size: 15px; color: var(--sem-label2); }
+.ai-empty .mini { margin-top: 10px; font-size: 12px; }
+
+.ai-composer {
+  flex: none; display: flex; align-items: flex-end; gap: 8px;
+  padding: 9px 14px calc(9px + var(--safe-b, 0px));
+  background: var(--sem-card); border-top: 1px solid var(--sem-sep);
+}
+.ai-composer textarea {
+  flex: 1; min-width: 0; max-height: 120px; padding: 10px 13px;
+  border: 1px solid var(--sem-sep); border-radius: 16px;
+  background: var(--sem-group); color: var(--sem-label);
+  font-size: 15px; line-height: 1.5; resize: none; overflow-y: auto;
+}
+.ai-composer textarea:focus { outline: none; border-color: var(--app-mint); }
+.ai-composer button {
+  flex: none; height: 40px; padding: 0 18px; border-radius: 15px;
+  background: var(--app-mint); color: var(--app-mint-ink);
+  font-size: 14.5px; font-weight: 700;
+}
+.ai-composer button:disabled { opacity: .45; }

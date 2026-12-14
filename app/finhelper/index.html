@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融助手</title>
+<link rel="stylesheet" href="style.css?v=68">
+</head>
+<body>
+<!-- 统一矢量图标库（内联 symbol，浅色主题 currentColor） -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 18h18M4 15l4-5 4 3 5-7 3 4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 19V5m0 14h16M7 15l3-4 3 2 5-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7 9l2.5 2.5L7 14m5 1h5"/></symbol>
+  <symbol id="i-em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 20V9l5-4 5 4v11M14 20V12l6-3v11M3 20h18"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"/></symbol>
+  <symbol id="i-strategy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 3.5v3m0 11v3M3.5 12h3m11 0h3"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.3 5.3L4 17v3h3l5.4-5.4a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.9-.6-.6-2.9 2.5-2.5z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 15.5A8 8 0 0 1 8.5 4a8 8 0 1 0 11.5 11.5z"/></symbol>
+</svg>
+<div id="app" class="fh-shell">
+  <!-- ===== 左侧栏（复刻原 finacal 侧栏结构） ===== -->
+  <aside class="fh-side">
+    <div class="side-brand">
+      <span class="side-logo"><svg class="ico"><use href="#i-logo"/></svg></span>
+      <strong>金融助手</strong>
+      <button class="side-fold" @click="sideFold=!sideFold" :title="sideFold?'展开侧栏':'折叠侧栏'">{{ sideFold ? '›' : '‹' }}</button>
+    </div>
+    <nav class="side-nav" v-show="!sideFold">
+      <div class="nav-group" v-for="grp in sideNav" :key="grp.id">
+        <button class="nav-group-head" @click="grp.open=!grp.open">
+          <span class="gi"><svg class="ico"><use :href="'#i-'+grp.icon"/></svg></span>
+          <span>{{ grp.label }}</span>
+          <span class="nav-caret" :class="{collapsed:!grp.open}">⌄</span>
+        </button>
+        <div class="nav-items" v-show="grp.open">
+          <a v-for="n in grp.items" :key="n.id" :class="['nav-item',{on: view===n.id, muted:n.muted}]" @click="goView(n.id)">{{ n.label }}</a>
+        </div>
+      </div>
+    </nav>
+    <div class="side-foot" v-show="!sideFold">
+      <span :class="['dot', upstreamOk ? 'on':'off']"></span>{{ upstreamOk ? '行情在线' : (upstreamDown ? '数据源启动中' : '数据源离线') }}
+    </div>
+  </aside>
+
+  <!-- ===== 主区域 ===== -->
+  <main class="fh-main">
+    <header class="fh-top">
+      <div class="fh-crumb">{{ currentNavLabel }}</div>
+      <div class="fh-top-right">
+        <span class="fh-clock">{{ clock }}</span>
+        <button class="fh-icon-btn" @click="toggleTheme" :title="theme === 'dark' ? '切浅色' : '切深色'">
+          <svg class="ico"><use :href="theme==='dark'?'#i-sun':'#i-moon'"/></svg>
+        </button>
+        <button class="fh-icon-btn" @click="loadAll" title="刷新"><svg class="ico"><use href="#i-refresh"/></svg></button>
+      </div>
+    </header>
+
+    <!-- 上游 finacal 没在监听（冷启/重启窗口）时的全局提示：这是「等一会儿就好」，不是报错 -->
+    <div class="fh-banner fh-banner-global" v-if="upstreamDown">
+      行情数据源（finacal :58006）正在启动，页面会在它就绪后自动加载 —— 等十几秒即可，不用手动刷新。
+    </div>
+
+    <!-- ============ 概览页 ============ -->
+    <div v-if="view==='overview'" class="ov-wrap">
+      <div class="ov-banner" v-if="error && !upstreamDown">{{ error }}</div>
+      <div class="ov-fresh" v-if="snapshotAt">显示上次缓存 {{ snapshotAt }} · 正在更新</div>
+
+      <section class="ov-markets">
+        <div class="ov-mkt" v-for="g in indexGroups" :key="g.id">
+          <div class="ov-mkt-head"><h2>{{ g.label }}</h2><span>{{ g.items.length }} 个指数</span></div>
+          <div class="ov-idx-grid">
+            <div class="idx-card" v-for="ix in g.items" :key="ix.name" @click="openIndexDetail(ix)">
+              <div class="ic-head">
+                <span class="ic-name">{{ ix.name }}</span>
+                <span class="ic-tags"><b>{{ ix.region_label || g.label }}</b><i>{{ shortDate(ix.date) }}</i></span>
+              </div>
+              <div class="ic-body">
+                <span class="ic-price">{{ fmt(ix.price) }}</span>
+                <span class="ic-chg" :class="chgClass(ix.change_pct)">{{ pct(ix.change_pct) }}</span>
+              </div>
+              <div class="ic-amount">{{ ix.amount ? '成交额 ' + fmtAmount(ix.amount) : (ix.volume ? '成交量 ' + fmtVol(ix.volume) + '股' : '—') }}</div>
+              <svg class="ic-spark" viewBox="0 0 200 44" preserveAspectRatio="none" v-if="sparkPoints(ix).length > 1">
+                <polyline :points="sparkPoints(ix)" fill="none" :stroke="sparkColor(ix)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                <polyline :points="sparkBars(ix)" fill="none" :stroke="sparkColor(ix)" stroke-opacity=".2" stroke-width="3" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </div>
+            <div class="empty" v-if="!g.items.length">暂无数据</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ov-depth">
+        <!-- A股 -->
+        <div class="ov-dm">
+          <div class="ov-dm-head"><strong>A股</strong><small>沪深两市 · 不含北交所</small><span class="dm-time">{{ (depth.cn||{}).updated || '' }}</span></div>
+          <div class="dm-sec-head">指数 <i>振幅 / 20日</i></div>
+          <div class="dm-row" v-for="ix in ((depth.cn||{}).indexes||[])" :key="ix.code" @click="openKline(ix.code, ix.name)">
+            <span class="dm-nm">{{ shortName(ix.name) }}</span>
+            <span class="dm-pv">{{ fmt(ix.price) }}</span>
+            <span class="dm-pct" :class="chgClass(ix.change_pct)">{{ pct(ix.change_pct) }}</span>
+            <span class="dm-ex">振 {{ fmt2(ix.amplitude) }}%</span>
+            <span class="dm-ex20" :class="chgClass(ix.chg20)">20日 {{ pct(ix.chg20) }}</span>
+          </div>
+          <div class="dm-sec-head">涨跌家数 <i>{{ ((depth.cn||{}).breadth||{}).scope }} {{ ((depth.cn||{}).breadth||{}).sample || '—' }} 只</i></div>
+          <div class="dm-bar" v-if="(depth.cn||{}).breadth">
+            <span class="bu" :style="{width: breadthPct(depth.cn.breadth,'up')+'%'}"></span>
+            <span class="bf" :style="{width: breadthPct(depth.cn.breadth,'flat')+'%'}"></span>
+            <span class="bd" :style="{width: breadthPct(depth.cn.breadth,'down')+'%'}"></span>
+          </div>
+          <div class="dm-nums" v-if="(depth.cn||{}).breadth">
+            <span class="up">↑ {{ depth.cn.breadth.up }}</span><span class="flat">平 {{ depth.cn.breadth.flat }}</span><span class="down">↓ {{ depth.cn.breadth.down }}</span>
+          </div>
+          <div class="dm-kv">
+            <div><label>两市成交</label><b>{{ ((depth.cn||{}).breadth||{}).amount ? fmtYi(depth.cn.breadth.amount) + '亿' : '—' }}</b></div>
+            <div><label>涨停 / 跌停</label><b><i class="up">{{ ((depth.cn||{}).breadth||{}).limit_up ?? '—' }}</i> / <i class="down">{{ ((depth.cn||{}).breadth||{}).limit_down ?? '—' }}</i></b></div>
+            <div><label>两融余额</label><b>{{ (depth.cn||{}).margin ? fmtYi(depth.cn.margin.balance) + '亿' : '—' }}<small v-if="(depth.cn||{}).margin"> ({{ pct(depth.cn.margin.delta) }})</small></b></div>
+            <div><label>涨跌比</label><b>{{ ratio(depth.cn.breadth) }}</b></div>
+          </div>
+          <div class="dm-sec-head">行业领涨 <i>前3</i></div>
+          <div class="dm-sector" v-for="s in (((depth.cn||{}).sectors||{}).industry_up||[])" :key="s.name">
+            <span>{{ s.name }}</span><span class="dm-lead">{{ s.leader }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-sec-head">行业领跌 <i>前3</i></div>
+          <div class="dm-sector" v-for="s in (((depth.cn||{}).sectors||{}).industry_down||[])" :key="s.name">
+            <span>{{ s.name }}</span><span class="dm-lead">{{ s.leader }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-sec-head">概念领涨 <i>前3</i></div>
+          <div class="dm-sector" v-for="s in (((depth.cn||{}).sectors||{}).concept_up||[])" :key="s.name">
+            <span>{{ s.name }}</span><span class="dm-lead">{{ s.leader }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-note">{{ (depth.cn||{}).note || '' }}</div>
+        </div>
+
+        <!-- 港股 -->
+        <div class="ov-dm">
+          <div class="ov-dm-head"><strong>港股</strong><small>恒生 / 恒生科技 / 国企</small><span class="dm-time">{{ (depth.hk||{}).updated || '' }}</span></div>
+          <div class="dm-sec-head">指数 <i>振幅 / 20日</i></div>
+          <div class="dm-row" v-for="ix in ((depth.hk||{}).indexes||[])" :key="ix.code" @click="openKline(ix.code, ix.name)">
+            <span class="dm-nm">{{ shortName(ix.name) }}</span>
+            <span class="dm-pv">{{ fmt(ix.price) }}</span>
+            <span class="dm-pct" :class="chgClass(ix.change_pct)">{{ pct(ix.change_pct) }}</span>
+            <span class="dm-ex">振 {{ fmt2(ix.amplitude) }}%</span>
+            <span class="dm-ex20" :class="chgClass(ix.chg20)">20日 {{ pct(ix.chg20) }}</span>
+          </div>
+          <div class="dm-sec-head">红绿对比 <i>{{ ((depth.hk||{}).breadth||{}).scope }} {{ ((depth.hk||{}).breadth||{}).sample || '—' }} 只</i></div>
+          <div class="dm-bar" v-if="(depth.hk||{}).breadth">
+            <span class="bu" :style="{width: breadthPct(depth.hk.breadth,'up')+'%'}"></span>
+            <span class="bf" :style="{width: breadthPct(depth.hk.breadth,'flat')+'%'}"></span>
+            <span class="bd" :style="{width: breadthPct(depth.hk.breadth,'down')+'%'}"></span>
+          </div>
+          <div class="dm-nums" v-if="(depth.hk||{}).breadth">
+            <span class="up">↑ {{ depth.hk.breadth.up }}</span><span class="flat">平 {{ depth.hk.breadth.flat }}</span><span class="down">↓ {{ depth.hk.breadth.down }}</span>
+          </div>
+          <div class="dm-kv">
+            <div><label>大市成交</label><b>{{ (depth.hk||{}).turnover ? fmtYi(depth.hk.turnover) + '亿' : '—' }}</b></div>
+            <div><label>涨跌比</label><b>{{ ratio(depth.hk.breadth) }}</b></div>
+          </div>
+          <div class="dm-sec-head">涨幅榜 <i>前5</i></div>
+          <div class="dm-sector" v-for="s in ((depth.hk||{}).up||[])" :key="s.code">
+            <span class="dm-rankname">{{ s.name }}</span><span class="dm-lead">{{ s.code }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-sec-head">跌幅榜 <i>前5</i></div>
+          <div class="dm-sector" v-for="s in ((depth.hk||{}).down||[])" :key="s.code">
+            <span class="dm-rankname">{{ s.name }}</span><span class="dm-lead">{{ s.code }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-note">{{ (depth.hk||{}).note || '' }}</div>
+        </div>
+
+        <!-- 美股 -->
+        <div class="ov-dm">
+          <div class="ov-dm-head"><strong>美股</strong><small>道指 / 纳指 / 标普</small><span class="dm-time">{{ (depth.us||{}).updated || '' }}</span></div>
+          <div class="dm-sec-head">指数 <i>振幅 / 20日</i></div>
+          <div class="dm-row" v-for="ix in ((depth.us||{}).indexes||[])" :key="ix.code" @click="openKline(ix.code, ix.name)">
+            <span class="dm-nm">{{ shortName(ix.name) }}</span>
+            <span class="dm-pv">{{ fmt(ix.price) }}</span>
+            <span class="dm-pct" :class="chgClass(ix.change_pct)">{{ pct(ix.change_pct) }}</span>
+            <span class="dm-ex">振 {{ fmt2(ix.amplitude) }}%</span>
+            <span class="dm-ex20" :class="chgClass(ix.chg20)">20日 {{ pct(ix.chg20) }}</span>
+          </div>
+          <div class="dm-sec-head">红绿对比 <i>{{ ((depth.us||{}).breadth||{}).scope }} {{ ((depth.us||{}).breadth||{}).sample || '—' }} 只</i></div>
+          <div class="dm-bar" v-if="(depth.us||{}).breadth">
+            <span class="bu" :style="{width: breadthPct(depth.us.breadth,'up')+'%'}"></span>
+            <span class="bf" :style="{width: breadthPct(depth.us.breadth,'flat')+'%'}"></span>
+            <span class="bd" :style="{width: breadthPct(depth.us.breadth,'down')+'%'}"></span>
+          </div>
+          <div class="dm-nums" v-if="(depth.us||{}).breadth">
+            <span class="up">↑ {{ depth.us.breadth.up }}</span><span class="flat">平 {{ depth.us.breadth.flat }}</span><span class="down">↓ {{ depth.us.breadth.down }}</span>
+          </div>
+          <div class="dm-kv">
+            <div><label>最强板块</label><b>{{ (usBest||{}).name || '—' }} <i :class="chgClass((usBest||{}).change_pct)">{{ (usBest||{}).name ? pct(usBest.change_pct) : '' }}</i></b></div>
+            <div><label>最弱板块</label><b>{{ (usWorst||{}).name || '—' }} <i :class="chgClass((usWorst||{}).change_pct)">{{ (usWorst||{}).name ? pct(usWorst.change_pct) : '' }}</i></b></div>
+            <div><label>涨跌比</label><b>{{ ratio(depth.us.breadth) }}</b></div>
+          </div>
+          <div class="dm-sec-head">领涨板块 <i>前3</i></div>
+          <div class="dm-sector" v-for="s in ((depth.us||{}).up||[])" :key="s.code">
+            <span>{{ s.name }}</span><span class="dm-lead">{{ s.code }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-sec-head">领跌板块 <i>前3</i></div>
+          <div class="dm-sector" v-for="s in ((depth.us||{}).down||[])" :key="s.code">
+            <span>{{ s.name }}</span><span class="dm-lead">{{ s.code }}</span><span :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</span>
+          </div>
+          <div class="dm-note">{{ (depth.us||{}).note || '' }}</div>
+        </div>
+      </section>
+
+      <!-- 持仓整块：情况 / 分析 / 明细（复刻原 finacal 三段式） -->
+      <section class="ov-portfolio-full">
+        <!-- ① 持仓情况：三市场各一列 -->
+        <div class="pf-block">
+          <div class="pf-head"><strong>持仓情况</strong><small>{{ portfolioNote }}</small></div>
+          <div class="pf-grid">
+            <div class="pf-col" v-for="c in portfolioCols" :key="c.id">
+              <div class="pf-col-head"><span class="mk-dot" :class="'mk-'+c.id"></span>{{ c.label }} <em>{{ c.known ? c.count+' 只' : '—' }}</em></div>
+              <div class="pf-col-line"><span>市值</span><b>{{ c.known ? fmtMoney(c.value) : '—' }}<small class="cur" v-if="c.rawVal">{{ c.curPrefix+c.rawVal }}</small></b></div>
+              <div class="pf-col-line"><span>浮动盈亏</span><b :class="chgClass(c.pnl)">{{ c.known ? (c.pnl>0?'+':'')+fmtMoney(c.pnl) : '—' }}<small class="cur" v-if="c.rawPnl">{{ c.curPrefix+c.rawPnl }}</small></b></div>
+              <div class="pf-col-line"><span>当日盈亏</span><b :class="chgClass(c.today)">{{ c.today!==null ? (c.today>0?'+':'')+fmtMoney(c.today) : '—' }}<small class="cur" v-if="c.rawDay">{{ c.curPrefix+c.rawDay }}</small></b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ② 持仓分析：盈利贡献 / 浮亏拖累 / 持仓集中度，每市场一列 -->
+        <div class="pf-block">
+          <div class="pf-head"><strong>持仓分析</strong><small>盈利贡献 / 浮亏拖累 / 持仓集中度 · 一列一市场</small></div>
+          <div class="pf-grid pf-analysis">
+            <div class="pf-col" v-for="c in portfolioCols" :key="'a-'+c.id">
+              <div class="pf-col-head"><span class="mk-dot" :class="'mk-'+c.id"></span>{{ c.label }} <em>{{ c.mktvAll ? fmtMoney(c.mktvAll)+' 元 · 占 '+c.shareAll : '无持仓' }}</em></div>
+              <template v-if="pfAna[c.id] && pfAna[c.id].length">
+                <div class="pf-sub">盈利贡献 <i>前2</i></div>
+                <template v-if="pfAna[c.id].filter(r=>r.pnl>0).length">
+                  <div class="pf-posrow" v-for="r in pfAna[c.id].filter(r=>r.pnl>0).slice(0,2)" :key="'w'+r.code">
+                    <span class="ppr-nm">{{ r.name }}<em>{{ r.code }}</em></span>
+                    <span :class="chgClass(r.pnl)">{{ (r.pnl>0?'+':'')+fmtMoney(r.pnl)+' 元' }}</span>
+                    <i :class="chgClass(r.pct)">{{ pct(r.pct) }}</i>
+                  </div>
+                </template><div class="pf-none" v-else>暂无盈利持仓</div>
+                <div class="pf-sub">浮亏拖累 <i>前2</i></div>
+                <template v-if="pfAna[c.id].filter(r=>r.pnl<0).length">
+                  <div class="pf-posrow" v-for="r in pfAna[c.id].filter(r=>r.pnl<0).slice(0,2)" :key="'l'+r.code">
+                    <span class="ppr-nm">{{ r.name }}<em>{{ r.code }}</em></span>
+                    <span :class="chgClass(r.pnl)">{{ fmtMoney(r.pnl)+' 元' }}</span>
+                    <i :class="chgClass(r.pct)">{{ pct(r.pct) }}</i>
+                  </div>
+                </template><div class="pf-none" v-else>暂无亏损持仓</div>
+                <div class="pf-sub">持仓集中度 <i>占全市场</i></div>
+                <div class="pf-conc" v-for="r in pfAna[c.id].slice().sort((a,b)=>b.mktval-a.mktval).slice(0,2)" :key="'c'+r.code">
+                  <div><span>{{ r.name }}</span><b>{{ r.shareAll }}</b></div>
+                  <div class="pf-conc-bar"><span :style="{width:r.sharePct+'%'}"></span></div>
+                </div>
+              </template>
+              <div class="pf-none" v-else>{{ c.known ? '该市场暂无持仓' : '该市场数据未取到' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ③ 持仓明细：三市场各一列 -->
+        <div class="pf-block">
+          <div class="pf-head"><strong>持仓明细</strong><small>分市场列示 · 按市值排序 · 共 {{ allHoldings.length }} 只 · 点 A股行看 K 线</small></div>
+          <div class="pf-grid">
+            <div class="pf-col" v-for="c in portfolioCols" :key="'h-'+c.id">
+              <div class="pf-col-head"><span class="mk-dot" :class="'mk-'+c.id"></span>{{ c.label }} <em>{{ c.count }} 只</em></div>
+              <template v-if="holdingsByMarket[c.id] && holdingsByMarket[c.id].length">
+                <div class="pf-pos" v-for="p in holdingsByMarket[c.id]" :key="p.code" @click="p.isCN && openKline(p.code, p.name)">
+                  <span class="pp-nm">{{ p.name }}<em>{{ p.code }}</em><u v-if="p.sharePct!=null">{{ p.sharePct.toFixed(1) }}%</u></span>
+                  <span class="pp-pct" :class="chgClass(p.pct)">{{ pct(p.pct) }}</span>
+                  <span class="pp-meta">持股 {{ p.qty!=null ? fmt(p.qty) : '—' }} · 成本 {{ p.curPrefix||'' }}{{ fmt(p.cost) }} · 现价 {{ p.curPrefix||'' }}{{ fmt(p.price) }}</span>
+                  <span class="pp-meta">市值 {{ fmtMoney(p.mktval) }} · 盈亏 <b :class="chgClass(p.pnl)">{{ (p.pnl>0?'+':'')+fmtMoney(p.pnl) }}</b></span>
+                </div>
+              </template>
+              <div class="pf-none" v-else>{{ c.known ? '该市场暂无持仓' : '该市场数据未取到' }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ov-meta">数据来源：finacal 行情引擎 · 指数与板块每 30 秒刷新 · 持仓为本地快照 · 涨红跌绿</div>
+    </div>
+
+    <!-- ============ 四市场表格页 ============ -->
+    <div v-else-if="isQuoteView" class="quote-view">
+      <!-- 顶部公共指数栏（复刻原 #index-bar）：A股 上证/深证/创业板/恒生 + 两市成交额，
+           美股 道指/纳指/标普500。横排一条，永远在页面最上面、在 scope 胶囊之上。 -->
+      <div class="ibar" v-if="market==='A股' || market==='美股'">
+        <div class="ibar-item" v-for="i in idxStrip" :key="i.symbol" @click="openKline(i.symbol, i.name)">
+          <span class="ibar-nm">{{ i.name }}</span>
+          <span class="ibar-px" :class="chgClass(i.change_pct)">{{ fmtIdx(i.price) }}</span>
+          <span class="ibar-chg" :class="chgClass(i.change_pct)">{{ pct(i.change_pct) }}</span>
+        </div>
+        <div class="ibar-item ibar-item-amt" v-if="market==='A股'">
+          <span class="ibar-nm">两市成交额</span>
+          <span class="ibar-px">{{ mktAmtTxt(mktAmount) }}</span>
+          <span class="ibar-chg q-dim">沪深合计</span>
+        </div>
+        <div class="ibar-item" v-if="!idxStrip.length">
+          <span class="ibar-nm" style="color:var(--text3)">指数数据暂不可用</span>
+        </div>
+      </div>
+
+      <div class="scope-pills" v-if="market!=='futures'">
+        <button v-for="s in scopesForMarket" :key="s.id" :class="['scope-pill', {on: scope === s.id}]" @click="switchScope(s.id)">{{ s.label }}</button>
+        <!-- 搜索框回到胶囊行右侧（对齐原版 finacal：一行里 胶囊 + 计数 + 搜索，不再单独占一栏）。
+             计数和搜索包成一组，窄窗口换行时整组一起走，不会把搜索孤零零丢到第二行左边。 -->
+        <div class="pills-right" v-if="isTableScope">
+          <span class="q-chip" v-if="listTotal !== null">数量 {{ listTotal }}</span>
+          <span class="q-chip" v-if="updatedAt">更新于 {{ updatedAt }}</span>
+          <input class="fh-search fh-search-inline" v-model.trim="keyword"
+                 placeholder="搜索代码 / 名称 / 板块…" @input="onSearch">
+        </div>
+      </div>
+
+      <!-- 期货：四大股指期货速览 + 板块筛选（数据一次拉全 63 个连续合约，客户端过滤） -->
+      <div class="fut-leaders" v-if="market==='futures' && futLeaders.length">
+        <div class="fut-lead" v-for="r in futLeaders" :key="r.symbol" @click="openKline(r.symbol, r.name)">
+          <div class="fut-lead-nm">{{ r.name }}</div>
+          <div class="fut-lead-px" :class="chgClass(r.change_pct)">{{ cellText(r,{key:'price',futPrice:1}) }}</div>
+          <div class="fut-lead-pct" :class="chgClass(r.change_pct)">{{ pct(r.change_pct) }}</div>
+          <div class="fut-lead-meta">持仓 {{ fmtVol(r.open_interest) }} · {{ r.exchange || '—' }}</div>
+        </div>
+      </div>
+      <div class="scope-pills fut-boards" v-if="market==='futures'">
+        <button :class="['scope-pill',{on:futBoard==='all'}]" @click="futBoard='all'">全部</button>
+        <button v-for="b in futBoards" :key="b" :class="['scope-pill',{on:futBoard===b}]" @click="futBoard=b">{{ b }}</button>
+        <div class="pills-right">
+          <span class="q-chip" v-if="listTotal !== null">数量 {{ listTotal }}</span>
+          <span class="q-chip" v-if="updatedAt">更新于 {{ updatedAt }}</span>
+          <input class="fh-search fh-search-inline" v-model.trim="keyword"
+                 placeholder="搜索代码 / 名称…" @input="onSearch">
+        </div>
+      </div>
+
+      <div class="fh-banner" v-if="error && !upstreamDown">{{ error }}</div>
+
+      <div class="table-wrap" v-if="isTableScope && stockView==='table'">
+        <table class="quote-table" :class="{ 'a-quote-table': market==='A股' }">
+          <thead><tr>
+            <th v-for="c in columns" :key="c.key" :class="['qth', c.cls||'']" @click="sortBy(c.key)">{{ c.label }} <span class="sort-arrow" v-if="sortKey===c.key">{{ sortOrder==='desc'?'↓':'↑' }}</span></th>
+            <th class="qth" v-if="market!=='futures'">操作</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="r in filteredRows" :key="r.symbol" @click="openKline(r.symbol, r.name)">
+              <td v-for="c in columns" :key="c.key" :class="cellClass(r,c)" v-html="cellHtml(r,c)"></td>
+              <td class="row-op" v-if="market!=='futures'"><button class="star-btn" :class="{on:isWatch(r.symbol)}" @click.stop="toggleWatch(r)" :title="isWatch(r.symbol)?'移出自选':'加入自选'">{{ isWatch(r.symbol)?'★':'☆' }}</button></td>
+            </tr>
+            <tr v-if="!filteredRows.length && !loading"><td :colspan="columns.length + (market==='futures'?0:1)" class="empty">暂无数据</td></tr>
+          </tbody>
+        </table>
+        <div class="pager" v-if="pages>1">
+          <button :disabled="page<=1" @click="goPage(page-1)">上一页</button>
+          <span>{{ page }} / {{ pages }}</span>
+          <button :disabled="page>=pages" @click="goPage(page+1)">下一页</button>
+        </div>
+      </div>
+
+      <!-- 卡片墙（复刻原版 stock-card：板块角标 + 30 日迷你 K 线 + 涨跌额） -->
+      <div class="card-grid" v-if="isTableScope && stockView==='card'">
+        <div class="stock-card" v-for="r in filteredRows" :key="r.symbol" :data-symbol="r.symbol" @click="openKline(r.symbol,r.name)">
+          <div class="sc-header">
+            <span class="sc-code">{{ r.symbol }}</span>
+            <span class="sc-tag" v-if="cardBoard(r)" :class="'b-'+cardBoard(r)">{{ BOARD_TXT[cardBoard(r)] }}</span>
+            <span class="sc-name" :title="r.name">{{ r.name }}</span>
+            <button class="sc-add-btn" v-if="!isWatch(r.symbol)" title="加自选" @click.stop="toggleWatch(r)">+</button>
+          </div>
+          <div class="sc-price" :class="chgClass(r.change_pct)">{{ p2(r.price) }}</div>
+          <div class="sc-chart"><div class="sc-spark"></div><span class="sc-ktag">日K</span></div>
+          <div class="sc-footer">
+            <span class="sc-pct" :class="chgClass(r.change_pct)">{{ pct(r.change_pct) }}</span>
+            <span class="sc-amt" :class="chgClass(r.change_amt)">{{ chgAmtTxt(r) }}</span>
+          </div>
+        </div>
+        <div class="empty card-empty" v-if="!filteredRows.length && !loading">暂无数据</div>
+      </div>
+      <div class="pager" v-if="isTableScope && stockView==='card' && pages>1">
+        <button :disabled="page<=1" @click="goPage(page-1)">上一页</button>
+        <span>{{ page }} / {{ pages }}</span>
+        <button :disabled="page>=pages" @click="goPage(page+1)">下一页</button>
+      </div>
+
+      <!-- ============ 今日涨停板（整页表格） ============ -->
+      <section class="feat-page" v-if="scope==='limit_up'">
+        <div class="fp-head">
+          <div class="fp-stats">
+            <template v-if="luStats.total">
+              今日涨停板共 <b>{{ luStats.total }}</b> 只 · 连板最高 <b>{{ luStats.maxZbc }}</b> 板
+              · 一字板 <b>{{ luStats.yizi }}</b> · 开板 <b>{{ luStats.opened }}</b>
+              <span class="q-dim">· {{ luFetchedAt }} 抓取</span>
+            </template>
+            <template v-else-if="!loading">今日涨停板 · <span class="q-dim">暂无数据（非交易日或数据源未更新）</span></template>
+          </div>
+          <div class="fp-tools">
+            <input class="fh-search" v-model.trim="keyword" placeholder="搜索代码 / 名称 / 板块…">
+            <button class="fh-btn ghost" @click="loadFeature">↻ 刷新</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="quote-table">
+            <thead><tr>
+              <th v-for="c in LU_COLS" :key="c.key" :class="[{num:c.num}]" @click="featSortBy('lu',c.key)">{{ c.label }}<span class="sort-arrow" v-if="featSort.lu.k===c.key">{{ featSort.lu.dir>0?'↑':'↓' }}</span></th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="r in luRows" :key="r.symbol" @click="openKline(r.symbol, r.name)">
+                <td v-for="c in LU_COLS" :key="c.key" :class="{num:c.num}" v-html="featCell(r,c)"></td>
+              </tr>
+              <tr v-if="!luRows.length && !loading"><td :colspan="LU_COLS.length" class="empty">暂无数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 红利股（整页面板 + 股息档筛选） ============ -->
+      <section class="feat-page" v-if="scope==='dividend'">
+        <div class="fp-head">
+          <div class="fp-stats">
+            <template v-if="divData">
+              红利股共 <b>{{ divRows.length }}</b> / {{ divData.count }} 只
+              · 股息率 ≥5% <b>{{ divBands.ge5 }}</b> · ≥4% <b>{{ divBands.ge4 }}</b> · ≥3% <b>{{ divBands.ge3 }}</b>
+              · 优选 <b>{{ divBands.pref }}</b> · 可关注 <b>{{ divBands.watch }}</b>
+              <span class="q-dim" v-if="divData.params">· 筛选口径：股息率 ≥{{ divData.params.min_yield }}% · 市值 ≥{{ divData.params.min_cap_yi }}亿 · ROE ≥{{ divData.params.min_roe }}% · PE ≤{{ divData.params.max_pe }}</span>
+            </template>
+            <template v-else-if="!loading">红利股 · <span class="q-dim">正在筛选…</span></template>
+          </div>
+          <div class="fp-tools">
+            <input class="fh-search" v-model.trim="keyword" placeholder="搜索代码 / 名称 / 行业…">
+            <button class="fh-btn ghost" @click="loadFeature">↻ 刷新</button>
+          </div>
+        </div>
+        <div class="scope-pills fp-bands">
+          <button :class="['scope-pill',{on:divBand==='all'}]" @click="divBand='all'">全部</button>
+          <button :class="['scope-pill',{on:divBand==='ge5'}]" @click="divBand='ge5'">股息率 ≥5%</button>
+          <button :class="['scope-pill',{on:divBand==='ge4'}]" @click="divBand='ge4'">≥4%</button>
+          <button :class="['scope-pill',{on:divBand==='ge3'}]" @click="divBand='ge3'">≥3%</button>
+          <button :class="['scope-pill',{on:divBand==='lt3'}]" @click="divBand='lt3'">&lt;3%</button>
+          <span class="scope-spacer"></span>
+          <span class="q-chip">{{ divRows.length }} 只</span>
+        </div>
+        <div class="table-wrap">
+          <table class="quote-table">
+            <thead><tr>
+              <th v-for="c in DIV_COLS" :key="c.key" :class="[{num:c.num}]" @click="featSortBy('div',c.key)">{{ c.label }}<span class="sort-arrow" v-if="featSort.div.k===c.key">{{ featSort.div.dir>0?'↑':'↓' }}</span></th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="r in divRows" :key="r.symbol" @click="openKline(r.symbol, r.name)">
+                <td v-for="c in DIV_COLS" :key="c.key" :class="{num:c.num}" v-html="featCell(r,c)"></td>
+              </tr>
+              <tr v-if="!divRows.length && !loading"><td :colspan="DIV_COLS.length" class="empty">这个条件下没有筛出股票，放宽股息率门槛或清空搜索试试</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 热门板块（整页表格 + 行内下钻成分股） ============ -->
+      <section class="feat-page" v-if="scope==='hot_sector'">
+        <div class="fp-head">
+          <div class="fp-stats">
+            热门板块 <b>{{ hsRows.length }}</b> 个 · <span class="q-dim">点整行展开该板块成分股，点成分股看 K 线</span>
+          </div>
+          <div class="fp-tools">
+            <input class="fh-search" v-model.trim="keyword" placeholder="搜索板块 / 代码…">
+            <button class="fh-btn ghost" @click="loadFeature">↻ 刷新</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="quote-table">
+            <thead><tr>
+              <th v-for="c in HS_COLS" :key="c.key" :class="[{num:c.num}]" @click="featSortBy('hs',c.key)">{{ c.label }}<span class="sort-arrow" v-if="featSort.hs.k===c.key">{{ featSort.hs.dir>0?'↑':'↓' }}</span></th>
+            </tr></thead>
+            <tbody>
+              <template v-for="r in hsRows" :key="r.symbol">
+                <tr :class="['hs-row',{open:hsOpen===r.symbol}]" @click="toggleHsRow(r)">
+                  <td v-for="c in HS_COLS" :key="c.key" :class="{num:c.num}" v-html="featCell(r,c)"></td>
+                </tr>
+                <tr class="hs-exp-row" v-if="hsOpen===r.symbol">
+                  <td :colspan="HS_COLS.length">
+                    <div class="hs-exp">
+                      <div class="hs-exp-head">
+                        <strong>{{ r.name }} 成分股</strong>
+                        <span class="q-chip">{{ hsCons.length }} 只</span>
+                        <button class="fh-btn ghost" @click.stop="toggleHsRow(r)">收起</button>
+                      </div>
+                      <div class="hs-exp-loading" v-if="hsConsLoading">正在加载成分股…</div>
+                      <div class="chip-row" v-else-if="hsCons.length">
+                        <span class="chip" v-for="s in hsCons" :key="s.symbol" @click.stop="openKline(s.symbol, s.name)">
+                          {{ s.name }} <b :class="chgClass(s.change_pct)">{{ pct(s.change_pct) }}</b>
+                        </span>
+                      </div>
+                      <div class="empty" v-else>东财成分股接口本轮返回空（个别板块会这样）· 换一个板块或稍后点「↻ 刷新」重试</div>
+                    </div>
+                  </td>
+                </tr>
+              </template>
+              <tr v-if="!hsRows.length && !loading"><td :colspan="HS_COLS.length" class="empty">暂无板块数据 · 东财板块榜接口暂时连不上</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 明日推荐（今日推荐 / 效果评估 / 因子权重） ============ -->
+      <section class="feat-page" v-if="scope==='recommend'">
+        <div class="fp-head">
+          <div class="fp-stats">
+            <template v-if="recView==='today'">
+              <span class="fp-title">明日推荐</span>
+              <template v-if="recData.today && recData.today.date">
+                <span class="fp-chip">推荐日 <b>{{ String(recData.today.date).slice(0,4) }}-{{ String(recData.today.date).slice(4,6) }}-{{ String(recData.today.date).slice(6,8) }}</b></span>
+                <span class="fp-chip" v-if="recData.today.predicted_for">用于次日 <b>{{ String(recData.today.predicted_for).slice(4,6) }}-{{ String(recData.today.predicted_for).slice(6,8) }}</b></span>
+                <span class="fp-chip warn" v-if="recStaleDays !== null && recStaleDays > 3">已过期 · {{ recStaleDays }} 天前生成</span>
+              </template>
+              <span class="fp-chip">共 <b>{{ recItems.length }}</b> 只</span>
+            </template>
+            <template v-else-if="recView==='eval'">推荐效果评估 · 近 30 日（命中率 = 次日上涨只数 / 推荐只数）</template>
+            <template v-else>多因子权重 · 权重越大该因子在综合分里占比越高</template>
+          </div>
+          <div class="fp-tools">
+            <div class="scope-pills fp-recv">
+              <button :class="['scope-pill',{on:recView==='today'}]" @click="recSetView('today')">今日推荐</button>
+              <button :class="['scope-pill',{on:recView==='eval'}]" @click="recSetView('eval')">效果评估</button>
+              <button :class="['scope-pill',{on:recView==='factors'}]" @click="recSetView('factors')">因子权重</button>
+            </div>
+            <input class="fh-search" v-model.trim="keyword" v-if="recView==='today'" placeholder="搜索代码 / 名称…">
+            <button class="fh-btn ghost" @click="loadFeature">↻ 刷新</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" v-if="recView==='today'">
+          <table class="quote-table rec-table">
+            <thead><tr>
+              <th v-for="c in REC_COLS" :key="c.key" :class="[{num:c.num}]" @click="featSortBy('rec',c.key)">{{ c.label }}<span class="sort-arrow" v-if="featSort.rec.k===c.key">{{ featSort.rec.dir>0?'↑':'↓' }}</span></th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="r in recItems" :key="r.symbol" @click="openKline(r.symbol, r.name)">
+                <td v-for="c in REC_COLS" :key="c.key" :class="{num:c.num}" v-html="featCell(r,c)"></td>
+              </tr>
+              <tr v-if="!recItems.length && !loading"><td :colspan="REC_COLS.length" class="empty">暂无推荐 · 周末或推荐尚未生成</td></tr>
+            </tbody>
+          </table>
+          <div class="rec-disclaimer">⚠ 仅供学习研究，不构成任何投资建议；策略尚未经长期回测验证，盈亏自负。</div>
+        </div>
+
+        <div class="table-wrap" v-else-if="recView==='eval'">
+          <table class="quote-table">
+            <thead><tr><th v-for="c in REC_EVAL_COLS" :key="c.key" :class="[{num:c.num}]">{{ c.label }}</th></tr></thead>
+            <tbody>
+              <tr v-for="d in recEval.daily" :key="d.date">
+                <td v-for="c in REC_EVAL_COLS" :key="c.key" :class="{num:c.num}" v-html="featCell(d,c)"></td>
+              </tr>
+              <tr v-if="!recEval.daily.length"><td :colspan="REC_EVAL_COLS.length" class="empty">尚无评估结果（推荐要跑够交易日才有统计）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap" v-else>
+          <table class="quote-table">
+            <thead><tr><th v-for="c in REC_FACTOR_COLS" :key="c.key" :class="[{num:c.num}]">{{ c.label }}</th></tr></thead>
+            <tbody>
+              <tr v-for="f in recFactors" :key="f.factor">
+                <td><b>{{ f.factor }}</b></td>
+                <td class="num"><span class="fac-bar" :style="{width: f.wPct + '%'}"></span> {{ Number(f.weight).toFixed(3) }}</td>
+                <td class="num" v-html="featCell(f,{key:'ic',kind:'ic'})"></td>
+              </tr>
+              <tr v-if="!recFactors.length"><td :colspan="3" class="empty">暂无因子数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 板块气泡（/api/sectors/aggregate，点击气泡看成分股） ============ -->
+      <section class="bubble-page" v-if="scope==='sector_bubbles'">
+        <div class="fp-head">
+          <div class="fp-stats">
+            <template v-if="bubble.items.length">
+              {{ bubbleCatLabel }} · Top <b>{{ bubble.items.length }}</b>
+              · 净流入 <b :class="chgClass(bubbleFlow.net)">{{ amtYi(bubbleFlow.net) }}</b>
+              · 上涨 <b class="up">{{ bubbleFlow.up }}</b> / 下跌 <b class="down">{{ bubbleFlow.down }}</b>
+              <span class="q-dim" v-if="bubbleTs">· {{ bubbleTs }}</span>
+            </template>
+            <template v-else-if="!bubble.loading">板块气泡 · <span class="q-dim">暂无聚合数据</span></template>
+          </div>
+          <div class="fp-tools">
+            <select class="fh-select" v-model="bubble.category" @change="loadBubble" title="板块分类">
+              <option v-for="c in bubble.meta" :key="c.id" :value="c.id">{{ c.label }}</option>
+            </select>
+            <select class="fh-select" v-model="bubble.sort" @change="loadBubble" title="排序口径">
+              <option value="heat">综合热度</option><option value="turnover">成交额</option>
+              <option value="change_pct">涨跌幅</option><option value="net_inflow">资金净流入</option>
+              <option value="momentum_heat">动量热度</option><option value="breadth_heat">广度热度</option>
+            </select>
+            <select class="fh-select" v-model.number="bubble.limit" @change="loadBubble" title="数量">
+              <option :value="30">Top 30</option><option :value="60">Top 60</option><option :value="100">Top 100</option>
+            </select>
+            <button class="fh-btn ghost" @click="loadBubble">↻ 刷新</button>
+          </div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-chart" id="bubble-chart"></div>
+          <aside class="bubble-side">
+            <div class="bubble-side-head">
+              <strong v-if="bubble.sel">{{ bubble.sel.name }}</strong>
+              <strong v-else>点气泡看成分股</strong>
+              <span class="q-dim" v-if="bubble.sel">{{ bubble.sel.member_count || 0 }} 只成分</span>
+            </div>
+            <div class="bubble-legend" v-if="bubble.sel">
+              <span>涨跌幅 <b :class="chgClass(bubble.sel.change_pct)">{{ pct(bubble.sel.change_pct) }}</b></span>
+              <span>成交额 <b>{{ amtYi(bubble.sel.turnover) }}</b></span>
+              <span>净流入 <b :class="chgClass(bubble.sel.net_inflow)">{{ amtYi(bubble.sel.net_inflow) }}</b></span>
+              <span>上涨/下跌 <b>{{ bubble.sel.up_count || 0 }} / {{ bubble.sel.down_count || 0 }}</b></span>
+              <span v-if="bubble.sel.leader_name">领涨 <b class="up">{{ bubble.sel.leader_name }} {{ pct(bubble.sel.leader_pct) }}</b></span>
+            </div>
+            <div class="bubble-cons" v-if="bubble.sel">
+              <div class="bubble-cons-loading" v-if="bubble.consLoading">正在拉成分股…（东财板块约 10 秒）</div>
+              <template v-else>
+                <div class="bubble-cons-row" v-for="c in bubble.cons" :key="c.symbol" @click="openKline(c.symbol,c.name)">
+                  <span class="bcr-nm">{{ c.name }}<em>{{ c.symbol }}</em></span>
+                  <span class="bcr-px">{{ p2(c.price) }}</span>
+                  <span class="bcr-pct" :class="chgClass(c.change_pct)">{{ pct(c.change_pct) }}</span>
+                </div>
+                <div class="empty" v-if="!bubble.cons.length">{{ bubble.consErr || '该板块暂无成分股数据' }}</div>
+              </template>
+            </div>
+            <div class="bubble-hint" v-else>
+              点左边的气泡，这里列出该板块的成分股（80 只上限），点行直接进 K 线。
+            </div>
+          </aside>
+        </div>
+        <div class="bubble-note">
+          <b>口径</b>：气泡大小 = 成交额 · 横轴 = 阶段涨跌幅 · 纵轴 = 综合热度（动量 / 资金 / 广度 / 情绪四项加权）
+          · 颜色 = 当日涨跌幅（红涨绿跌）。板块聚合来自本地快照主题聚类与东财板块，金额换算成亿元；
+          鼠标悬停气泡看板块名与明细，点气泡在右侧列成分股（按涨跌幅降序，最多 80 只）。
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 贵金属看板（复刻原 finacal gold.js：金属 tab + 卡片 + ETF/关联股） ============ -->
+    <div v-else-if="view==='gold'" class="panel-view gold-view">
+      <div class="pv-head">
+        <div><h2>贵金属</h2><p>国际现货 / 国际期货 / 国内期货 / 国内现货 · 涨红跌绿</p></div>
+        <button class="fh-btn ghost" @click="loadGold">↻ 刷新</button>
+      </div>
+      <div class="scope-pills">
+        <button v-for="m in goldMetals" :key="m.key" :class="['scope-pill',{on:goldMetal===m.key}]" @click="switchMetal(m.key)">
+          <span v-if="m.icon" class="pm-ico">{{ m.icon }}</span> {{ m.label }}
+        </button>
+        <span class="scope-spacer"></span>
+        <span class="q-chip" v-if="goldTs">更新于 {{ goldTs }}</span>
+      </div>
+      <div class="fh-banner" v-if="error && !upstreamDown">{{ error }}</div>
+
+      <div class="gold-body">
+        <template v-if="goldCur">
+          <div class="gold-grid" v-if="goldCards.length || (goldMetal==='silver' && goldRatio)">
+            <div v-for="q in goldCards" :key="q.symbol"
+                 :class="['gold-card', { 'is-click': /^(hf_|nf_)/.test(String(q.symbol||'')) || q.symbol==='Au9999' || /-jcj$/.test(String(q.symbol||'')) }]"
+                 @click="openMetal(q.symbol, q.name)">
+              <div class="gold-card-head">
+                <span class="gold-card-title">{{ q.name || '—' }}</span>
+                <span class="gold-card-unit">{{ q.unit || '' }}</span>
+              </div>
+              <div class="gold-card-price" :class="chgClass(q.change_pct)">{{ gfmt(q.price) }}</div>
+              <div class="gold-card-change" :class="chgClass(q.change_pct)">
+                <template v-if="q.price!=null && q.prev_close!=null">
+                  {{ (q.price-q.prev_close)>=0?'+':'' }}{{ gfmt(q.price-q.prev_close) }} ({{ pct(q.change_pct) }})
+                </template>
+                <template v-else>{{ pct(q.change_pct) }}</template>
+              </div>
+              <div class="gold-card-meta">
+                <span v-if="q.prev_close!=null">昨收 {{ gfmt(q.prev_close) }}</span>
+                <span v-if="q.high">高 {{ gfmt(q.high) }}</span>
+                <span v-if="q.low">低 {{ gfmt(q.low) }}</span>
+                <span v-if="q.volume">成交 {{ fmtVol(q.volume) }} 手</span>
+                <span class="gold-card-time">{{ gtime(q.time) }}</span>
+              </div>
+              <div class="gold-spark" :data-spark="q.symbol"></div>
+            </div>
+            <div class="gold-card is-click" v-if="goldMetal==='silver' && goldRatio"
+                 title="点击查看金银比日K（伦敦金收盘 ÷ 伦敦银收盘）" @click="openMetal('RATIO','金银比 · 金/银')">
+              <div class="gold-card-head">
+                <span class="gold-card-title">金银比 · 金 / 银</span>
+                <span class="gold-card-unit">倍</span>
+              </div>
+              <div class="gold-card-price">{{ gfmt(goldRatio) }}</div>
+              <div class="gold-card-change">1 盎司黄金 = {{ Number(goldRatio).toFixed(1) }} 盎司白银</div>
+              <div class="gold-card-meta"><span>伦敦现货口径</span><span class="gold-card-time">越高说明银相对越便宜</span></div>
+              <div class="gold-spark" data-spark="RATIO"></div>
+            </div>
+          </div>
+          <div class="gold-notice" v-if="goldCur.cn_notice">ℹ️ {{ goldCur.cn_notice }}</div>
+
+          <div class="gold-section">
+            <div class="gold-sec-card">
+              <div class="gold-sec-head"><strong>📊 A股 {{ goldCur.label }} ETF / LOF</strong><span class="q-chip">{{ (goldCur.etfs||[]).length }} 只</span></div>
+              <div class="gold-sec-body">
+                <table class="quote-table small">
+                  <thead><tr><th>代码</th><th>名称</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">单位</th></tr></thead>
+                  <tbody>
+                    <tr v-for="it in goldCur.etfs" :key="it.symbol" @click="openKline(it.symbol, it.name)">
+                      <td><code>{{ it.symbol }}</code></td>
+                      <td>{{ it.name }}</td>
+                      <td class="num" :class="chgClass(it.change_pct)">{{ gfmt(it.price) }}</td>
+                      <td class="num" :class="chgClass(it.change_pct)">{{ pct(it.change_pct) }}</td>
+                      <td class="num">{{ it.unit || '' }}</td>
+                    </tr>
+                    <tr v-if="!(goldCur.etfs||[]).length"><td colspan="5" class="empty">{{ goldCur.label }}没有对应的场内 ETF / LOF</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="gold-sec-card">
+              <div class="gold-sec-head"><strong>⛏ 关联股票（{{ goldCur.label }}产业链）</strong><span class="q-chip">{{ (goldCur.stocks||[]).length }} 只</span></div>
+              <div class="gold-sec-body">
+                <table class="quote-table small">
+                  <thead><tr><th>代码</th><th>名称</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">单位</th></tr></thead>
+                  <tbody>
+                    <tr v-for="it in goldCur.stocks" :key="it.symbol" @click="openKline(it.symbol, it.name)">
+                      <td><code>{{ it.symbol }}</code></td>
+                      <td>{{ it.name }}</td>
+                      <td class="num" :class="chgClass(it.change_pct)">{{ gfmt(it.price) }}</td>
+                      <td class="num" :class="chgClass(it.change_pct)">{{ pct(it.change_pct) }}</td>
+                      <td class="num">{{ it.unit || '' }}</td>
+                    </tr>
+                    <tr v-if="!(goldCur.stocks||[]).length"><td colspan="5" class="empty">暂无关联标的</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </template>
+        <div class="empty" v-else>暂无数据</div>
+      </div>
+    </div>
+
+    <!-- ============ 资讯页（卡片流 + 地区切换） ============ -->
+    <div v-else-if="view==='news'" class="panel-view news-view">
+      <div class="pv-head">
+        <div><h2>资讯</h2><p>财经资讯信息流 · 财联社 / 东财 / 同花顺 / 国际媒体</p></div>
+        <button class="fh-btn ghost" @click="loadNewsFeed">↻ 刷新</button>
+      </div>
+      <div class="scope-pills">
+        <button v-for="r in NEWS_REGIONS" :key="r.id" :class="['scope-pill',{on:newsRegion===r.id}]" @click="switchNewsRegion(r.id)">{{ r.label }}</button>
+        <span class="scope-spacer"></span>
+        <span class="q-chip">{{ newsFeed.length }} 条</span>
+      </div>
+      <div class="fh-banner" v-if="error && !upstreamDown">{{ error }}</div>
+      <div class="news-list">
+        <article class="news-card" v-for="(n,i) in newsFeed" :key="n.url||i">
+          <div class="news-top">
+            <span class="news-src" :class="newsSrcClass(n.author_name)">{{ n.author_name || n.source || '资讯' }}</span>
+            <span class="news-region" :class="n.region==='国际'?'intl':'cn'">{{ n.region==='国际'?'国际':'国内' }}</span>
+            <span class="news-time">{{ n.publish_date || n.ts || '' }}</span>
+          </div>
+          <div class="news-title">{{ n.title }}</div>
+          <div class="news-summary" v-if="n.summary">{{ plainText(n.summary) }}</div>
+          <div class="news-analysis" v-if="n.analysis && (n.analysis.sentiment || (n.analysis.sectors&&n.analysis.sectors.length) || n.analysis.suggestion)">
+            <span v-if="n.analysis.sentiment && n.analysis.sentiment!=='中性'" class="news-sent" :class="n.analysis.sentiment==='看多'?'bull':(n.analysis.sentiment==='看空'?'bear':'neu')">{{ n.analysis.sentiment }}</span>
+            <span v-if="n.analysis.sectors && n.analysis.sectors.length" class="news-sector">板块：{{ n.analysis.sectors.join(' / ') }}</span>
+            <span v-if="n.analysis.suggestion" class="news-sugg">{{ n.analysis.suggestion }}</span>
+          </div>
+          <a class="news-link" v-if="n.url" :href="n.url" target="_blank" rel="noopener">阅读原文 →</a>
+        </article>
+        <div class="empty" v-if="!newsFeed.length && !newsLoading">暂无资讯</div>
+      </div>
+    </div>
+
+    <!-- ============ 数据页（财经数据板 + 数据源） ============ -->
+    <div v-else-if="view==='data'" class="panel-view data-view">
+      <div class="pv-head">
+        <div><h2>数据</h2><p>指数全景 · 美联储 / 美债 · 两融 / 龙虎榜 / 研报 · 数据源状态</p></div>
+        <button class="fh-btn ghost" @click="loadDataBoard">↻ 刷新</button>
+      </div>
+      <div class="fh-banner" v-if="error && !upstreamDown">{{ error }}</div>
+
+      <template v-if="board">
+        <!-- 指数全景：三组 -->
+        <section class="db-indices">
+          <div class="db-idx-col" v-for="g in boardGroups" :key="g.id">
+            <div class="db-idx-head"><strong>{{ g.label }}</strong><span>{{ g.items.length }} 个指数</span></div>
+            <div class="db-idx-list">
+              <div class="db-idx-row" v-for="ix in g.items" :key="ix.name" @click="openIndexDetail(ix)">
+                <span class="db-idx-nm">{{ ix.name }}</span>
+                <span class="db-idx-pv">{{ fmt(ix.price) }}</span>
+                <span class="db-idx-pct" :class="chgClass(ix.change_pct)">{{ pct(ix.change_pct) }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 美联储 / 美债 -->
+        <section class="db-cards">
+          <div class="db-card" v-if="board.fed && board.fed.effr">
+            <div class="db-card-head"><strong>联邦基金有效利率</strong><span>{{ board.fed.effr.date || '' }}</span></div>
+            <div class="db-card-main">{{ board.fed.effr.latest != null ? board.fed.effr.latest + '%' : '—' }}</div>
+            <svg class="db-card-spark" viewBox="0 0 220 40" preserveAspectRatio="none" v-if="sparkPoints(board.fed.effr,220,40).length>1">
+              <polyline :points="sparkPoints(board.fed.effr,220,40)" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <div class="db-card" v-if="board.fed && board.fed.ust">
+            <div class="db-card-head"><strong>美国国债收益率</strong><span>{{ board.fed.ust.date || '' }}</span></div>
+            <div class="db-ust">
+              <div><label>2年</label><b>{{ board.fed.ust.d2 != null ? board.fed.ust.d2 + '%' : '—' }}</b></div>
+              <div><label>10年</label><b>{{ board.fed.ust.d10 != null ? board.fed.ust.d10 + '%' : '—' }}</b></div>
+              <div><label>30年</label><b>{{ board.fed.ust.d30 != null ? board.fed.ust.d30 + '%' : '—' }}</b></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 资金与机构：两融 / 龙虎榜 / 研报 -->
+        <section class="db-cards">
+          <div class="db-card">
+            <div class="db-card-head"><strong>两融余额</strong><span>{{ (board.margin||{}).date || '' }}</span></div>
+            <div class="db-card-main">{{ board.margin && board.margin.total ? fmtMoney(board.margin.total) : '—' }}</div>
+            <div class="db-card-sub" v-if="board.margin">较前日 <span :class="chgClass(board.margin.delta)">{{ (board.margin.delta>0?'+':'')+fmtMoney(board.margin.delta) }}</span> · 融资净买入 <span :class="chgClass(board.margin.rzjme)">{{ (board.margin.rzjme>0?'+':'')+fmtMoney(board.margin.rzjme) }}</span></div>
+          </div>
+          <div class="db-card">
+            <div class="db-card-head"><strong>龙虎榜净买入</strong><span>{{ (board.lhb||{}).date || '' }}</span></div>
+            <div class="db-lhb-row" v-for="it in ((board.lhb||{}).items||[])" :key="it.code">
+              <span class="db-lhb-nm">{{ it.name }}</span><span class="db-lhb-code">{{ it.code }}</span>
+              <span class="db-lhb-val" :class="chgClass(it.net)">{{ (it.net>0?'+':'')+fmtMoney(it.net) }}</span>
+            </div>
+            <div class="empty" v-if="!((board.lhb||{}).items||[]).length">暂无龙虎榜</div>
+          </div>
+          <div class="db-card">
+            <div class="db-card-head"><strong>机构研报</strong><span>近 7 天</span></div>
+            <div class="db-rep-row" v-for="(r,i) in (board.reports||[])" :key="i">
+              <span class="db-rep-stock">{{ r.stock }}</span>
+              <span class="db-rep-title" :title="r.title">{{ r.title }}</span>
+              <span class="db-rep-org">{{ r.org }}<i v-if="r.rating">{{ r.rating }}</i></span>
+            </div>
+            <div class="empty" v-if="!(board.reports||[]).length">暂无研报</div>
+          </div>
+        </section>
+      </template>
+      <div class="empty" v-else-if="!boardLoading">暂无数据</div>
+
+      <!-- 数据源状态 -->
+      <section class="db-sources" v-if="dataSources.length">
+        <div class="db-src-head"><strong>数据源状态</strong><span>{{ dataSources.length }} 个</span></div>
+        <div class="db-src-wrap">
+          <table class="db-src-table">
+            <thead><tr><th>名称</th><th>状态</th><th>优先级</th><th>鉴权</th><th>能力</th><th>说明</th></tr></thead>
+            <tbody><tr v-for="s in dataSources" :key="s.id">
+              <td>{{ s.name }}</td>
+              <td><span class="db-src-status" :class="'st-'+(s.status||'unknown')">{{ s.status }}</span></td>
+              <td>{{ s.priority }}</td>
+              <td>{{ s.auth || '—' }}</td>
+              <td class="db-src-cap">{{ (s.capabilities||[]).join(' / ') || '—' }}</td>
+              <td class="db-src-note">{{ s.note || '—' }}</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="db-source">数据来源：东方财富 / 腾讯行情 · 纽约联储（EFFR）· 美国财政部（国债）· finacal 数据源</div>
+    </div>
+
+    <!-- ============ 账户总览（对齐原 finacal「实盘收益」：QMT 卡 + 东财卡并排 + 本月日盈亏） ============ -->
+    <section v-else-if="view==='account'" class="acct-page">
+      <div class="pg-head">
+        <h2 class="pg-title">账户总览</h2>
+        <span class="pg-badge">实盘收益</span>
+        <span class="pg-meta">QMT：xtquant 账户 + 持仓浮盈 · 东财：收益库快照（读登录态，不抓屏）</span>
+        <button class="fh-btn ghost pg-refresh" @click="loadAccountView">↻ 刷新</button>
+      </div>
+
+      <div class="acct-grid">
+        <!-- QMT 实盘 -->
+        <div class="acct-card2">
+          <div class="acct-card2-head">
+            <span class="acct-card2-title">QMT 实盘</span>
+            <em class="acct-badge" :class="qmtView.ok ? 'ok' : 'warn'">
+              {{ qmtView.ok ? '已连接' : (qmtView.lk ? '未连接 · 上次已知' : stateTxt(qmtView.state)) }}
+            </em>
+            <span class="acct-more" @click="goView('qmtquote')">QMT 行情 ›</span>
+          </div>
+          <div class="acct-metrics" v-if="qmtView.lk">
+            <div class="acct-metric">
+              <div class="k">总资产（元）</div>
+              <div class="v big">{{ money2(qmtView.total) }}</div>
+              <div class="s">{{ qmtView.ok ? '实时' : '非实时 · ' + qmtView.asofText }}</div>
+            </div>
+            <div class="acct-metric">
+              <div class="k">可用资金</div>
+              <div class="v">{{ money2(qmtView.cash) }}</div>
+              <div class="s">{{ qmtView.ok ? '可买额度' : '上次已知' }}</div>
+            </div>
+            <div class="acct-metric">
+              <div class="k">持仓市值</div>
+              <div class="v">{{ money2(qmtView.mv) }}</div>
+              <div class="s">{{ qmtView.count === 0 ? '空仓' : (qmtView.count == null ? '—' : qmtView.count + ' 只') }}</div>
+            </div>
+            <div class="acct-metric">
+              <div class="k">持仓浮盈</div>
+              <div class="v" :class="chgClass(qmtView.floatPnl)">{{ signedMoney(qmtView.floatPnl) }}</div>
+              <div class="s">成本基准</div>
+            </div>
+          </div>
+          <div class="acct-empty" v-else>
+            <b>拉不到 QMT 实盘数据</b>：{{ qmtView.msg || '未知原因' }}<br>
+            前提是「QMT 客户端已登录交易账号 + 网关在线」，客户端没登录时不编数字。
+          </div>
+          <div class="acct-foot" v-if="qmtView.lk">
+            账号 {{ qmtView.accountId || '—' }} · 来源 {{ qmtView.source || '—' }} · 更新于 {{ qmtView.asofText || '—' }}<br>
+            <b v-if="!qmtView.ok">上面是上次核对的资产，不是实时值；</b>当日/累计收益 = 每日资产快照差分（xtquant 不返回收益字段，故不臆造）
+            <template v-if="qmtView.note"><br>{{ qmtView.note }}</template>
+          </div>
+        </div>
+
+        <!-- 东财实盘 -->
+        <div class="acct-card2">
+          <div class="acct-card2-head">
+            <span class="acct-card2-title">东财实盘</span>
+            <em class="acct-badge" :class="(acct && acct.em && acct.em.ok) ? 'ok' : 'warn'">
+              {{ stateTxt(acct && acct.em && acct.em.state) }}
+            </em>
+            <span class="acct-more" @click="goView('emprofit')">收益日历 ›</span>
+            <span class="acct-auth" :title="'快照日期 ' + ((acct && acct.em && acct.em.snap_date) || '—')">
+              {{ (acct && acct.em && acct.em.stale) ? '快照滞后' : '登录态有效' }}
+            </span>
+          </div>
+          <div class="acct-metrics" v-if="acct && acct.em">
+            <div class="acct-metric">
+              <div class="k">总资产（元）</div>
+              <div class="v big">{{ acctStat ? money2(acctStat.asset.asset) : '—' }}</div>
+              <div class="s">{{ acctStat ? '含理财 ' + money2(acctStat.asset.otc_asset) : '收益库暂无资产快照' }}</div>
+            </div>
+            <div class="acct-metric">
+              <div class="k">今日盈亏</div>
+              <div class="v big" :class="chgClass(acct.em.today_profit)">{{ signedMoney(acct.em.today_profit) }}</div>
+              <div class="s">{{ acct.em.snap_date || '—' }} 收盘快照</div>
+            </div>
+            <div class="acct-metric">
+              <div class="k">本月盈亏</div>
+              <div class="v" :class="chgClass(acct.em.month_profit)">{{ signedMoney(acct.em.month_profit) }}</div>
+              <div class="s">{{ monthTxt(acct.em.month) }}</div>
+            </div>
+            <div class="acct-metric">
+              <div class="k">累计盈亏</div>
+              <div class="v" :class="chgClass(acct.em.total_profit)">{{ signedMoney(acct.em.total_profit) }}</div>
+              <div class="s">收益率 <span :class="chgClass(acct.em.total_rate)">{{ pct(acct.em.total_rate) }}</span></div>
+            </div>
+          </div>
+          <div class="acct-heat" v-if="emHeat.length">
+            <span class="acct-heat-label">本月日盈亏</span>
+            <span class="acct-heat-cells">
+              <i v-for="h in emHeat" :key="h.date" class="acct-heat-cell" :class="h.cls"
+                 :title="h.date + ' ' + (h.profit > 0 ? '+' : '') + h.profit.toFixed(2)"></i>
+            </span>
+          </div>
+          <div class="acct-foot" v-if="acct && acct.em">
+            {{ acct.em.trading_days || 0 }} 个交易日 · 盈 {{ acct.em.win_days || 0 }} / 亏 {{ acct.em.loss_days || 0 }}
+            · 起始 {{ acct.em.start_date || '—' }} · 来源 {{ acct.em.source || '—' }}<br>
+            快照 {{ acct.em.snap_date || '—' }}
+            <template v-if="acct.em.stale"> · 快照不是当日，东财客户端登录态可能已失效</template>
+            <template v-if="acct.em.msg && !(acct.em.days || []).length"> · {{ acct.em.msg }}</template>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本月每日盈亏柱状图（与东财卡的热力条同一份 days） -->
+      <div class="acct-card">
+        <div class="acct-card-head">
+          <strong>本月每日盈亏</strong>
+          <small v-if="acct && acct.em">{{ monthTxt(acct.em.month) }} · {{ (acct.em.days || []).length }} 天</small>
+        </div>
+        <div class="acct-chart" id="acct-chart"></div>
+        <div class="acct-hint" v-if="acct && acct.em && acct.em.msg && !(acct.em.days || []).length">{{ acct.em.msg }}</div>
+      </div>
+
+      <!-- 仿真网关状态（原版这一页有三块，第三块是网关；这里保留为细条，不占主视觉） -->
+      <div class="acct-gw">
+        <span class="mk-dot mk-hk"></span>
+        <b>东财掘金仿真网关</b>
+        <em :class="(bridgeSt.emt && bridgeSt.emt.connected) ? 'ok' : 'warn'">
+          {{ (bridgeSt.emt && bridgeSt.emt.connected) ? '已连接 · 仿真盘可交易' : '未连接' }}
+        </em>
+        <span class="acct-gw-tip" v-if="!(bridgeSt.emt && bridgeSt.emt.connected)">
+          {{ (bridgeSt.emt && (bridgeSt.emt.hint || bridgeSt.emt.last_error)) || '网关未启动' }}
+        </span>
+      </div>
+
+      <div class="pg-foot">数据来源：finacal /api/account/realtime + /api/em/profit/api/stats + /api/emt/status · 涨红跌绿 · 不构成投资建议</div>
+    </section>
+
+    <!-- ============ 东财自选（/api/em/watchlist，26 个分组） ============ -->
+    <section v-else-if="view==='emwatch'" class="emw-page">
+      <div class="pg-head">
+        <h2 class="pg-title">东财自选</h2>
+        <span class="pg-badge">东财客户端本地库 · 只读</span>
+        <span class="pg-meta" v-if="emwCur">{{ emwCur.name }} · {{ emwRows.length }} / {{ (emwCur.stocks||[]).length }} 只</span>
+        <button class="fh-btn ghost pg-refresh" @click="loadEmWatch">↻ 刷新</button>
+      </div>
+      <div class="emw-head">
+        <div class="emw-pills">
+          <button v-for="g in emwGroups" :key="g.key"
+                  :class="['scope-pill', { on: emwKey === g.key }]"
+                  @click="emwKey = g.key">{{ g.name }} <i>{{ g.count ?? (g.stocks||[]).length }}</i></button>
+        </div>
+      </div>
+      <div class="fh-toolbar">
+        <input class="fh-search" v-model.trim="emwKw" placeholder="搜索代码 / 名称…">
+        <span class="q-chip">共 {{ emwRows.length }} 只</span>
+        <span class="q-chip" v-if="emwCur">分组 {{ emwCur.name }}</span>
+        <span class="scope-spacer"></span>
+        <button class="fh-btn ghost" @click="loadEmWatch">↻ 刷新</button>
+      </div>
+      <div class="table-wrap">
+        <table class="pv-table emw-table">
+          <thead><tr>
+            <th>代码</th><th>名称</th><th>类型</th>
+            <th class="num">现价</th><th class="num">涨跌幅</th><th class="num">加自选价</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="r in emwRows" :key="r.secid || r.code">
+              <td><code class="q-code">{{ r.code }}</code></td>
+              <td><span class="emw-name" @click="openKline(r.code, r.name)">{{ r.name || '—' }}</span></td>
+              <td><span class="hint-badge">{{ r.type || '—' }}</span></td>
+              <td class="num">{{ r.price != null ? p2(r.price) : '—' }}</td>
+              <td class="num" :class="chgClass(r.pct)">{{ pct(r.pct) }}</td>
+              <td class="num q-dim">{{ r.added_price != null ? p2(r.added_price) : '—' }}</td>
+            </tr>
+            <tr v-if="!emwRows.length && !emwLoading"><td colspan="6" class="empty">该分组暂无自选股</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pv-source">数据来源：东财客户端本地 self_stock.db（26 组）+ 公开行情补价 · 点名称看 K 线</div>
+    </section>
+
+    <!-- ============ 东财持仓（/api/em/positions，客户端读屏 + 实时价覆盖） ============ -->
+    <section v-else-if="view==='empos'" class="empo-page">
+      <div class="pg-head">
+        <h2 class="pg-title">东财持仓</h2>
+        <span class="pg-badge">客户端读屏 + 实时价覆盖</span>
+        <span class="pg-meta" v-if="emPos">抓取 {{ tsLabel(emPos.grabbed_at) }}<template v-if="ageDays(emPos.grabbed_at) >= 1"> · 成本为 {{ ageDays(emPos.grabbed_at) }} 天前读数</template></span>
+        <button class="fh-btn ghost pg-refresh" @click="loadEmPositionsView">↻ 刷新</button>
+      </div>
+      <div class="pv-kpis">
+        <div class="pv-kpi"><label>持仓只数</label><b>{{ emPosSum.n }}</b>
+          <small>{{ (emPos && emPos.note) || '客户端读屏' }}</small></div>
+        <div class="pv-kpi"><label>持仓盈亏合计（元）</label>
+          <b :class="chgClass(emPosSum.pnl)">{{ signedMoney(emPosSum.pnl) }}</b>
+          <small>{{ emPosSum.liveN ? `按实时价重算 ${emPosSum.liveN}/${emPosSum.n} 只` : '各持仓盈亏相加' }}</small></div>
+        <div class="pv-kpi"><label>盈亏比例合计</label>
+          <b :class="chgClass(emPosSum.pct)">{{ pct(emPosSum.pct) }}</b>
+          <small>各持仓比例相加（非精确加权）</small></div>
+        <div class="pv-kpi"><label>抓取时间</label>
+          <b style="font-size:15px">{{ emPos ? tsLabel(emPos.grabbed_at) : '—' }}</b>
+          <small v-if="emPos">现价更新 {{ tsLabel(emPos.live_at) }}
+            <span class="em-pos-warn" v-if="ageDays(emPos.grabbed_at) >= 1">· 成本是 {{ ageDays(emPos.grabbed_at) }} 天前读数</span>
+          </small></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="pv-table empo-table">
+          <thead><tr>
+            <th>代码</th><th>名称</th><th class="num">持仓</th><th class="num">可用</th>
+            <th class="num">成本价</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">持仓盈亏</th>
+          </tr></thead>
+          <tbody>
+            <template v-for="r in (emPos && emPos.positions) || []" :key="r.code">
+              <tr class="empo-row" :class="{ open: emPosOpen === r.code }" @click="toggleEmPos(r.code)">
+                <td><code class="q-code">{{ r.code }}</code></td>
+                <td><span class="emw-name" @click.stop="openKline(r.code, r.name)">{{ r.name || '—' }}</span></td>
+                <td class="num">{{ numN(r.qty, 0) }}</td>
+                <td class="num">{{ numN(r.avail, 0) }}</td>
+                <td class="num">{{ numN(r.cost, 3) }}</td>
+                <td class="num" :class="{ 'is-stale': !r.live }" :title="r.live ? '实时行情' : '行情未取到，这是抓取时的价格'">{{ numN(r.price, 3) }}</td>
+                <td class="num" :class="chgClass(r.pct)">{{ pct(r.pct) }}</td>
+                <td class="num" :class="chgClass(r.pnl)">{{ signedMoney(r.pnl) }}</td>
+              </tr>
+              <tr class="empo-exp-row" v-if="emPosOpen === r.code">
+                <td colspan="8">
+                  <div class="empo-exp">
+                    <div class="empo-kv"><div class="k">成本市值</div><div class="v">{{ money2(posDetail(r).costMv) }}</div></div>
+                    <div class="empo-kv"><div class="k">最新市值</div><div class="v">{{ money2(posDetail(r).nowMv) }}</div></div>
+                    <div class="empo-kv"><div class="k">浮动盈亏（推算）</div>
+                      <div class="v" :class="chgClass(posDetail(r).floatPnl)">{{ signedMoney(posDetail(r).floatPnl) }}</div></div>
+                    <div class="empo-kv"><div class="k">每股价差</div>
+                      <div class="v" :class="chgClass(posDetail(r).unitDiff)">{{ posDetail(r).unitDiff == null ? '—' : (posDetail(r).unitDiff > 0 ? '+' : '') + numN(posDetail(r).unitDiff, 3) }}</div></div>
+                    <div class="empo-kv"><div class="k">现价占比</div><div class="v">{{ posDetail(r).nowShare == null ? '—' : posDetail(r).nowShare.toFixed(2) + '%' }}</div></div>
+                    <div class="empo-kv"><div class="k">成本占比</div><div class="v">{{ posDetail(r).costShare == null ? '—' : posDetail(r).costShare.toFixed(2) + '%' }}</div></div>
+                    <div class="empo-kv"><div class="k">冻结数量</div><div class="v">{{ posDetail(r).frozen == null ? '—' : numN(posDetail(r).frozen, 0) }}</div></div>
+                    <div class="empo-kv"><div class="k">客户端显示盈亏</div><div class="v">{{ r.ocr_pnl == null ? '—' : signedMoney(r.ocr_pnl) }}</div></div>
+                  </div>
+                  <div class="empo-note" v-if="!r.live">最新价不是实时行情（后端未取到），这里是抓取时的价格，盈亏按该价推算。</div>
+                  <div class="empo-note" v-if="r.ocr_price != null && r.live && Number(r.ocr_price) !== Number(r.price)">
+                    现价 {{ numN(r.price, 3) }} 为实时行情，客户端那一刻显示 {{ numN(r.ocr_price, 3) }}；成本价不随行情变。
+                  </div>
+                </td>
+              </tr>
+            </template>
+            <tr v-if="emPosErr"><td colspan="8" class="empty">{{ emPosErr }}</td></tr>
+            <tr v-else-if="!(emPos && (emPos.positions||[]).length) && !emPosLoading"><td colspan="8" class="empty">暂无持仓数据</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pv-source">数据来源：东财客户端读屏 OCR（持仓/成本）+ 实时行情覆盖现价 · 点名称看 K 线 · 点行展开推算明细</div>
+    </section>
+
+    <!-- ============ 东财收益（stats + series，复刻原收益 tab） ============ -->
+    <section v-else-if="view==='emprofit'" class="emp-page">
+      <div class="pg-head">
+        <h2 class="pg-title">东财收益</h2>
+        <span class="pg-badge">收益库快照 · 日/周/月/年</span>
+        <span class="pg-meta" v-if="empStats">统计截至 {{ empStats.date }}<template v-if="empStats.stale"> · 快照可能滞后</template></span>
+        <button class="fh-btn ghost pg-refresh" @click="loadEmProfit">↻ 刷新</button>
+      </div>
+      <div class="emp-head">
+        <div class="emp-seg">
+          <button :class="{on: empMode==='profit'}" @click="switchEmpMode('profit')">盈亏</button>
+          <button :class="{on: empMode==='profitrate'}" @click="switchEmpMode('profitrate')">收益率</button>
+          <button :class="{on: empMode==='asset'}" @click="switchEmpMode('asset')">资产</button>
+        </div>
+        <div class="emp-seg">
+          <button :class="{on: empGran==='D'}" @click="switchEmpGran('D')">日</button>
+          <button :class="{on: empGran==='W'}" @click="switchEmpGran('W')">周</button>
+          <button :class="{on: empGran==='M'}" @click="switchEmpGran('M')">月</button>
+          <button :class="{on: empGran==='Y'}" @click="switchEmpGran('Y')">年</button>
+        </div>
+        <div class="emp-seg" v-if="empMode!=='asset'">
+          <button :class="{on: empView==='curve'}" @click="switchEmpView('curve')">曲线</button>
+          <button :class="{on: empView==='bar'}" @click="switchEmpView('bar')">柱状</button>
+        </div>
+        <span class="q-chip" v-if="empNote">{{ empNote }}</span>
+        <span class="scope-spacer"></span>
+        <button class="fh-btn ghost" @click="loadEmProfit">↻ 刷新</button>
+      </div>
+
+      <div class="emp-kpis" v-if="empStats">
+        <div class="emp-kpi"><label>总资产</label><b>{{ money2(empStats.asset.asset) }}</b>
+          <small>理财 {{ money2(empStats.asset.otc_asset) }} · 净转入 {{ money2(empStats.asset.net_transfer) }}</small></div>
+        <div class="emp-kpi"><label>累计盈亏</label>
+          <b :class="chgClass(empStats.asset.profit)">{{ signedMoney(empStats.asset.profit) }}</b>
+          <small>转入 {{ money2(empStats.asset.shift_in) }} · 转出 {{ money2(empStats.asset.shift_out) }}</small></div>
+        <div class="emp-kpi"><label>持仓盈亏</label>
+          <b :class="chgClass(empStats.position.profit)">{{ signedMoney(empStats.position.profit) }}</b>
+          <small>{{ numN(empStats.position.trades_num, 0) }} 次交易 · {{ numN(empStats.position.trades_security_num, 0) }} 只标的</small></div>
+        <div class="emp-kpi"><label>胜率</label><b>{{ fracPct(empStats.position.win_rate, 1) }}</b>
+          <small>均盈 {{ signedMoney(empStats.position.avg_gain) }} · 均亏 {{ signedMoney(empStats.position.avg_loss) }}</small></div>
+        <div class="emp-kpi"><label>平均持有</label><b>{{ numN(empStats.position.avg_hold_days, 1) }} 天</b>
+          <small>最好 {{ signedMoney(empStats.position.max_profit) }} · 最差 {{ signedMoney(empStats.position.min_profit) }}</small></div>
+        <div class="emp-kpi"><label>击败用户</label><b>{{ fracPct(empStats.rank.defeat_rate, 1) }}</b>
+          <small>收益率排名 {{ fracPct(empStats.rank.gain_rate, 1) }}</small></div>
+      </div>
+
+      <div class="emp-card">
+        <div class="emp-card-head">
+          <strong>
+            {{ empMode==='asset' ? '资产曲线' : (empMode==='profitrate' ? '收益率走势' : '盈亏走势') }}
+            <span class="q-dim">·</span>
+            {{ empGran==='D'?'日':empGran==='W'?'周':empGran==='M'?'月':'年' }}
+          </strong>
+          <small v-if="empStats">统计截至 {{ empStats.date }}<span v-if="empStats.stale"> · 快照可能滞后</span></small>
+        </div>
+        <div class="emp-chart" id="emp-chart"></div>
+      </div>
+      <div class="pv-source">数据来源：finacal /api/em/profit/api/{stats,series} · 东财登录态失效时只有本地日快照（首次 2026-10-26）· 涨红跌绿</div>
+    </section>
+
+    <!-- ============ 星财富持仓（/api/fx/holdings：官方 OpenAPI 13 列原样） ============ -->
+    <section v-else-if="view==='fxpos'" class="fxp-page">
+      <div class="pg-head">
+        <h2 class="pg-title">星财富持仓</h2>
+        <span class="pg-badge">官方 OpenAPI · 只读</span>
+        <span class="pg-meta" v-if="fxPos">
+          <template v-if="fxPos.subAccountId">账户 {{ fxPos.subAccountId }} · </template>
+          <template v-if="fxPos._cache_age !== undefined">{{ fxPos._cache_age > 0.5 ? '缓存 ' + Math.round(fxPos._cache_age) + 's' : '实时' }}</template>
+          <template v-if="fxPos._stale"> · 数据陈旧</template>
+        </span>
+        <button class="fh-btn ghost pg-refresh" @click="loadFxPos(true)">↻ 刷新</button>
+      </div>
+
+      <div class="pg-kpis">
+        <div class="pg-kpi">
+          <label>总市值{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</label>
+          <b>{{ fxNum((fxPos && fxPos.sum || {}).mktValue) }}</b>
+          <small>{{ fxPosMulti ? '多币种原币相加，未折汇率' : ((fxPos && fxPos.sum && fxPos.sum.currencies || []).join(' / ') || '券商返回口径') }}</small>
+        </div>
+        <div class="pg-kpi">
+          <label>当日盈亏</label>
+          <b :class="chgClass((fxPos && fxPos.sum || {}).dayPnl)">{{ fxSgn((fxPos && fxPos.sum || {}).dayPnl) }}</b>
+          <small>{{ fxSgn((fxPos && fxPos.sum || {}).dayPct) }}{{ (fxPos && fxPos.sum && fxPos.sum.dayPct != null) ? '%' : '' }} · 按昨收价</small>
+        </div>
+        <div class="pg-kpi">
+          <label>浮动盈亏</label>
+          <b :class="chgClass((fxPos && fxPos.sum || {}).pnl)">{{ fxSgn((fxPos && fxPos.sum || {}).pnl) }}</b>
+          <small>成本口径，不含费用</small>
+        </div>
+        <div class="pg-kpi">
+          <label>持仓标的</label>
+          <b>{{ ((fxPos && fxPos.holdings) || []).length }}</b>
+          <small>共 {{ (fxPos && (fxPos.total ?? (fxPos.holdings || []).length)) || 0 }} 条</small>
+        </div>
+        <div class="pg-kpi">
+          <label>数据来源</label>
+          <b class="pg-kpi-txt">官方 OpenAPI</b>
+          <small>不抓屏 · 不涉下单</small>
+        </div>
+      </div>
+
+      <div class="table-wrap fx-wrap">
+        <table class="pv-table fx-table">
+          <thead><tr>
+            <th>代码</th><th>名称</th><th>市场</th>
+            <th class="num">持仓</th><th class="num">可卖</th>
+            <th class="num">成本价{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</th>
+            <th class="num">昨收{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</th>
+            <th class="num">现价{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</th>
+            <th class="num">市值{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</th>
+            <th class="num">当日盈亏{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</th>
+            <th class="num">当日%</th>
+            <th class="num">浮动盈亏{{ fxCurBadge((fxPos && fxPos.holdings) || []) }}</th>
+            <th class="num">盈亏%</th>
+          </tr></thead>
+          <tbody>
+            <template v-for="r in ((fxPos && fxPos.holdings) || [])" :key="r.code">
+              <tr class="fxp-row" :class="{ open: fxPosOpen === r.code }" @click="toggleFxPos(r.code)">
+                <td><code class="q-code">{{ r.code }}</code></td>
+                <td class="fxp-name-cell">
+                  <span v-if="fxKlineSym(r)" class="fxp-name" :title="'点击查看 ' + (r.name || r.code) + ' 的 K 线'"
+                        @click.stop="openKline(fxKlineSym(r), r.name)">{{ r.name || r.code }}</span>
+                  <span v-else :title="fxNoKlineWhy(r)">{{ r.name || '—' }}</span>
+                </td>
+                <td class="fxp-mkt">{{ FX_MKT_TXT[String(r.mkt || '').toLowerCase()] || '—' }}<template v-if="fxPosMulti && r.currency"> · {{ r.currency }}</template></td>
+                <td class="num">{{ fxNum(r.qty, 0) }}</td>
+                <td class="num">{{ fxNum(r.avail === null || r.avail === undefined ? null : r.avail, 2) }}</td>
+                <td class="num" :title="'摊薄成本 ' + fxNum(r.dilutedCost, fxDp(r.dilutedCost))">{{ fxNum(r.avgCost, fxDp(r.avgCost)) }}</td>
+                <td class="num">{{ fxNum(r.closePrice, fxDp(r.closePrice)) }}</td>
+                <td class="num" :class="chgClass(r.dayPct)">{{ fxNum(r.price, fxDp(r.price)) }}</td>
+                <td class="num">{{ fxNum(r.mktValue) }}</td>
+                <td class="num" :class="chgClass(r.dayPnl)">{{ fxSgn(r.dayPnl) }}</td>
+                <td class="num" :class="chgClass(r.dayPct)">{{ r.dayPct == null ? '—' : fxSgn(r.dayPct) + '%' }}</td>
+                <td class="num" :class="chgClass(r.pnl)">{{ fxSgn(r.pnl) }}</td>
+                <td class="num" :class="chgClass(r.pnlPct)">{{ r.pnlPct == null ? '—' : fxSgn(r.pnlPct) + '%' }}</td>
+              </tr>
+              <tr class="fxp-exp-row" v-if="fxPosOpen === r.code">
+                <td colspan="13">
+                  <div class="fxp-exp">
+                    <div class="fxp-exp-kv"><div class="k">成本市值</div>
+                      <div class="v">{{ fxNum(fxPosDetail(r, fxPosSum, fxPosMulti).costMv) }}</div>
+                      <div class="k">成本价 {{ fxNum(r.avgCost, fxDp(r.avgCost)) }} × {{ fxNum(r.qty, 0) }}</div></div>
+                    <div class="fxp-exp-kv"><div class="k">最新市值</div>
+                      <div class="v">{{ fxNum(fxPosDetail(r, fxPosSum, fxPosMulti).nowMv) }}</div>
+                      <div class="k">现价 {{ fxNum(r.price, fxDp(r.price)) }} × {{ fxNum(r.qty, 0) }}
+                        = {{ fxNum(fxPosDetail(r, fxPosSum, fxPosMulti).nowMvCalc) }}</div></div>
+                    <div class="fxp-exp-kv"><div class="k">每股价差</div>
+                      <div class="v" :class="chgClass(fxPosDetail(r, fxPosSum, fxPosMulti).unitDiff)">
+                        {{ fxSgn(fxPosDetail(r, fxPosSum, fxPosMulti).unitDiff, fxDp(r.price)) }}</div>
+                      <div class="k">现价 − 成本价</div></div>
+                    <div class="fxp-exp-kv"><div class="k">浮动盈亏（按市值）</div>
+                      <div class="v" :class="chgClass(fxPosDetail(r, fxPosSum, fxPosMulti).floatCal)">
+                        {{ fxSgn(fxPosDetail(r, fxPosSum, fxPosMulti).floatCal) }}</div>
+                      <div class="k">券商给的是 {{ fxSgn(r.pnl) }}</div></div>
+                    <div class="fxp-exp-kv"><div class="k">当日盈亏（推算）</div>
+                      <div class="v" :class="chgClass(fxPosDetail(r, fxPosSum, fxPosMulti).dayCal)">
+                        {{ fxSgn(fxPosDetail(r, fxPosSum, fxPosMulti).dayCal) }}</div>
+                      <div class="k">(现价 − 昨收 {{ fxNum(r.closePrice, fxDp(r.closePrice)) }}) × 持仓</div></div>
+                    <div class="fxp-exp-kv"><div class="k">摊薄成本</div>
+                      <div class="v">{{ fxNum(r.dilutedCost, fxDp(r.dilutedCost)) }}</div>
+                      <div class="k">{{ r.dilutedCost == null ? '券商未给' : '含费用的摊薄口径' }}</div></div>
+                    <div class="fxp-exp-kv"><div class="k">占持仓市值</div>
+                      <div class="v">{{ fxPosDetail(r, fxPosSum, fxPosMulti).share == null ? '—'
+                        : fxPosDetail(r, fxPosSum, fxPosMulti).share.toFixed(1) + '%' }}</div>
+                      <div class="k">{{ fxPosMulti ? '多币种不折算，占比不可比' : '本行 ÷ 全部市值' }}</div></div>
+                    <div class="fxp-exp-kv"><div class="k">可卖 / 持仓</div>
+                      <div class="v">{{ fxNum(r.avail, 2) }} / {{ fxNum(r.qty, 0) }}</div>
+                      <div class="k">{{ fxPosDetail(r, fxPosSum, fxPosMulti).availPct == null ? '券商未给可卖数量'
+                        : '可卖占 ' + fxPosDetail(r, fxPosSum, fxPosMulti).availPct.toFixed(1) + '%' }}</div></div>
+                  </div>
+                  <div class="fxp-exp-note" v-for="(nt, i) in fxPosNotes(r)" :key="i">{{ nt }}</div>
+                </td>
+              </tr>
+            </template>
+            <tr v-if="!(fxPos && (fxPos.holdings || []).length) && !fxPosLoading">
+              <td colspan="13" class="empty">{{ fxPos ? '当前账户无持仓（空仓）' : '读取中…' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pg-foot">
+        数据来源：星财富官方 OpenAPI /api/fx/holdings（只读，不抓屏）
+        <template v-if="fxPos && fxPos._ts"> · 数据时间 {{ String(fxPos._ts).replace('T', ' ') }}</template>
+        · 点名称看 K 线，点行的其它位置展开推算明细 · 当日盈亏 =（现价 − 昨收）× 持仓，未扣佣金与平台费
+      </div>
+    </section>
+
+    <!-- ============ 星财富自选（/api/fx/quotes：官方行情，可增删） ============ -->
+    <section v-else-if="view==='fxwatch'" class="fxw-page">
+      <div class="pg-head">
+        <h2 class="pg-title">星财富自选</h2>
+        <span class="pg-badge">官方 OpenAPI 行情</span>
+        <span class="pg-meta" v-if="fxWatch">
+          {{ ((fxWatch && fxWatch.quotes) || []).length }} 只
+          <template v-if="fxWatch._cache_age !== undefined"> · {{ fxWatch._cache_age > 0.5 ? '缓存 ' + Math.round(fxWatch._cache_age) + 's' : '实时' }}</template>
+        </span>
+        <button class="fh-btn ghost pg-refresh" @click="loadFxWatch(true)">↻ 刷新</button>
+      </div>
+
+      <div class="fh-toolbar">
+        <input class="fh-search" v-model.trim="fxWatchInput" placeholder="加自选：hk00700 / usAAPL"
+               @keydown.enter.prevent="addFxWatch">
+        <button class="fh-btn" @click="addFxWatch">添加</button>
+        <span class="fxw-hint">{{ fxWatchHint || '代码格式＝市场代码 + 标的，如 hk00700、usAAPL；5 秒内不重复刷新（保护券商限流）' }}</span>
+      </div>
+
+      <div class="table-wrap fx-wrap">
+        <table class="pv-table fx-table">
+          <thead><tr>
+            <th>代码</th><th>名称</th><th>市场</th>
+            <th class="num">现价</th><th class="num">涨跌幅</th><th class="num">涨跌额</th>
+            <th class="num">今开</th><th class="num">最高</th><th class="num">最低</th>
+            <th class="num">成交额</th><th class="fxw-op">操作</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="q in ((fxWatch && fxWatch.quotes) || [])" :key="q.code">
+              <td><code class="q-code">{{ q.code }}</code></td>
+              <td class="fxp-name-cell">
+                <span class="fxp-name" :title="'点击查看 ' + (q.name || q.code) + ' 的 K 线'"
+                      @click="openKline(q.symbol || q.code, q.name)">{{ q.name || '—' }}</span>
+              </td>
+              <td class="fxp-mkt">{{ FX_MKT_TXT[String(q.mkt || '').toLowerCase()] || (String(q.mkt || '').toUpperCase() || '—') }}<template v-if="q.delay"> · 延迟</template></td>
+              <td class="num" :class="chgClass(q.chgPct)" style="font-weight:600">{{ fxNum(q.price, fxDp(q.price)) }}</td>
+              <td class="num" :class="chgClass(q.chgPct)">{{ q.chgPct == null ? '—' : fxSgn(q.chgPct) + '%' }}</td>
+              <td class="num" :class="chgClass(q.chgVal)">{{ fxSgn(q.chgVal, fxDp(q.price)) }}</td>
+              <td class="num">{{ fxNum(q.open, fxDp(q.open)) }}</td>
+              <td class="num up">{{ fxNum(q.high, fxDp(q.high)) }}</td>
+              <td class="num down">{{ fxNum(q.low, fxDp(q.low)) }}</td>
+              <td class="num">{{ fxBig(q.turnover) }}</td>
+              <td class="fxw-op"><button class="fxw-del" @click.stop="delFxWatch(q.code)" title="从自选移除">删除</button></td>
+            </tr>
+            <tr v-if="!(fxWatch && (fxWatch.quotes || []).length) && !fxWatchLoading">
+              <td colspan="11" class="empty">{{ fxWatch ? '自选为空，上面输入 hk00700 / usAAPL 添加' : '读取中…' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pg-foot">
+        数据来源：星财富官方 OpenAPI /api/fx/quotes · 增删只改本地自选配置，不涉交易
+        · 后端限流 90 次/分，页面只在进入与手动刷新时拉取
+      </div>
+    </section>
+
+    <!-- ============ 星财富仿真（/api/fx/sim：券商侧模拟子账户，与真实资金隔离） ============ -->
+    <section v-else-if="view==='fxsim'" class="fxs-page">
+      <div class="pg-head">
+        <h2 class="pg-title">星财富仿真</h2>
+        <span class="pg-badge">模拟子账户 · 与真实资金物理隔离</span>
+        <span class="pg-meta" v-if="fxSim">模拟 {{ ((fxSim && fxSim.sim) || []).length }} 个 · 真实 {{ ((fxSim && fxSim.real) || []).length }} 个</span>
+        <button class="fh-btn ghost pg-refresh" @click="loadFxSim(true)">↻ 刷新</button>
+      </div>
+
+      <div class="fx-warn">
+        <b>本页只观测，不下单。</b>后端用白名单把下单/撤单/申购这类写接口全部拦死，真实账户不可能被这一页动到；
+        唯一能做的写操作是「新建模拟子账户」（券商侧模拟盘，不碰真实资金）。
+      </div>
+
+      <div class="fh-toolbar">
+        <button class="fh-btn" @click="createFxSim">＋ 新建模拟子账户</button>
+        <span class="fxw-hint">模拟盘由券商侧独立记账；开户后会显示模拟资金与模拟持仓</span>
+      </div>
+
+      <div class="fxs-card" v-for="sub in ((fxSim && fxSim.sim) || [])" :key="sub.subAccountId">
+        <div class="fxs-card-head">
+          <b>{{ sub.subAccountId }}</b>
+          <span class="fxs-tag">模拟</span>
+          <span class="fxs-side">{{ sub.name || '—' }}<template v-if="sub.openDate"> · 开户 {{ String(sub.openDate).slice(0, 10) }}</template></span>
+        </div>
+        <div class="pg-kpis">
+          <div class="pg-kpi">
+            <label>账面资金</label>
+            <b>{{ fxNum((fxSimPart(sub, 'assets') || {}).ledger) }}</b>
+            <small>{{ (fxSimPart(sub, 'assets') || {}).ok ? '折合 ' + ((fxSimPart(sub, 'assets') || {}).currency || 'HKD') : '资金汇总读取失败' }}</small>
+          </div>
+          <div class="pg-kpi">
+            <label>持仓市值</label>
+            <b>{{ fxNum(((fxSimPart(sub, 'holdings') || {}).sum || {}).mktValue) }}</b>
+            <small>{{ (((fxSimPart(sub, 'holdings') || {}).holdings) || []).length }} 只</small>
+          </div>
+          <div class="pg-kpi">
+            <label>当日盈亏</label>
+            <b :class="chgClass(((fxSimPart(sub, 'holdings') || {}).sum || {}).dayPnl)">
+              {{ fxSgn(((fxSimPart(sub, 'holdings') || {}).sum || {}).dayPnl) }}</b>
+            <small>{{ (((fxSimPart(sub, 'holdings') || {}).holdings) || []).length ? fxSgn(((fxSimPart(sub, 'holdings') || {}).sum || {}).dayPct) + '%' : '空仓' }}</small>
+          </div>
+          <div class="pg-kpi">
+            <label>浮动盈亏</label>
+            <b :class="chgClass(((fxSimPart(sub, 'holdings') || {}).sum || {}).pnl)">
+              {{ fxSgn(((fxSimPart(sub, 'holdings') || {}).sum || {}).pnl) }}</b>
+            <small>成本口径</small>
+          </div>
+        </div>
+        <div class="fxs-chips" v-if="((fxSimPart(sub, 'assets') || {}).breakdown || []).length">
+          <span class="fxs-chip" v-for="b in (fxSimPart(sub, 'assets') || {}).breakdown" :key="b.currency">
+            {{ b.currency }} {{ fxNum(b.ledger) }}</span>
+        </div>
+        <div class="fx-wrap" v-if="(((fxSimPart(sub, 'holdings') || {}).holdings) || []).length">
+          <table class="pv-table fx-table">
+            <thead><tr>
+              <th>代码</th><th>名称</th><th>市场</th>
+              <th class="num">持仓</th><th class="num">成本价</th><th class="num">现价</th>
+              <th class="num">市值</th><th class="num">当日盈亏</th><th class="num">浮动盈亏</th><th class="num">盈亏%</th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="r in ((fxSimPart(sub, 'holdings') || {}).holdings || [])" :key="r.code">
+                <td><code class="q-code">{{ r.code }}</code></td>
+                <td>{{ r.name || '—' }}</td>
+                <td class="fxp-mkt">{{ FX_MKT_TXT[String(r.mkt || '').toLowerCase()] || '—' }}</td>
+                <td class="num">{{ fxNum(r.qty, 0) }}</td>
+                <td class="num">{{ fxNum(r.avgCost, fxDp(r.avgCost)) }}</td>
+                <td class="num" :class="chgClass(r.dayPct)">{{ fxNum(r.price, fxDp(r.price)) }}</td>
+                <td class="num">{{ fxNum(r.mktValue) }}</td>
+                <td class="num" :class="chgClass(r.dayPnl)">{{ fxSgn(r.dayPnl) }}</td>
+                <td class="num" :class="chgClass(r.pnl)">{{ fxSgn(r.pnl) }}</td>
+                <td class="num" :class="chgClass(r.pnlPct)">{{ r.pnlPct == null ? '—' : fxSgn(r.pnlPct) + '%' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty" v-else-if="fxSimPart(sub, 'holdings')">该模拟账户空仓</div>
+        <div class="empty" v-else>持仓读取中…</div>
+      </div>
+
+      <div class="empty" v-if="!(fxSim && (fxSim.sim || []).length) && !fxSimLoading">
+        还没有模拟子账户。星财富的模拟盘是券商侧记账的模拟子账户，和真实账户资金隔离；
+        点上方「＋ 新建模拟子账户」创建，建完这一页会显示模拟资金与模拟持仓。
+      </div>
+
+      <div class="fx-real" v-if="((fxSim && fxSim.real) || []).length">
+        <b>真实账户（只读展示，不提供任何操作入口）</b>
+        <div v-for="r in fxSim.real" :key="r.subAccountId">
+          {{ r.subAccountId }} · {{ r.name || '—' }}<template v-if="r.openDate"> · 开户 {{ String(r.openDate).slice(0, 10) }}</template>
+        </div>
+        <div class="fx-real-tip">真实账户的持仓请看「星财富持仓」页。</div>
+      </div>
+      <div class="pg-foot">数据来源：星财富官方 OpenAPI /api/fx/sim + /api/fx/assets?sub= + /api/fx/holdings?sub= · 只读</div>
+    </section>
+
+    <!-- ============ 星财富收益（/api/fx/summary：总资产折 HKD + 当日贡献 + 币种分布） ============ -->
+    <section v-else-if="view==='fxprofit'" class="fxr-page">
+      <div class="pg-head">
+        <h2 class="pg-title">星财富收益</h2>
+        <span class="pg-badge">折 HKD · 汇率取自券商资金汇总</span>
+        <span class="pg-meta" v-if="fxProfitCalc.total.asof">截至 {{ String(fxProfitCalc.total.asof).replace('T', ' ') }}</span>
+        <button class="fh-btn ghost pg-refresh" @click="loadFxProfit(true)">↻ 刷新</button>
+      </div>
+
+      <div class="pg-kpis">
+        <div class="pg-kpi">
+          <label>总资产（折 HKD）</label>
+          <b>{{ fxNum(fxProfitCalc.total.hkd) }}</b>
+          <small>{{ fxProfitCalc.assets.accountName || '现金 + 持仓' }}</small>
+        </div>
+        <div class="pg-kpi">
+          <label>等值 USD</label>
+          <b>{{ fxNum(fxProfitCalc.total.usd) }}</b>
+          <small>{{ fxProfitCalc.total.rates && fxProfitCalc.total.rates.USDHKD ? 'USD/HKD ' + Number(fxProfitCalc.total.rates.USDHKD).toFixed(4) : '缺 USD 汇率' }}</small>
+        </div>
+        <div class="pg-kpi">
+          <label>等值 CNY</label>
+          <b>{{ fxNum(fxProfitCalc.total.cny) }}</b>
+          <small>{{ fxProfitCalc.total.rates && fxProfitCalc.total.rates.CNYHKD ? 'CNY/HKD ' + Number(fxProfitCalc.total.rates.CNYHKD).toFixed(4) : '缺 CNY 汇率' }}</small>
+        </div>
+        <div class="pg-kpi">
+          <label>当日盈亏（折 HKD）</label>
+          <b :class="chgClass(fxProfitCalc.dayHkd)">{{ fxProfitCalc.dayOk ? fxSgn(fxProfitCalc.dayHkd) : '—' }}</b>
+          <small v-if="fxProfitCalc.dayOk">{{ fxProfitCalc.dayPctHkd == null ? '按昨收市值口径' : fxSgn(fxProfitCalc.dayPctHkd) + '%' }}</small>
+          <small v-else-if="fxProfitCalc.missPrice">{{ fxProfitCalc.missPrice }} 只缺昨收价</small>
+          <small v-else-if="fxProfitCalc.missRate.length">{{ fxProfitCalc.missRate.join('/') }} 缺汇率</small>
+          <small v-else>暂无持仓</small>
+        </div>
+        <div class="pg-kpi">
+          <label>持仓浮盈（折 HKD）</label>
+          <b :class="chgClass(fxProfitCalc.floatHkd)">{{ fxProfitCalc.floatOk ? fxSgn(fxProfitCalc.floatHkd) : '—' }}</b>
+          <small>{{ fxProfitCalc.floatOk ? '成本口径 · 不含费用' : '缺成本价，不合计' }}</small>
+        </div>
+        <div class="pg-kpi">
+          <label>持仓市值（折 HKD）</label>
+          <b>{{ fxNum(fxProfitCalc.total.mktHkd) }}</b>
+          <small>{{ fxProfitCalc.rows.length }} 只 · {{ (fxProfitCalc.pnl.currencies || []).join(' / ') || '—' }}</small>
+        </div>
+        <div class="pg-kpi">
+          <label>现金（折 HKD）</label>
+          <b>{{ fxNum(fxProfitCalc.total.cashHkd) }}</b>
+          <small>券商 ledgerBalance</small>
+        </div>
+      </div>
+
+      <div class="fxr-block">
+        <div class="fxr-block-head">
+          <strong>当日收益贡献</strong>
+          <small>按当日盈亏折 HKD 降序 · 持仓浮动，不含已实现</small>
+        </div>
+        <div class="fx-wrap">
+          <table class="pv-table fx-table">
+            <thead><tr>
+              <th>标的</th><th>币种</th>
+              <th class="num">持仓</th><th class="num">市值</th>
+              <th class="num">当日盈亏</th><th class="num">当日%</th>
+              <th class="num">折HKD</th><th class="num">贡献占比</th><th class="num">浮动盈亏</th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="r in fxProfitCalc.contrib" :key="r.code">
+                <td class="fxp-name-cell">{{ r.name || r.code }}
+                  <span class="q-dim">{{ r.code }}</span></td>
+                <td>{{ String(r.currency || '').toUpperCase() || '—' }}</td>
+                <td class="num">{{ fxNum(r.qty, 0) }}</td>
+                <td class="num">{{ fxNum(r.mktValue, fxDp(r.price)) }}</td>
+                <td class="num" :class="chgClass(r.dayPnl)">{{ fxSgn(r.dayPnl, fxDp(r.price)) }}</td>
+                <td class="num" :class="chgClass(r.dayPct)">{{ r.dayPct == null ? '—' : fxSgn(r.dayPct) + '%' }}</td>
+                <td class="num" :class="chgClass(r._dayHkd)">{{ r._dayHkd == null ? '—' : fxSgn(r._dayHkd, 2) }}</td>
+                <td class="num">
+                  {{ fxShareOf(r._dayHkd) }}</td>
+                <td class="num" :class="chgClass(r.pnl)">{{ fxSgn(r.pnl, fxDp(r.price)) }}</td>
+              </tr>
+              <tr v-if="!fxProfitCalc.contrib.length && !fxProfitLoading">
+                <td colspan="9" class="empty">{{ fxProfit ? '当前账户无持仓（空仓）' : '读取中…' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fxr-block">
+        <div class="fxr-block-head">
+          <strong>币种分布</strong>
+          <small>现金按币种拆，折 HKD 用券商给的 fxToHKD</small>
+        </div>
+        <div class="fx-wrap">
+          <table class="pv-table fx-table">
+            <thead><tr>
+              <th>币种</th><th class="num">账面</th><th class="num">可用</th>
+              <th class="num">汇率→HKD</th><th class="num">折HKD</th><th class="num">占比</th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="c in fxProfitCalc.curRows" :key="c.cur">
+                <td><code class="q-code">{{ c.cur || '—' }}</code></td>
+                <td class="num">{{ fxNum(c.ledger) }}</td>
+                <td class="num">{{ fxNum(c.power) }}</td>
+                <td class="num">{{ c.rate ? Number(c.rate).toFixed(4) : '—' }}</td>
+                <td class="num">{{ fxNum(c.hkd) }}</td>
+                <td class="num">{{ fxProfitCalc.curTotalHkd && c.hkd != null ? (c.hkd / fxProfitCalc.curTotalHkd * 100).toFixed(1) + '%' : '—' }}</td>
+              </tr>
+              <tr v-if="!fxProfitCalc.curRows.length && !fxProfitLoading">
+                <td colspan="6" class="empty">无币种明细</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fxr-note" v-if="fxProfitCalc.curTotalHkd != null || fxProfitCalc.assets.ledger != null">
+          <template v-if="fxProfitCalc.curTotalHkd != null">现金合计折 HKD {{ fxNum(fxProfitCalc.curTotalHkd) }}</template>
+          <template v-if="fxProfitCalc.assets.ledger != null">
+            <template v-if="fxProfitCalc.curTotalHkd != null"> · </template>
+            券商 ledgerBalance {{ fxNum(fxProfitCalc.assets.ledger) }} ({{ fxProfitCalc.assets.currency || 'HKD' }})
+          </template>
+          <template v-if="fxProfitCalc.curTotalHkd != null && fxProfitCalc.assets.ledger != null
+                           && Math.abs(fxProfitCalc.curTotalHkd - fxProfitCalc.assets.ledger) > 1">
+            · ⚠ 两者不一致，券商汇总可能按交易日折算
+          </template>
+        </div>
+      </div>
+
+      <div class="pg-foot">
+        数据来源：星财富官方 OpenAPI /api/fx/summary（资金汇总 + 持仓）
+        · 当日盈亏 =（现价 − 昨收）× 持仓，未扣佣金/平台费
+        · 区间收益（本月/本年）券商接口不给，本页不展示
+        <template v-if="fxProfitCalc.total.partial && (fxProfitCalc.total.missing || []).length">
+          · ⚠ {{ (fxProfitCalc.total.missing || []).join(' / ') }} 缺汇率，该币种持仓未计入总资产
+        </template>
+        <template v-if="fxProfitCalc.assets.frozen"> · 冻结 {{ fxNum(fxProfitCalc.assets.frozen) }}</template>
+        <template v-if="fxProfitCalc.assets._stale"> · ⚠ 资金汇总来自缓存（券商接口本次失败，汇率/现金可能滞后）</template>
+      </div>
+    </section>
+
+    <!-- ============ 通用子 tab 数据面板（账号/QMT/东财/星财富/策略…） ============ -->
+    <div v-else class="panel-view">
+      <div class="pv-head">
+        <div><h2>{{ panelDef.title }}</h2><p>{{ panelDef.sub }}</p></div>
+        <button class="fh-btn ghost" @click="loadPanel">↻ 刷新</button>
+      </div>
+      <div class="fh-banner" v-if="error && !upstreamDown">{{ error }}</div>
+
+      <template v-if="!panelLoading">
+        <!-- 无后端接口的模块：明确说明，不编造 -->
+        <div class="pv-empty" v-if="panelDef.stub">
+          <div class="pv-empty-ico"><svg class="ico"><use href="#i-tools"/></svg></div>
+          <h3>该模块未接入金融助手</h3>
+          <p>{{ panelDef.stub }}</p>
+          <p class="pv-empty-hint">原 finacal 中该模块依赖本地客户端 / 独立服务，本页仅做行情 tab 复刻，未移植此模块。</p>
+        </div>
+
+        <!-- 状态提示（如 QMT 网关未启动） -->
+        <div class="pv-alert" v-if="panelDef.alert && panelData && panelAlertText">{{ panelAlertText }}</div>
+
+        <!-- KPI 卡片 -->
+        <div class="pv-kpis" v-if="panelKpis.length">
+          <div class="pv-kpi" v-for="k in panelKpis" :key="k.label">
+            <label>{{ k.label }}</label>
+            <b :class="k.cls">{{ k.value }}</b>
+          </div>
+        </div>
+
+        <!-- 数据块（对象 KV / 数组表格） -->
+        <section class="pv-block" v-for="blk in panelDef.blocks" :key="blk.title">
+          <div class="pv-block-head"><strong>{{ blk.title }}</strong><small v-if="blk.sub">{{ blk.sub }}</small></div>
+          <!-- KV 对象 -->
+          <div class="pv-kv" v-if="blk.kv">
+            <div v-for="f in blk.fields" :key="f.k" class="pv-kv-row">
+              <span>{{ f.t || f.label }}</span><b :class="kvClass(f, getPath(panelData, f.k))">{{ kvFmt(f, getPath(panelData, f.k)) }}</b>
+            </div>
+            <div class="empty" v-if="!panelData || !Object.keys(panelData).length">暂无数据</div>
+          </div>
+          <!-- 表格 -->
+          <div class="pv-tbl-wrap" v-if="blk.table">
+            <table class="pv-table">
+              <thead><tr><th v-for="c in blk.cols" :key="c.k">{{ c.t }}</th></tr></thead>
+              <tbody>
+                <tr v-for="(r,i) in getPath(panelData, blk.path)" :key="i">
+                  <td v-for="c in blk.cols" :key="c.k" :class="[c.cls||'', cellDir(r,c)]">{{ cellFmt(r,c) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="empty" v-if="!getPath(panelData, blk.path) || !getPath(panelData, blk.path).length">暂无数据</div>
+          </div>
+          <!-- 分组卡片（东财自选 26 组等） -->
+          <div class="pv-groups" v-if="blk.groups">
+            <div class="pv-group" v-for="(g,i) in getPath(panelData, blk.path)" :key="i">
+              <div class="pv-group-head"><strong>{{ g.name }}</strong><span>{{ g.count ?? (g.stocks||[]).length }} 只</span></div>
+              <div class="pv-chips"><span class="pv-chip" v-for="s in (g.stocks||[]).slice(0,30)" :key="s.symbol||s.code||s">{{ s.name||s }}</span></div>
+            </div>
+            <div class="empty" v-if="!getPath(panelData, blk.path) || !getPath(panelData, blk.path).length">暂无数据</div>
+          </div>
+        </section>
+
+        <div class="pv-source" v-if="panelDef.source">{{ panelDef.source }}</div>
+      </template>
+    </div>
+
+    <!-- ============ K线详情 ============ -->
+    <section class="detail-panel" v-if="detail.open">
+      <div class="detail-head">
+        <div><strong>{{ detail.name }}</strong> <small>{{ detail.symbol }}</small>
+          <span class="detail-last" :class="chgClass(detail.pct)">{{ detail.price }} · {{ pct(detail.pct) }}</span></div>
+        <button class="fh-btn ghost" @click="detail.open=false">关闭</button>
+      </div>
+      <div class="kline-ranges">
+        <button v-for="r in klineRanges" :key="r.days" :class="{on:detail.days===r.days}" @click="detail.days=r.days; loadKline()">{{ r.label }}</button>
+      </div>
+      <div id="kline-chart" class="kline-chart"></div>
+      <div class="kline-tip">鼠标悬停查看开高低收 · 数据来自 finacal</div>
+    </section>
+
+    <!-- 指数详情弹窗（近 60 日） -->
+    <section class="detail-panel idx-detail" v-if="idxDetail.open">
+      <div class="detail-head">
+        <div><strong>{{ idxDetail.name }}</strong><small>{{ idxDetail.date }}</small>
+          <span class="detail-last" :class="chgClass(idxDetail.change_pct)">{{ fmt(idxDetail.price) }} · {{ pct(idxDetail.change_pct) }}</span></div>
+        <button class="fh-btn ghost" @click="idxDetail.open=false">关闭</button>
+      </div>
+      <div class="idx-detail-sum">
+        <span>区间涨跌 <b :class="chgClass(idxDetail.rangePct)">{{ pct(idxDetail.rangePct) }}</b></span>
+        <span>成交额 <b>{{ fmtAmount(idxDetail.amount) }}</b></span>
+        <span>成交量 <b>{{ idxDetail.volume ? fmtVol(idxDetail.volume)+'股' : '—' }}</b></span>
+      </div>
+      <svg class="idx-detail-spark" viewBox="0 0 800 120" preserveAspectRatio="none" v-if="sparkPoints(idxDetail).length>1">
+        <polyline :points="sparkPoints(idxDetail,800,110)" fill="none" :stroke="sparkColor(idxDetail)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="idx-table-wrap">
+        <table class="idx-table">
+          <thead><tr><th>日期</th><th>收盘</th><th>涨跌</th><th>成交量</th></tr></thead>
+          <tbody><tr v-for="(p,i) in idxDetail.series" :key="p.d">
+            <td>{{ p.d }}</td><td>{{ fmt(p.c) }}</td>
+            <td :class="chgClass(i ? p.c - idxDetail.series[i-1].c : 0)">{{ i ? pct((p.c - idxDetail.series[i-1].c) / idxDetail.series[i-1].c * 100) : '—' }}</td>
+            <td>{{ p.v ? fmtVol(p.v) : '—' }}</td>
+          </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="fh-foot">数据由 finacal 行情引擎提供 · 涨红跌绿 · 仅供个人参考，不构成投资建议</footer>
+  </main>
+
+  <!-- 中央加载进度条（复刻工作台 UIProgress：正中悬浮、iOS 细条、铺整屏底板） -->
+  <div class="fh-progress" :class="{ 'is-on': busy }" aria-hidden="true"><i :style="{ width: progressPct + '%' }"></i></div>
+</div>
+<script src="vendor/vue.global.prod.js?v=56"></script>
+<script src="vendor/echarts.min.js?v=56"></script>
+<script src="app.js?v=68"></script>
+</body>
+</html>

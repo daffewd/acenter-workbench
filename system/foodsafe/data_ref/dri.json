@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "basis": "中国居民膳食营养素参考摄入量（2023版）· 一般成人（轻体力活动）",
+  "updated_at": "2026-12-14",
+  "energy_kcal": 2250,
+  "protein_g": 65,
+  "fat_g": 70,
+  "carb_g": 290,
+  "fiber_g": 25,
+  "sugar_g": 50,
+  "sodium_mg": 2000,
+  "sat_fat_g": 22,
+  "cholesterol_mg": 300,
+  "limits": {
+    "sugar_max_g": 50,
+    "sugar_ideal_g": 25,
+    "sat_fat_max_g": 22,
+    "fat_pct_range": [20, 30],
+    "carb_pct_range": [50, 65],
+    "protein_pct_range": [10, 20],
+    "sodium_soft_limit_mg": 1500
+  },
+  "notes": {
+    "energy": "轻体力活动成年男性约 2250 kcal，女性约 1800 kcal",
+    "protein": "成年男性 RNI 65g/d、女性 55g/d",
+    "sugar": "添加糖 <50g，最好 <25g",
+    "sodium": "PI-NCD 2000mg/d；PI 1500mg/d；本应用按 2000mg 判定高盐",
+    "fiber": "AI 25~30g/d",
+    "sat_fat": "<10%E，约 22g/d",
+    "cholesterol": "300mg/d"
+  }
+}
